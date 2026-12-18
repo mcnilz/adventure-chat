@@ -1,5 +1,5 @@
 # Aktueller Stand
-Revision 93 · 18.12.2026.
+Revision 94 · 18.12.2026.
 
 ## Vorhanden
 - [x] Gespräch in Spezifikation, Architektur, Autorenformat und Tickets überführt.
@@ -31,7 +31,8 @@ Revision 93 · 18.12.2026.
 - [ ] Skills installiert oder im Zielprojekt geprüft.
 - [ ] Git-Repository und endgültiger Projektname festgelegt.
 
-## Aktives Ticket
+## Aktive Tickets
+- **[Ticket 35 – Der Schatz des Kapitäns](.scratch/adventure-chat/issues/35-captains-treasure.md) ist ready-for-human.** Lokaler Umsetzungscommit `79fe146` mit Sol-Teilaufgaben und Review. Die Kapitänstruhe hat zwei Hinweiswege und lässt sich allein oder gemeinsam öffnen. „Ansehen“ und die Leertaste helfen beim Erkunden. Überarbeitete Werkstatt, Tilda und Joris sowie Stand-, Sitz- und Schreibposen für alle vier Spielerfiguren. `PlayerNavigation` und `PlayerInteractions` entlasten die Spielklasse. Referenzinhalt 5.9.0 bei unverändertem Format 1.16.0. Typcheck, Clientbuild und alle 429 Tests bestanden (268 Server und 161 Browser). [Aktuelle Spielkopie](http://127.0.0.1:53438/) und manuelle Prüfschritte im Ticket. Keine technischen Blocker. Menschliche Abnahme ausstehend.
 - **[Ticket 34 – Einstieg und Bedienung](.scratch/adventure-chat/issues/34-game-ui-polish.md) ist ready-for-human.** Eigenständiger Feinschliff mit Sol und Terra, lokaler Umsetzungscommit `a07fdfd`. Weltwahl mit Startraum und Figur, Spielleiste mit Raumname, Chat per Enter und Escape sowie stabile Leseposition. Typcheck, Clientbuild und alle 416 Tests bestanden (268 Server, 148 Browser). Keine Änderungen am Weltformat oder Referenzinhalt. [Lokale Spielkopie](http://127.0.0.1:53435/) und Abnahmeschritte im Ticket. Keine technischen Blocker, menschliche Abnahme ausstehend.
 - **Ticket 33: done.** Am 22.11.2026 ausdrücklich mit „abgenommen“ bestätigt. Umsetzungscommit `490711b`. Nela winkt in der ersten Antwort auf „Wer bist du?“. Sprechphasen für Raumchat, private Dialoge und Führungen sind umgesetzt. Format 1.16.0, Referenzinhalt 5.8.0. Typcheck, Clientbuild, beide Reviews und finale Vollsuite mit 410 bestandenen Tests (268 Server, 142 Browser). [Abnahmekopie](http://127.0.0.1:54655/) · [Ticket und Abnahmeschritte](.scratch/adventure-chat/issues/33-speaking-animations-and-npc-art.md)
 - **Ticket 32: done.** Am 22.11.2026 ausdrücklich mit „abgenommen“ bestätigt. Eine ausdrücklich zugeordnete Objektaktion ruft einen lokalen NPC. In der Referenzwelt läuft Nela nach dem Klingeln zum Lounge-Eingang. Format 1.15.0, Referenzinhalt 5.7.0. Typcheck, Clientbuild, Standards-/Spezifikationsreview und Vollsuite mit 400 bestandenen Tests (264 Server, 136 Browser). Umsetzungscommit `489924a`. [Abnahmekopie](http://127.0.0.1:63891/) und [Ticket 32](.scratch/adventure-chat/issues/32-object-triggered-npc-reactions.md).
@@ -65,7 +66,7 @@ Revision 93 · 18.12.2026.
 - Ticket 10 ist `done`, ausdrücklich am 04.11.2026 abgenommen („abegnommen“), Implementierungscommit `28e3b7f`. Tickets 01–09 bleiben `done`; dokumentierte Reviewpunkte von Ticket 09 bleiben offen.
 
 ## Nächste Aktion
-Den Einstieg, Nelas Führung und den Raumchat mit zwei Fenstern anhand von [Ticket 34](.scratch/adventure-chat/issues/34-game-ui-polish.md) abnehmen. Bei Feedback zurück zu in-progress.
+Einstieg, Führung und Chat aus [Ticket 34](.scratch/adventure-chat/issues/34-game-ui-polish.md) sowie Rätsel, Werkstatt und Figuren aus [Ticket 35](.scratch/adventure-chat/issues/35-captains-treasure.md) in der [aktuellen Spielkopie](http://127.0.0.1:53438/) abnehmen. Bei Feedback das betroffene Ticket auf in-progress setzen.
 
 [Epic 24](.scratch/adventure-chat/issues/24-interactive-worlds-epic.md) steht zur separaten Gesamtabnahme aus.
 
