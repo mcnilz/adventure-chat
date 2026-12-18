@@ -21,8 +21,10 @@ public class SpeechAnimationTests
         }
         """;
 
-    [Test]
-    public async Task SpeechPreservesTheWalkingPoseAndLeavesTheBackViewAlone()
+    [TestCase("nela")]
+    [TestCase("tilda")]
+    [TestCase("joris")]
+    public async Task SpeechPreservesTheWalkingPoseAndLeavesTheBackViewAlone(string characterId)
     {
         await using var server = CreateReferenceCopy();
         await server.StartAsync();
@@ -31,12 +33,13 @@ public class SpeechAnimationTests
         var page = await browser.NewPageAsync();
         await page.GotoAsync(server.BaseUrl);
         var result = await page.EvaluateAsync<int[]>("""
-            async () => {
+            async characterId => {
               const { CharacterRenderer } = await import('/js/rendering/character-renderer.js');
               const { characters } = await (await fetch('/api/worlds/reference/characters')).json();
-              const appearance = characters.find(character => character.id === 'nela');
+              const appearance = characters.find(character => character.id === characterId);
               const renderer = new CharacterRenderer();
               await Promise.all([appearance.imageUrl, appearance.speechImageUrl, appearance.waveImageUrl]
+                .filter(Boolean)
                 .map(url => renderer.prepare(url)));
               const canvas = document.createElement('canvas');
               canvas.width = canvas.height = 160;
@@ -59,7 +62,7 @@ public class SpeechAnimationTests
               draw({ elapsed: 0, gesture: null });
               return [changedLips, sameWalkingBody, crop(15, 135) === back].map(Number);
             }
-            """);
+            """, characterId);
         Assert.That(result, Is.EqualTo(new[] { 1, 1, 1 }));
     }
 
@@ -122,7 +125,10 @@ public class SpeechAnimationTests
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
         var page = await browser.NewPageAsync();
         await page.GotoAsync(server.BaseUrl);
-        await Assertions.Expect(page.Locator("#character-select option")).ToHaveCountAsync(2);
+        var choices = page.Locator("#character-select option");
+        await Assertions.Expect(choices).ToHaveCountAsync(4);
+        Assert.That(await choices.EvaluateAllAsync<string[]>("options => options.map(option => option.value)"),
+            Is.EqualTo(new[] { "mara", "bruno", "tilda", "joris" }));
         await Assertions.Expect(page.Locator("#character-select option[value=nela]")).ToHaveCountAsync(0);
         var rejected = await page.EvaluateAsync<bool>("""
             async () => {

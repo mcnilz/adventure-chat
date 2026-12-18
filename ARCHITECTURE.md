@@ -56,15 +56,19 @@ Keine eigene YAML-Implementierung aus Sicherheitsgründen bauen. Tests benötige
 Der Browser-Client ist nach dem Single-Responsibility-Prinzip in saubere, entkoppelte Module gegliedert (siehe auch `docs/agents/coding-standards.md`):
 - `types.ts` & `constants.ts`: Strikte Domänentypen, DTO-Verträge und Konfigurationskonstanten.
 - `math.ts`: Reine Geometrie- und Vektorfunktionen (Polygon-Einschlusstests, Distanzen).
-- `simulation/movement.ts`: Seiteneffektfreie Bewegungsberechnung, Wegpunktfortschritt und Schritt-Animationen.
-- `state/room-state.ts`: Entitätenverwaltung (`RoomState`, lokale und entfernte Spieler, Chatverlauf).
+- `simulation/movement.ts` führt die Figuren von Wegpunkt zu Wegpunkt und steuert die Schrittfolge. Spiel und Editor verwenden dieselbe Simulation. Die Figur startet mit einem Schritt, behält beim Umlenken ihre Phase und wechselt beim Anhalten in Spalte 0 des Figurenbilds.
+- `state/room-state.ts` verwaltet die lokalen und entfernten Spieler, ihre Zuordnung zum Figurenkatalog, die Objektzustände und den Chatverlauf.
 - `network/room-client.ts`: SignalR-Verbindungslebenszyklus, Server-Invokes und HTTP-Fallback.
-- `input/input-handler.ts`: Koordinatentransformation (`screenToLogical`), Tür-Hit-Testing und Mausevents.
+- `input/input-handler.ts` rechnet Mauspositionen in Raumkoordinaten um. Zeiger, Aktionszeile und Klick verwenden dieselbe Zielauswahl je Verb.
+- `input/player-navigation.ts` behandelt Zielanfragen, Markierungen und die Annäherung an einen Ausgang bis zum Raumwechsel. Der Server entscheidet weiterhin über Wege und Übergänge.
+- `input/player-interactions.ts` koordiniert Verbwahl, Annäherung, lokale Rückmeldungen und Abbruch. Die Abläufe für Objektaktionen und Gespräche bleiben in `ObjectActionFlow` und `NpcDialogueFlow`. Die Editorvorschau nutzt diese Abläufe mit eigenen Daten.
+- `input/observation.ts` stellt den Text für „Ansehen“ aus dem aktuellen Raumzustand zusammen. Lesen löst weder Objektaktionen noch Chatnachrichten aus. Neue Rätsel wie die Kapitänstruhe werden mit den vorhandenen Zuständen, Verben und Dialogbedingungen in der Welt beschrieben.
 - `rendering/`:
   - `renderer.ts`: Master `RoomRenderer` als Kompositions-Schicht.
   - `character-renderer.ts`: Richtungsabhängiges Figuren- und Namensschild-Rendering.
   - `speech-bubble-renderer.ts`: Mehrzeilige Sprechblasen und Textumbruch.
   - `overlay-renderer.ts`: Debug-Geometrien, Klick-Ripples, Tür-Highlights und Verbindungsstatus.
+  - `interaction-hints.ts` zeichnet die optionalen Zielmarkierungen an den sichtbaren Positionen der Objekte, Figuren und Ausgänge.
 - `ui/chat-ui.ts`: XSS-sicheres Chat-Panel, Aktionszeile und DOM-Ereignisentkopplung.
 - `game.ts`: `AdventureGame`-Fassade zur Orchestrierung aller Teilsysteme unter Wahrung stabiler E2E-Hooks.
 

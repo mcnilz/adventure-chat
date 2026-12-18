@@ -1,7 +1,7 @@
 version: 1
 id: workshop
 name: Werkstatt
-background: assets/images/workshop.png
+background: assets/images/v2-workshop.png
 size: { width: 640, height: 360 }
 actorHeight: 64
 spawns:
@@ -30,12 +30,30 @@ exits:
     target: { room: garden, spawn: from-workshop }
 objects:
   - id: worktable
-    image: assets/images/garden-table.png
+    image: assets/images/v2-workshop-bench.png
     position: { x: 100, y: 115 }
     size: { width: 119, height: 72 }
     depthY: 189
+    interaction:
+      name: Werkbank
+      initialState: plan
+      usePoint: { x: 175, y: 130 }
+      useRadius: 20
+      states:
+        - { id: plan, name: 'Ein Bauplan für ein winziges Schiff. Die Rückseite könnte ich auf die Tafel abpausen.', image: assets/images/v2-workshop-bench.png, position: { x: 100, y: 115 }, size: { width: 119, height: 72 }, depthY: 189 }
+      actions:
+        - id: trace
+          name: Benutzen
+          from: plan
+          to: plan
+          effects: [{ room: workshop, object: board, state: written }]
+          actorAnimation:
+            point: 0
+            direction: up
+            durationMs: 1500
+            sprites: { mara: assets/images/workshop-mara-gesture.png, bruno: assets/images/workshop-bruno-gesture.png, tilda: assets/images/workshop-tilda-gesture.png, joris: assets/images/workshop-joris-gesture.png }
   - id: chair
-    image: assets/images/workshop-chair.png
+    image: assets/images/v2-workshop-chair.png
     position: { x: 148, y: 165 }
     size: { width: 40, height: 50 }
     depthY: 213
@@ -46,8 +64,8 @@ objects:
       useRadius: 18
       states:
         - id: table
-          name: Am Tisch
-          image: assets/images/workshop-chair.png
+          name: 'Der Stuhl klemmt unter der Werkbank. Ein kräftiger Zug müsste reichen.'
+          image: assets/images/v2-workshop-chair.png
           position: { x: 148, y: 165 }
           size: { width: 40, height: 50 }
           depthY: 213
@@ -55,8 +73,8 @@ objects:
             - id: chair-floor
               points: [{ x: 153, y: 197 }, { x: 184, y: 197 }, { x: 184, y: 213 }, { x: 153, y: 213 }]
         - id: pulled
-          name: Zurückgeschoben
-          image: assets/images/workshop-chair.png
+          name: 'Endlich ein freier Platz. Fehlt nur noch der Feierabend.'
+          image: assets/images/v2-workshop-chair.png
           position: { x: 204, y: 190 }
           size: { width: 40, height: 50 }
           depthY: 238
@@ -73,20 +91,20 @@ objects:
           actorAnimation:
             point: 1
             direction: down
-            sprites: { mara: assets/images/workshop-mara-seated.png, bruno: assets/images/workshop-bruno-seated.png }
+            sprites: { mara: assets/images/workshop-mara-seated.png, bruno: assets/images/workshop-bruno-seated.png, tilda: assets/images/workshop-tilda-seated.png, joris: assets/images/workshop-joris-seated.png }
   - id: board
-    image: assets/images/workshop-board-empty.png
-    position: { x: 96, y: 22 }
+    image: assets/images/v2-workshop-board-empty.png
+    position: { x: 125, y: 30 }
     size: { width: 82, height: 56 }
-    depthY: 78
+    depthY: 86
     interaction:
       name: Werkstatttafel
       initialState: empty
       usePoint: { x: 175, y: 130 }
       useRadius: 20
       states:
-        - { id: empty, name: Leer, image: assets/images/workshop-board-empty.png, position: { x: 96, y: 22 }, size: { width: 82, height: 56 }, depthY: 78 }
-        - { id: written, name: Beschriftet, image: assets/images/workshop-board-written.png, position: { x: 96, y: 22 }, size: { width: 82, height: 56 }, depthY: 78 }
+        - { id: empty, name: 'Frisch gewischt. Was wohl auf dem Plan an der Werkbank steht?', image: assets/images/v2-workshop-board-empty.png, position: { x: 125, y: 30 }, size: { width: 82, height: 56 }, depthY: 86 }
+        - { id: written, name: 'Das Schloss der Kapitänstruhe! Am Riegel ziehen, drücken, ziehen. Dann öffnen.', image: assets/images/v2-workshop-board-written.png, position: { x: 125, y: 30 }, size: { width: 82, height: 56 }, depthY: 86 }
       actions:
         - id: show-plan
           name: Benutzen
@@ -96,7 +114,7 @@ objects:
             point: 0
             direction: up
             durationMs: 1500
-            sprites: { mara: assets/images/workshop-mara-gesture.png, bruno: assets/images/workshop-bruno-gesture.png }
+            sprites: { mara: assets/images/workshop-mara-gesture.png, bruno: assets/images/workshop-bruno-gesture.png, tilda: assets/images/workshop-tilda-gesture.png, joris: assets/images/workshop-joris-gesture.png }
         - { id: clear-plan, name: Benutzen, from: written, to: empty }
   - id: door
     image: assets/images/workshop-door-open.png
@@ -110,8 +128,8 @@ objects:
       useRadius: 16
       states:
         - id: closed
-          name: Geschlossen
-          image: assets/images/workshop-door-closed.png
+          name: Die Tür ist zu. Der Garten muss warten.
+          image: assets/images/v2-workshop-door-closed.png
           position: { x: 29, y: 8 }
           size: { width: 40, height: 100 }
           depthY: 108
@@ -119,12 +137,12 @@ objects:
           obstacles:
             - id: door-sill
               points: [{ x: 29, y: 100 }, { x: 69, y: 100 }, { x: 69, y: 122 }, { x: 29, y: 122 }]
-        - { id: open, name: Offen, image: assets/images/workshop-door-open.png, position: { x: 29, y: 8 }, size: { width: 40, height: 100 }, depthY: 108 }
+        - { id: open, name: 'Von draußen riecht es nach Jasmin.', image: assets/images/workshop-door-open.png, position: { x: 29, y: 8 }, size: { width: 40, height: 100 }, depthY: 108 }
       actions:
         - { id: open, name: Öffnen, from: closed, to: open }
         - { id: close, name: Schließen, from: open, to: closed }
   - id: switch
-    image: assets/images/workshop-switch-off.png
+    image: assets/images/v2-workshop-switch-off.png
     position: { x: 267, y: 55 }
     size: { width: 40, height: 40 }
     depthY: 95
@@ -134,8 +152,8 @@ objects:
       usePoint: { x: 287, y: 126 }
       useRadius: 18
       states:
-        - { id: off, name: Aus, image: assets/images/workshop-switch-off.png, position: { x: 267, y: 55 }, size: { width: 40, height: 40 }, depthY: 95 }
-        - { id: on, name: An, image: assets/images/workshop-switch-on.png, position: { x: 267, y: 55 }, size: { width: 40, height: 40 }, depthY: 95 }
+        - { id: off, name: 'Der Hebel steht unten. Die Stäbe am Tor auch.', image: assets/images/v2-workshop-switch-off.png, position: { x: 267, y: 55 }, size: { width: 40, height: 40 }, depthY: 95 }
+        - { id: on, name: 'Der Hebel steht oben. Draußen zirpen die Grillen.', image: assets/images/v2-workshop-switch-on.png, position: { x: 267, y: 55 }, size: { width: 40, height: 40 }, depthY: 95 }
       actions:
         - id: switch-on
           name: Einschalten
@@ -153,7 +171,7 @@ objects:
     size: { width: 72, height: 76 }
     depthY: 103
   - id: gate
-    image: assets/images/workshop-gate-closed.png
+    image: assets/images/v2-workshop-gate-closed.png
     position: { x: 320, y: 4 }
     size: { width: 100, height: 100 }
     depthY: 104
@@ -164,8 +182,8 @@ objects:
       useRadius: 18
       states:
         - id: closed
-          name: Geschlossen
-          image: assets/images/workshop-gate-closed.png
+          name: Ein Gitter ohne Schlüsselloch. Wozu ist der Hebel links?
+          image: assets/images/v2-workshop-gate-closed.png
           position: { x: 320, y: 4 }
           size: { width: 100, height: 100 }
           depthY: 104
@@ -173,7 +191,7 @@ objects:
           obstacles:
             - id: gate-sill
               points: [{ x: 325, y: 100 }, { x: 415, y: 100 }, { x: 415, y: 120 }, { x: 325, y: 120 }]
-        - { id: open, name: Offen, image: assets/images/workshop-gate-open.png, position: { x: 320, y: 4 }, size: { width: 100, height: 100 }, depthY: 104 }
+        - { id: open, name: 'Freie Fahrt in den Garten!', image: assets/images/v2-workshop-gate-open.png, position: { x: 320, y: 4 }, size: { width: 100, height: 100 }, depthY: 104 }
       actions:
         - id: close
           name: Schließen
@@ -181,12 +199,12 @@ objects:
           to: closed
           effects: [{ room: workshop, object: switch, state: off }]
   - id: lift-base
-    image: assets/images/workshop-lift-base.png
+    image: assets/images/v2-workshop-lift-base.png
     position: { x: 465, y: 132 }
     size: { width: 112, height: 92 }
     depthY: 224
   - id: lift-plate
-    image: assets/images/workshop-lift-plate.png
+    image: assets/images/v2-workshop-lift-plate.png
     position: { x: 465, y: 177 }
     size: { width: 112, height: 24 }
     depthY: 224
@@ -196,14 +214,14 @@ objects:
       usePoint: { x: 521, y: 240 }
       useRadius: 20
       states:
-        - { id: lowered, name: Unten, image: assets/images/workshop-lift-plate.png, position: { x: 465, y: 177 }, size: { width: 112, height: 24 }, depthY: 224 }
-        - { id: raised, name: Oben, image: assets/images/workshop-lift-plate.png, position: { x: 465, y: 132 }, size: { width: 112, height: 24 }, depthY: 224 }
+        - { id: lowered, name: 'Ganz unten. Wo ist der Aufzugwärter?', image: assets/images/v2-workshop-lift-plate.png, position: { x: 465, y: 177 }, size: { width: 112, height: 24 }, depthY: 224 }
+        - { id: raised, name: 'Höher kommt hier nur die Kraken-Uhr.', image: assets/images/v2-workshop-lift-plate.png, position: { x: 465, y: 132 }, size: { width: 112, height: 24 }, depthY: 224 }
       actions: []
       transitions:
         - { from: lowered, to: raised, durationMs: 1800 }
         - { from: raised, to: lowered, durationMs: 1400 }
   - id: lift-up
-    image: assets/images/workshop-lift-up.png
+    image: assets/images/v2-workshop-lift-up.png
     position: { x: 482, y: 65 }
     size: { width: 27, height: 28 }
     depthY: 93
@@ -213,7 +231,7 @@ objects:
       usePoint: { x: 495, y: 116 }
       useRadius: 24
       states:
-        - { id: ready, name: Bereit, image: assets/images/workshop-lift-up.png, position: { x: 482, y: 65 }, size: { width: 27, height: 28 }, depthY: 93 }
+        - { id: ready, name: 'Der Pfeil zeigt nach oben. Die Krake hat acht Arme und nur zwei Knöpfe.', image: assets/images/v2-workshop-lift-up.png, position: { x: 482, y: 65 }, size: { width: 27, height: 28 }, depthY: 93 }
       actions:
         - id: raise
           name: Drücken
@@ -221,7 +239,7 @@ objects:
           to: ready
           effects: [{ room: workshop, object: lift-plate, state: raised }]
   - id: lift-down
-    image: assets/images/workshop-lift-down.png
+    image: assets/images/v2-workshop-lift-down.png
     position: { x: 517, y: 65 }
     size: { width: 27, height: 28 }
     depthY: 93
@@ -231,7 +249,7 @@ objects:
       usePoint: { x: 530, y: 116 }
       useRadius: 24
       states:
-        - { id: ready, name: Bereit, image: assets/images/workshop-lift-down.png, position: { x: 517, y: 65 }, size: { width: 27, height: 28 }, depthY: 93 }
+        - { id: ready, name: 'Ein Pfeil nach unten. Hoffentlich nur für den Tisch.', image: assets/images/v2-workshop-lift-down.png, position: { x: 517, y: 65 }, size: { width: 27, height: 28 }, depthY: 93 }
       actions:
         - id: lower
           name: Drücken

@@ -1,7 +1,8 @@
 import type { InteractionVerb, RoomObject } from '../types.js';
 
 export const VERB_PHRASES: Record<InteractionVerb, string> = {
-  walk: 'Gehe zu', open: 'Öffne', close: 'Schließe', pull: 'Ziehe', push: 'Drücke', use: 'Benutzen', talk: 'Spreche mit'
+  walk: 'Gehe zu', open: 'Öffne', close: 'Schließe', pull: 'Ziehe', push: 'Drücke', use: 'Benutzen', talk: 'Spreche mit',
+  look: 'Sieh an'
 };
 
 const aliases = {
@@ -22,7 +23,7 @@ export function verbForActionName(name: string): string {
 
 export function actionForVerb(object: RoomObject, state: string | undefined, verb: InteractionVerb): string | null {
   const actions = object.interaction?.actions ?? [];
-  if (verb === 'walk') return null;
+  if (verb === 'walk' || verb === 'look') return null;
   const matchesVerb = (action: (typeof actions)[number]) =>
     verbForActionName(action.id) === verb || verbForActionName(action.name) === verb;
   const matching = actions.find(action => action.from === state && matchesVerb(action));

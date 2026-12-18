@@ -32,7 +32,8 @@ public class NpcAuthoringTests
         Assert.That(await missing.Content.ReadAsStringAsync(), Does.Contain("waveImage"));
         var saved = (await client.GetFromJsonAsync<RoomYamlDto>(roomUrl))!.Npcs!.Single();
         Assert.That(saved.CharacterId, Is.EqualTo("nela"));
-        Assert.That(saved.Options.Select(option => option.Gesture), Is.EqualTo(new[] { "wave", null, null }));
+        Assert.That(saved.Options.Select(option => (option.Id, option.Gesture)), Is.EqualTo(
+            new (string, string?)[] { ("introduction", "wave"), ("garden", null), ("bell", null), ("treasure", null) }));
     }
 
     [Test]
@@ -124,7 +125,8 @@ public class NpcAuthoringTests
         draft.Npcs![0] = draft.Npcs[0] with { Tour = null, FollowDistance = null };
         var npc = draft.Npcs!.Single();
         npc.Options.RemoveAll(option => option.When is not null);
-        npc.Options[0] = npc.Options[0] with { Replies = null };
+        for (var index = 0; index < npc.Options.Count; index++)
+            npc.Options[index] = npc.Options[index] with { Replies = null };
         var olderRoom = serializer.Deserialize(original);
         olderRoom.Npcs = null;
         File.WriteAllText(lounge, serializer.Serialize(olderRoom));
@@ -167,7 +169,8 @@ public class NpcAuthoringTests
         var olderRoom = serializer.Deserialize(File.ReadAllText(loungePath));
         var olderOptions = olderRoom.Npcs!.Single().Options;
         olderOptions.RemoveAll(option => option.When is not null);
-        olderOptions[0] = olderOptions[0] with { Replies = null };
+        for (var index = 0; index < olderOptions.Count; index++)
+            olderOptions[index] = olderOptions[index] with { Replies = null };
         File.WriteAllText(loungePath, serializer.Serialize(olderRoom));
         var manifest = Path.Combine(server.TempRoot, "world/world.yaml");
         DowngradeReference(manifest, "1.11.0", serializer);

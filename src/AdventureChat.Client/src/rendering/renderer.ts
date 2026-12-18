@@ -8,6 +8,7 @@ import { OverlayRenderer, type ClickMarker } from './overlay-renderer.js';
 import { SpeechBubbleRenderer, type SpeechLayout } from './speech-bubble-renderer.js';
 import { bubbleIsActive } from '../state/speech-bubbles.js';
 import { continueObjectMovements, objectAtTime } from '../simulation/object-movement.js';
+import { drawInteractionHints } from './interaction-hints.js';
 
 export { type ClickMarker } from './overlay-renderer.js';
 
@@ -24,6 +25,7 @@ export class RoomRenderer {
   private backgroundLoaded = false;
   private clickMarkers: ClickMarker[] = [];
   private hoveredExit: RoomExit | null = null;
+  private interactionHintsVisible = false;
   private dialogueBubble: { speakerId: string; bubble: SpeechBubble; layout: SpeechLayout | null } | null = null;
   public showDebugOverlay = false;
 
@@ -55,6 +57,10 @@ export class RoomRenderer {
     this.hoveredExit = exit;
   }
 
+  public setInteractionHintsVisible(visible: boolean): void {
+    this.interactionHintsVisible = visible;
+  }
+
   public setRoom(newRoom: RenderedRoom): void {
     this.room = newRoom;
     this.dialogueBubble = null;
@@ -73,9 +79,9 @@ export class RoomRenderer {
           this.characterRenderer.preload(this.actorImageUrl(path));
   }
 
-  public async prepareActorAnimation(animation: ObjectActorAnimation): Promise<void> {
-    await Promise.all(Object.values(animation.sprites ?? {}).map(path =>
-      this.characterRenderer.prepare(this.actorImageUrl(path))));
+  public async prepareActorAnimation(animation: ObjectActorAnimation, characterId: string | null | undefined): Promise<void> {
+    const path = characterId && animation.sprites?.[characterId];
+    if (path) await this.characterRenderer.prepare(this.actorImageUrl(path));
   }
 
   public setObjects(objects: ReadonlyArray<RoomObject>): void {
@@ -184,8 +190,12 @@ export class RoomRenderer {
     while (index < objects.length) this.objects.draw(ctx, objects[index++]!);
     if (objects.length > 0) for (const char of allCharacters) this.characterRenderer.drawName(ctx, char, char.id === localCharacter.id, room);
 
-    // 6. Draw Speech Bubbles
     const viewportRight = this.camera.offset + canvas.width;
+    if (this.interactionHintsVisible && connectionStatus === 'connected') {
+      drawInteractionHints(ctx, room, objects, allCharacters, this.camera.offset, viewportRight);
+    }
+
+    // 6. Draw Speech Bubbles
     for (const char of allCharacters) {
       if (char !== dialogueSpeaker) this.speechBubbleRenderer.drawSpeechBubble(ctx, char, viewportRight, now,
         actorHeightAt(room, char.position.y), this.camera.offset, !!room.depthScale);

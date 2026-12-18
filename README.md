@@ -55,7 +55,7 @@ dotnet run --project src\AdventureChat.Server\AdventureChat.Server.csproj
 ```
 Browser öffnen: `http://localhost:5000` (oder angezeigte Portadresse).
 Die gesamte Spieloberfläche einschließlich Chat passt sich bei kleinen Fenstern proportional an Breite und Höhe an. „Auf Fenstergröße“ oben rechts erlaubt zusätzlich das Vergrößern auf die verfügbare Browserfläche; „Normalgröße“ begrenzt wieder auf die bisherige Breite. Beide Modi passen sich bei Fenster- und Raumwechseln automatisch an; die Auswahl gilt bis zum Neuladen der Seite.
-Ohne Weltparameter startet automatisch die aktuelle Referenzwelt mit Lounge, Garten, Mara/Bruno und Demo-Runde. Das gilt auch beim Start der gebauten Anwendung. Im Projekt verwendet der Autorenmodus `worlds/reference`; außerhalb des Projekts die mitgelieferte Weltkopie. Explizite `World:Root`-/`World:Roots`-Angaben haben Vorrang. Ein ausdrücklich gesetztes `Content:Root` verwendet weiterhin den bisherigen Legacy-Inhaltsmodus.
+Ohne Weltparameter startet automatisch die Referenzwelt mit Lounge, Garten, Werkstatt und Demo-Runde. Das gilt auch beim Start der gebauten Anwendung. Im Projekt verwendet der Autorenmodus `worlds/reference`. Außerhalb des Projekts nutzt er die mitgelieferte Weltkopie. Explizite `World:Root`-/`World:Roots`-Angaben haben Vorrang. Ein ausdrücklich gesetztes `Content:Root` verwendet weiterhin den bisherigen Legacy-Inhaltsmodus.
 Mit URL-Parametern direkt einsteigen: `http://localhost:5000?name=Guybrush&room=lounge`
 
 #### B. Autorenmodus (Integrierter Raum- & Welteditor)
@@ -91,7 +91,7 @@ dotnet run --project src\AdventureChat.Server -- --World:Root C:\AdventureWorld 
 
 Alternativ lassen sich mehrere Pfade als `--World:Roots:0 <Pfad> --World:Roots:1 <Pfad>` konfigurieren. Alle werden geprüft, doppelte Welt-IDs abgewiesen. `World:Root` steht, falls zusätzlich angegeben, an erster Stelle. Ohne Weltkonfiguration startet die Referenzwelt; mit ausdrücklich gesetztem `Content:Root` bleibt der bisherige lokale Betrieb mit URL-Raumwahl erhalten.
 
-### Neue Taverne: Mara, Bruno und Tischverdeckung
+### In der Taverne starten
 
 Lokal aus dem Projekt starten:
 
@@ -99,15 +99,21 @@ Lokal aus dem Projekt starten:
 dotnet run --project src/AdventureChat.Server -- --World:Root D:\adventure-chat\worlds\reference --authoring
 ```
 
-Wähle die Referenzwelt und probiere Mara und Bruno in der Vorschau aus. Gib deinen Namen ein und drücke im Namensfeld **Enter** oder klicke auf **Welt betreten**. Die Vorschau zeigt deine Figur vor dem Hintergrund des Startraums. Der Eintritt funktioniert auch, wenn das Vorschaubild gerade nicht lädt.
+Wähle die Referenzwelt und probiere Mara, Bruno, Tilda und Joris in der Vorschau aus. Gib deinen Namen ein und drücke im Namensfeld **Enter** oder klicke auf **Welt betreten**. Die Vorschau zeigt deine Figur vor dem Hintergrund des Startraums. Der Eintritt funktioniert auch, wenn das Vorschaubild gerade nicht lädt.
 
 Klicke zum Laufen auf den Boden. Für ein Gespräch wählst du **Spreche mit** und klickst dann auf Nela an der Bar. Die rechte Tür der Lounge führt in den Garten. Oben in der Mitte steht der aktuelle Raumname.
+
+Mit **Ansehen** untersuchst du Gegenstände, Figuren und Ausgänge. Nur du siehst die Bemerkung deiner Figur. Halte im Spielfeld die **Leertaste** gedrückt, um Ziele zu entdecken. Goldene Rauten markieren Gegenstände, Sprechblasen stehen für Gesprächspartner und türkise Pfeile zeigen Ausgänge.
+
+**Der Schatz des Kapitäns** beginnt rechts vom großen Tisch. Schau dir die Truhe an und frag Nela danach. Auch die Werkbank in der Werkstatt birgt einen Hinweis. Du kannst das Schloss allein oder mit anderen knacken. Ein Kreuz am Riegel bedeutet, dass die Folge von vorn beginnt. Nach dem Öffnen lohnt sich ein weiteres Gespräch mit Nela. Mit **Schließen** setzt du die Truhe für alle zurück.
 
 Mit **Enter** wechselst du vom Spielfeld in den Raumchat. Ein weiteres **Enter** sendet deine Nachricht. **Esc** bringt dich mit erhaltenem Entwurf zurück aufs Spielfeld. Wenn du im Verlauf nach oben scrollst, bleibt deine Leseposition auch bei neuen Nachrichten erhalten. **Zum Ende** bringt dich zurück zur neuesten Nachricht und lässt den Verlauf wieder mitlaufen.
 
 Zum Prüfen der Verdeckung hinter den großen Tisch laufen: Lounge ungefähr (330,258), Garten (330,278). Die Tischplatte verdeckt die unteren Körperteile; bei (330,330) steht die Figur davor. Beide Seiten erreicht man über die freien Wege links und rechts. Mit D wird die Geometrie sichtbar. Im Editor dieselbe Welt wählen, beide Räume speichern/neuladen und dieselben Ziele im Vorschaumodus anklicken. Die Raumobjekte lassen sich über ihre Auswahlliste bearbeiten.
 
-Die Räume bleiben 640 × 360 mit `actorHeight: 128`. Die neuen Figuren verwenden native 128 × 128-Frames mit 125 sichtbaren Körperpixeln und drei Pixeln oberem Rand; der Spielrenderer zeichnet sie ohne Größenänderung. Die gelieferten Sheets unter `design-guide/assets/characters/native128` werden bytegleich in die Spielgrafiken kopiert. Ältere Figurenoriginale und 1280 × 720-Raumoriginale bleiben erhalten. Herkunft, Bearbeitungen und Inhaltsversion 2.0.2 stehen in [ART-PROVENANCE.md](worlds/reference/ART-PROVENANCE.md), die aktualisierte Gestaltung in [Design Guide](worlds/reference/design-guide/index.html). Profil-Gegenphasen bleiben subtil; Bewegungsgefühl, anatomische Feinheiten und Maskenkanten bleiben Teil der menschlichen Sichtabnahme.
+Lounge und Garten verwenden 640 × 360 Pixel und 128 Pixel hohe Figurenrahmen. Die Werkstatt zeigt die Figuren aus größerer Entfernung mit 64 Pixeln Rahmenhöhe. Alle vier spielbaren Figuren starten mit einem Schritt und stellen beim Anhalten die Füße nebeneinander. In der Kartenansicht verwenden sie eigene Bilder aus der Vogelperspektive.
+
+Die Referenzwelt hat die Inhaltsversion 5.9.0 und nutzt das Weltformat 1.16.0. Die gelieferten Figuren- und Raumoriginale bleiben erhalten. [Bildherkunft und Bearbeitungen](worlds/reference/ART-PROVENANCE.md) beschreiben die verwendeten Spielgrafiken und die Unterschiede zum ursprünglichen [Design Guide](worlds/reference/design-guide/index.html).
 
 Bei konfigurierten Weltpaketen erscheint im Spiel und im lokalen Editor zuerst die Weltwahl, auch bei nur einer Welt. Im Spiel führt „Zur Weltwahl“ aus der Sitzung zurück; anschließend lässt sich eine andere Welt betreten. Nach einem Verbindungsabbruch erfolgt der frische Eintritt in die zuletzt gewählte Welt am Start-Spawn. Ist diese Welt nicht mehr verfügbar, erscheint die Auswahl erneut. Bei Verbindungsverlust werden in diesem Modus keine lokalen Ersatzbewegungen berechnet.
 
@@ -184,7 +190,7 @@ Die obigen Wegkoordinaten gelten für die unveränderten schematischen Welten ma
 
 ### Überarbeitete Referenzrunde · Ticket 19
 
-Die Referenzwelt enthält die freigegebenen nächtlichen Stein-/Waldwege und passende Mara-/Bruno-Draufsicht-Sheets. Lounge, Garten und Adventure-Figuren bleiben unverändert. Die neue Navigation folgt den sichtbaren Wegen:
+Die Referenzwelt enthält die nächtlichen Stein- und Waldwege und eigene Draufsichten für alle vier spielbaren Figuren. Die Navigation folgt den sichtbaren Wegen.
 
 | Raum | Erreichbare Prüfroute | Ausgang rechts |
 | --- | --- | --- |
@@ -212,4 +218,4 @@ Mit **Drücken** oder **Benutzen** auf die grüne oder rote Pfeiltaste an der re
 
 In der Werkstatt lässt sich der Stuhl mit **Ziehen** vom Tisch rücken. Danach setzt **Benutzen** die Figur am Stuhl direkt hin. Ein neuer Gehauftrag beendet die Pose. **Benutzen** an der Werkstatttafel links an der Rückwand zeigt eine kurze Handbewegung, gefolgt vom Werkstattplan. Im Editor stehen beide Zuordnungen unter **Aktionen → Figurenanimation**. Die Referenzwelt 5.1.1 verwendet dafür Weltformat 1.10.0. [Ticket 26](.scratch/adventure-chat/issues/26-character-animations-for-object-actions.md)
 
-In der Startlounge mit **Spreche mit** auf Nela links vom Einstieg klicken. **Drücken** auf der Messingklingel rechts neben ihr schaltet eine neue Frage frei und ändert ihre Antwort auf **Wer bist du?**. Ein zweites Drücken setzt die Klingel zurück. In der Raum-Vorschau stehen dieselben Verben mit einem eigenen Klingelzustand zur Verfügung. Die Bedingungen stehen in der Raum-YAML der Referenzwelt 5.3.0. [Autorenformat 1.12.0](CONTENT-FORMAT.md#zustandsabhängige-gespräche-ab-1120)
+In der Startlounge mit **Spreche mit** auf Nela links vom Einstieg klicken. **Drücken** auf der Messingklingel rechts neben ihr schaltet eine neue Frage frei und ändert ihre Antwort auf **Wer bist du?**. Ein zweites Drücken setzt die Klingel zurück. Die Raumvorschau hat einen eigenen Klingelzustand. Die Bedingungen stehen in der Raum-YAML der Referenzwelt. [Autorenformat 1.12.0](CONTENT-FORMAT.md#zustandsabhängige-gespräche-ab-1120)

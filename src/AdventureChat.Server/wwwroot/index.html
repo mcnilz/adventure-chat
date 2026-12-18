@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Adventure Chat</title>
-  <link rel="stylesheet" href="css/world-picker.css?v=9">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/world-picker.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
   <div id="app">
@@ -14,7 +14,7 @@
         <span id="game-room" role="status" aria-label="Aktueller Raum"></span>
         <button type="button" id="game-scale" aria-controls="game-container" aria-pressed="false">Auf Fenstergröße</button>
       </div>
-      <canvas id="game-canvas" width="640" height="360" aria-label="Spielfeld" aria-keyshortcuts="Enter"></canvas>
+      <canvas id="game-canvas" width="640" height="360" aria-label="Spielfeld" aria-keyshortcuts="Enter Space"></canvas>
       <p id="npc-dialogue-bubble" hidden></p>
       <div id="action-bar" class="action-bar">
         <span id="action-text" class="action-text" role="status">Gehe zu</span>
@@ -28,9 +28,10 @@
         <button type="button" data-verb="push" aria-pressed="false">Drücken</button>
         <button type="button" data-verb="use" aria-pressed="false">Benutzen</button>
         <button type="button" data-verb="talk" aria-pressed="false">Spreche mit</button>
+        <button type="button" data-verb="look" aria-pressed="false">Ansehen</button>
         <div class="game-keys">
-          <span><kbd>Enter</kbd> Chat öffnen</span>
-          <span><kbd>Esc</kbd> Chat verlassen</span>
+          <span><kbd>Enter</kbd> Chat · <kbd>Esc</kbd> zurück</span>
+          <span><kbd>Leertaste</kbd> Ziele zeigen</span>
         </div>
       </nav>
       <section id="npc-dialogue" aria-labelledby="npc-dialogue-name" hidden>
@@ -60,6 +61,6 @@
     </div>
   </div>
   <script src="js/lib/signalr.min.js?v=4"></script>
-  <script type="module" src="js/main.js?v=9"></script>
+  <script type="module" src="js/main.js?v=10"></script>
 </body>
 </html>

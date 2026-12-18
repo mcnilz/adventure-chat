@@ -16,6 +16,7 @@ export type SpeechGesture = 'wave';
 
 export interface SpeechBubble {
   readonly spoken?: boolean;
+  readonly observation?: boolean;
   readonly gesture?: SpeechGesture | null;
   readonly text: string;
   readonly startTime: number;
@@ -138,7 +139,7 @@ export interface ActorAnimationDto {
  readonly durationMs: number | null;
  readonly elapsedMs: number;
 }
-export type InteractionVerb = 'walk' | 'open' | 'close' | 'pull' | 'push' | 'use' | 'talk';
+export type InteractionVerb = 'walk' | 'open' | 'close' | 'pull' | 'push' | 'use' | 'talk' | 'look';
 export interface NpcPresence {
   readonly id: string;
   readonly name: string;

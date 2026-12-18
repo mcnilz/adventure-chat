@@ -7,6 +7,7 @@ import { VerbBar } from './ui/verb-bar.js';
 import { NpcDialoguePanel } from './ui/npc-dialogue-panel.js';
 import { NpcTourPanel } from './ui/npc-tour-panel.js';
 import { npcActorId } from './state/npc-cast.js';
+import { bindInteractionHintKey } from './input/interaction-hint-key.js';
 
 declare global {
   interface Window {
@@ -37,7 +38,7 @@ async function initialize(): Promise<void> {
       return { success: result.success, error: result.error };
     }
   );
-  const verbBar = new VerbBar(verb => game.chooseVerb(verb));
+  const verbBar = new VerbBar(canvas, verb => game.chooseVerb(verb));
   game.onVerbSelected = verb => verbBar.setSelected(verb);
   const dialogue = new NpcDialoguePanel(
     canvas,
@@ -54,12 +55,7 @@ async function initialize(): Promise<void> {
     },
     (bubble, npcId) => game.renderer.setDialogueBubble(npcId ? npcActorId(npcId) : game.character.id, bubble)
   );
-  game.onDialogueOpened = (npc, options, choose) => dialogue.open(npc, options, choose);
   game.onDialogueClosed = () => dialogue.close();
-
-  game.onConnectionStatusChanged = (status) => {
-    chatUi.setConnectionStatus(status);
-  };
 
   game.onChatMessage = (msg: ChatMessageDto) => {
     chatUi.appendChatMessage(msg, game.sessionId);
@@ -77,11 +73,24 @@ async function initialize(): Promise<void> {
     if (actionFeedback) actionFeedback.textContent = text;
   };
   const tour = new NpcTourPanel(() => game.networkClient.cancelNpcTour(), text => game.onActionFeedback?.(text));
+  let started = false;
+  const hints = bindInteractionHintKey(canvas,
+    () => started && game.connectionStatus === 'connected' && !dialogue.isOpen && !tour.active,
+    visible => game.renderer.setInteractionHintsVisible(visible));
+  game.onDialogueOpened = (npc, options, choose) => {
+    hints.clear();
+    dialogue.open(npc, options, choose);
+  };
+  game.onConnectionStatusChanged = status => {
+    chatUi.setConnectionStatus(status);
+    if (status !== 'connected') hints.clear();
+  };
   game.onActionChanged = text => {
     if (!dialogue.isOpen && !tour.active) chatUi.setActionText(text);
   };
   game.onTourStatus = status => {
     const modeChanged = tour.active !== status.active;
+    if (status.active) hints.clear();
     tour.show(status);
     if (modeChanged && status.active) chatUi.setActionText('Führung läuft');
     if (modeChanged && !status.active) game.inputHandler.updateVerb();
@@ -109,8 +118,8 @@ async function initialize(): Promise<void> {
     document.getElementById('app')!, container,
     document.getElementById('game-scale') as HTMLButtonElement
   );
-  try { await game.start(); }
-  catch (error) { viewport.dispose(); game.stop(); container.hidden = true; showStartupError(error); }
+  try { await game.start(); started = true; }
+  catch (error) { hints.dispose(); viewport.dispose(); game.stop(); container.hidden = true; showStartupError(error); }
 
   console.log('Adventure Chat game initialized with modular architecture.');
 }

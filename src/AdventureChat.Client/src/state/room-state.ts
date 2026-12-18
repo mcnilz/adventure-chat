@@ -5,6 +5,7 @@ import { NpcCast } from './npc-cast.js';
 import { expireSpeechBubble } from './speech-bubbles.js';
 import type {
   Character,
+  CharacterCatalog,
   ChatMessageDto,
   PlayerDto,
   PlayerMovedDto,
@@ -36,7 +37,8 @@ export class RoomState {
   public onObjectsChanged?: () => void;
   public onNavigationStopped?: () => void;
 
-  public constructor(initialRoom: RoomDefinition = DEFAULT_ROOM, playerName?: string) {
+  public constructor(initialRoom: RoomDefinition = DEFAULT_ROOM, playerName?: string,
+    private readonly catalog?: CharacterCatalog) {
     this.room = initialRoom;
 
     const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
@@ -45,6 +47,7 @@ export class RoomState {
     if (roomParam) {
       this.room = { ...this.room, id: roomParam };
     }
+    if (catalog) this.npcCast.setCatalog(catalog);
     this.npcCast.setRoom(this.room);
 
     this.character = {
@@ -93,6 +96,7 @@ export class RoomState {
       this.movementRevisions.set(player.sessionId, player.movementRevision);
       if (player.sessionId === this.sessionId) {
         this.character.characterId = player.characterId;
+        this.character.appearance = this.appearanceFor(player);
         this.character.name = player.displayName;
         this.playerName = player.displayName;
         this.character.position = { ...player.position };
@@ -147,6 +151,10 @@ export class RoomState {
     this.room = { ...this.room, objects: applyObjectAppearances(this.room.objects ?? [], states) };
   }
 
+  private appearanceFor(player: PlayerDto) {
+    return this.catalog?.characters.find(character => character.id === player.characterId);
+  }
+
   public addOrUpdateRemotePlayer(player: PlayerDto): void {
     if (player.sessionId === this.sessionId) return;
     if (this.remotePlayers.has(player.sessionId) && (this.movementRevisions.get(player.sessionId) ?? -1) >= player.movementRevision) return;
@@ -155,6 +163,7 @@ export class RoomState {
     const char: Character = {
       id: player.sessionId,
       characterId: player.characterId,
+      appearance: this.appearanceFor(player),
       name: player.displayName,
       position: { ...player.position },
       target: player.target ? { ...player.target } : null,

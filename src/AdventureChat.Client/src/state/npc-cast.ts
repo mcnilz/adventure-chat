@@ -1,9 +1,11 @@
 import type { Character, CharacterCatalog, NpcPresence, RoomDefinition } from '../types.js';
 import { assignPathToCharacter, updateCharacterMovement } from '../simulation/movement.js';
 
-export function npcActorId(npcId: string): string {
-  return `npc:${npcId}`;
-}
+const actorPrefix = 'npc:';
+
+export function npcActorId(npcId: string): string { return actorPrefix + npcId; }
+
+export function isNpcActor(character: Character): boolean { return character.id.startsWith(actorPrefix); }
 
 export class NpcCast {
   private actors: { npc: NpcPresence; character: Character }[] = [];

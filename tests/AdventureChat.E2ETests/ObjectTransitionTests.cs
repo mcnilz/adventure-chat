@@ -11,7 +11,8 @@ public class ObjectTransitionTests
         () => {
           const pixels = document.querySelector('canvas').getContext('2d').getImageData(551, 130, 1, 76).data;
           for (let i = 0; i < pixels.length; i += 4) {
-            if (pixels[i] === 232 && pixels[i + 1] === 177 && pixels[i + 2] === 91) return 130 + i / 4;
+            // Oak highlight two pixels below the top of the moving plate.
+            if (pixels[i] === 208 && pixels[i + 1] === 139 && pixels[i + 2] === 67) return 130 + i / 4;
           }
           return -1;
         }

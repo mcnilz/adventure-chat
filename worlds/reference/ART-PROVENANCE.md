@@ -70,3 +70,25 @@ Die beiden Tafelbilder (82 × 56) und die Sitz- und Gestenbilder für Mara und B
 `nela.png` und `nela-wave.png` wurden lokal aus gezeichneten Pixelgruppen zusammengesetzt. Kupferfarbener Haarknoten, petrolfarbener Gehrock und Messinggürtel kennzeichnen Nela in Profil, Rückenansicht und Front. Die Gruppen sind direkt im 128er-Raster gezeichnet. Der gemeinsame Fußanker liegt auf derselben Linie wie bei den vorhandenen Figuren.
 
 Die separaten transparenten `*-speech.png`-Blätter setzen Mundpixel in das passende Frame, auch für die Draufsicht von Mara und Bruno. Die bestehenden Grundgrafiken bleiben als Originale erhalten. Alle fertigen PNGs liegen unter `assets/images/`. Der Build benötigt keine weiteren Werkzeuge oder Abhängigkeiten.
+
+## Der Schatz des Kapitäns · Ticket 35 · Inhalt 5.9.0
+
+Die Werkstatt zeigt eine Schiffsmodellwerkstatt bei Nacht. Der neue Hintergrund `v2-workshop.png` und die transparente Werkbank `v2-workshop-bench.png` stammen aus der integrierten Bilderzeugung. Als Referenzen dienten die eigenen Raumgrafiken und für die Maße der bisher verwendete Gartentisch. Das 1672 × 941 große Hintergrundmotiv wurde für das Spiel auf 640 × 360 Pixel abgetastet. Der Wandabschluss liegt bei y = 104. Die Werkbank belegt wie der ursprüngliche Tisch 119 × 72 Pixel. Torblick, offene Tür und Garteneingang stammen weiterhin aus Ticket 23.
+
+Auch die vier Laufblätter von Tilda und Joris stammen aus der integrierten Bilderzeugung. Die bisherigen Figuren gaben Raster, Blickrichtungen und Perspektiven vor. Tilda trägt eine Fliegerbrille und einen grünen Overall. Joris trägt eine blaue Wollmütze und gelbes Ölzeug. Die transparenten Originale mit 1448 × 1086 Pixeln wurden pro Pose auf den sichtbaren Bereich begrenzt, mit harter Alphakante ins 128er-Raster gesetzt und am unteren Bildrand ausgerichtet. Die Laufbilder belegen 125 sichtbare Pixel in der Seitenansicht und 120 in der Draufsicht. Die lokalen Ausgaben der Bilderzeugung liegen unter `.scratch/adventure-chat/evidence/35/originals/`.
+
+Die folgenden Programme erzeugen die zusätzlichen Pixelzeichnungen mit Node und dem vorhandenen PNG-Schreiber. Die fertigen PNGs sind Teil der Welt. Spielstart und Build benötigen keine Bilderzeugung.
+
+- `scripts/generate-workshop-props.mjs` zeichnet Tür, Tor, Tafel, Schalter, Stuhl und Hubtisch in Holz- und Messingtönen.
+- `scripts/generate-crew-speech.mjs` zeichnet die Mundphasen für beide Ansichten der neuen Figuren. Die Rückenansichten bleiben frei.
+- `scripts/generate-captains-chest.mjs` zeichnet die sechs Zustände der Kapitänstruhe samt Lämpchen, Fehlversuch und Fund.
+
+### Stand, Schritt und Werkstattposen
+
+Zwei weitere Vorlagen aus der integrierten Bilderzeugung zeigen alle vier Figuren mit nebeneinander stehenden Füßen in den drei benötigten Blickrichtungen. Die Vorlagen beruhen auf den vorhandenen Figuren und Nelas Stand als Haltungsreferenz. Die Rastermontage übernimmt in der großen Ansicht die Köpfe aus den bisherigen Laufbildern. Die Mundphasen sind passend zu den neuen Spalten angeordnet. In der Kartenansicht kommen die eigenen verkürzten Standposen zum Einsatz.
+
+Spalte 0 zeigt den Stand, Spalten 1 und 3 die Schritte mit wechselndem Bein. Dazwischen liegt in Spalte 2 wieder die neutrale Haltung. Für einige Gegenphasen ist der Körper unterhalb des Kopfs gespiegelt. Die Spielgrafiken für Mara und Bruno heißen jetzt `v2-mara*.png` und `v2-bruno*.png`. Die ursprünglichen Lieferungen, ihre Spielkopien und das Wiederherstellungsskript der Tickets 16 und 19 bleiben unverändert.
+
+Die Vorlage für die Sitz- und Schreibposen wurde anhand der neuen Standbilder erzeugt. Pro Figur liegt ein 64 × 64 großes Sitzbild vor. Die Position auf dem Stuhl berücksichtigt den Versatz zwischen Bedienpunkt und Sitzmitte. Die drei 64 × 64 großen Phasen der Tafelgeste zeigen die Figur von hinten, beim Anheben der Kreide und beim Zeichnen. Die Kreidespitze wurde nach dem Rastern als heller Pixelstrich ergänzt.
+
+Die lokalen Vorlagen heißen `standing0.png`, `standing1.png` und `workshop-poses.png` im oben genannten Belegordner. Die fertigen Weltgrafiken sind eingecheckt. Alle Motive sind eigene Entwürfe. Es wurden keine Ausschnitte aus fremden Spielen oder zusätzlichen Bibliotheken eingebunden.

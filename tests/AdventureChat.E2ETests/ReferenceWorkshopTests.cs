@@ -179,7 +179,7 @@ public class ReferenceWorkshopTests
         return page;
     }
 
-    private static async Task FollowGardenRoute(IPage page)
+    internal static async Task FollowGardenRoute(IPage page)
     {
         await FollowExit(page, (572, 215), "garden");
         await FollowExit(page, WorkshopEntrance, "workshop");
@@ -191,7 +191,7 @@ public class ReferenceWorkshopTests
         await page.WaitForFunctionAsync("room => window.__ADVENTURE_GAME__.room.id === room", destination);
     }
 
-    private static Task<bool> TryWalk(IPage page, int x, int y) => page.EvaluateAsync<bool>(
+    internal static Task<bool> TryWalk(IPage page, int x, int y) => page.EvaluateAsync<bool>(
         "async point => (await window.__ADVENTURE_GAME__.setTarget(point)).accepted", new { x, y });
 
     private static async Task Walk(IPage page, int x, int y)

@@ -14,8 +14,9 @@ public class ReferenceTourArtTests
     {
         var world = LoadWorld();
         Assert.That(world.FormatVersion, Is.EqualTo("1.16.0"));
-        Assert.That(world.ContentVersion, Is.EqualTo("5.8.0"));
-        Assert.That(world.Characters.Where(c => !c.NpcOnly).Select(c => c.Id), Is.EquivalentTo(new[] { "mara", "bruno" }));
+        Assert.That(world.ContentVersion, Is.EqualTo("5.9.0"));
+        Assert.That(world.Characters.Where(c => !c.NpcOnly).Select(c => c.Id),
+            Is.EqualTo(new[] { "mara", "bruno", "tilda", "joris" }));
         Assert.That(world.Characters.Single(c => c.NpcOnly).Id, Is.EqualTo("nela"));
         Assert.That(world.LoadRooms().Single(r => r.Id == "lounge").Npcs!.Single().CharacterId, Is.EqualTo("nela"));
     }

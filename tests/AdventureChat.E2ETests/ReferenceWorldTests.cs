@@ -97,21 +97,21 @@ public class ReferenceWorldTests
             async () => {
               const {CharacterRenderer}=await import('/js/rendering/character-renderer.js');
               const catalog=await (await fetch('/api/worlds/reference/characters')).json();
-              await Promise.all(catalog.characters.map(async c=>{const image=new Image();image.src=c.imageUrl;await image.decode()}));
               const room=await (await fetch('/api/worlds/reference/rooms/lounge')).json();
               const canvas=document.createElement('canvas');canvas.width=256;canvas.height=180;
               const ctx=canvas.getContext('2d'),renderer=new CharacterRenderer(),results=[];
-              const sheet=document.createElement('canvas');sheet.id='poses';sheet.width=1280;sheet.height=catalog.characters.length*4*180;document.body.replaceChildren(sheet);
+              const facings=['right','left','up','down'];
+              const sheet=document.createElement('canvas');sheet.id='poses';sheet.width=1280;sheet.height=catalog.characters.length*facings.length*canvas.height;document.body.replaceChildren(sheet);
               const out=sheet.getContext('2d');out.fillStyle='#d0d8d8';out.fillRect(0,0,sheet.width,sheet.height);
               let row=0;
-              for(const appearance of catalog.characters) for(const facing of ['right','left','up','down']) {
+              await Promise.all(catalog.characters.map(appearance=>renderer.prepare(appearance.imageUrl)));
+              for(const appearance of catalog.characters) for(const facing of facings) {
                 const image=new Image();image.src=appearance.imageUrl;await image.decode();
                 const original=document.createElement('canvas');original.width=image.naturalWidth;original.height=image.naturalHeight;
                 original.getContext('2d').drawImage(image,0,0);
                 for(let phase=0;phase<5;phase++) {
                   const c={id:'x',name:'',position:{x:128,y:160},facing,state:phase===0?'idle':'walk',walkFrame:Math.max(0,phase-1),appearance};
-                  renderer.drawCharacter(ctx,c,true,room,false);
-                  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));ctx.clearRect(0,0,256,180);
+                  ctx.clearRect(0,0,256,180);
                   renderer.drawCharacter(ctx,c,true,room,false);
                   const pixels=ctx.getImageData(0,0,256,180).data;let minX=256,maxX=0,minY=180,maxY=0;
                   for(let y=0;y<180;y++)for(let x=0;x<256;x++)if(pixels[(y*256+x)*4+3]>127){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)}
@@ -129,6 +129,8 @@ public class ReferenceWorldTests
               return results;
             }
             """);
+        Assert.That(samples.EnumerateArray().Select(sample => sample.GetProperty("id").GetString()).Distinct(),
+            Is.EquivalentTo(new[] { "mara", "bruno", "tilda", "joris", "nela" }));
         foreach (var sample in samples.EnumerateArray())
         {
             Assert.That(sample.GetProperty("maxY").GetInt32(), Is.EqualTo(159), sample.ToString());

@@ -17,6 +17,7 @@ npcs:
     options:
       - { id: garden, text: Was machst du hier?, reply: Ich sehe nach dem Gartenweg. }
       - { id: workshop, text: Wo ist die Werkstatt?, reply: Am Tor rechts vom Tisch. }
+      - { id: treasure, text: Wie öffne ich die Kapitänstruhe?, reply: 'Sing mit! Der Wind zieht, die Welle drückt, der Wind zieht. Dann den Deckel auf!' }
 spawns:
   - { id: from-depth-demos, position: { x: 540, y: 330 } }
   - { id: entry, position: { x: 112, y: 320 } }

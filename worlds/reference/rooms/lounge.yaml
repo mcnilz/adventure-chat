@@ -34,12 +34,19 @@ npcs:
         text: Hast du die Klingel gehört?
         reply: Ja, ich habe deinen Ruf gehört. Soll ich dir den Garten und die Werkstatt zeigen?
         when: { object: bell, state: rung }
+      - id: treasure
+        text: Was steckt in der Truhe?
+        reply: Der ganze Stolz des Kapitäns. Ida im Garten kennt das Lied zum Schloss.
+        replies:
+          - { when: { object: captains-chest, state: open }, reply: 'Admiral Quietsch! Der einzige an Bord, der den Untergang der Badewanne überlebt hat.' }
 walkable:
   - id: floor
     points: [{ x: 76, y: 242 }, { x: 284, y: 222 }, { x: 510, y: 222 }, { x: 532, y: 236 }, { x: 616, y: 236 }, { x: 616, y: 348 }, { x: 76, y: 348 }]
 obstacles:
   - id: table
     points: [{ x: 238, y: 270 }, { x: 422, y: 270 }, { x: 422, y: 306 }, { x: 238, y: 306 }]
+  - id: chest-footprint
+    points: [{ x: 449, y: 278 }, { x: 509, y: 275 }, { x: 509, y: 281 }, { x: 501, y: 287 }, { x: 449, y: 287 }]
 objects:
   - id: bell
     image: assets/images/lounge-bell-ready.png
@@ -52,8 +59,8 @@ objects:
       usePoint: { x: 203, y: 289 }
       useRadius: 18
       states:
-        - { id: ready, name: Bereit, image: assets/images/lounge-bell-ready.png, position: { x: 187, y: 224 }, size: { width: 32, height: 51 }, depthY: 272 }
-        - { id: rung, name: Gerufen, image: assets/images/lounge-bell-rung.png, position: { x: 187, y: 224 }, size: { width: 32, height: 51 }, depthY: 272 }
+        - { id: ready, name: 'Eine Messingklingel. Ob Nela auch kommt, wenn ich nur mal drücke?', image: assets/images/lounge-bell-ready.png, position: { x: 187, y: 224 }, size: { width: 32, height: 51 }, depthY: 272 }
+        - { id: rung, name: 'Die Klingel zittert noch. Nela hat das bestimmt gehört.', image: assets/images/lounge-bell-rung.png, position: { x: 187, y: 224 }, size: { width: 32, height: 51 }, depthY: 272 }
       actions:
         - { id: ring, name: Drücken, from: ready, to: rung, npcReaction: { npc: nela, position: { x: 160, y: 330 } } }
         - { id: reset, name: Drücken, from: rung, to: ready }
@@ -62,6 +69,35 @@ objects:
     position: { x: 238, y: 224 }
     size: { width: 184, height: 82 }
     depthY: 306
+  - id: captains-chest
+    image: assets/images/captains-chest-locked.png
+    position: { x: 437, y: 210 }
+    size: { width: 80, height: 80 }
+    depthY: 290
+    interaction:
+      name: Kapitänstruhe
+      initialState: locked
+      usePoint: { x: 430, y: 323 }
+      useRadius: 15
+      states:
+        - { id: locked, name: 'Drei dunkle Lämpchen und ein Riegel zum Ziehen und Drücken. Ob Nela den Trick kennt?', image: assets/images/captains-chest-locked.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
+        - { id: miss, name: 'Das Kreuz heißt wohl von vorn. Ob Nela den Trick kennt?', image: assets/images/captains-chest-miss.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
+        - { id: one, name: 'Ein Licht brennt. Der Riegel hat noch Spiel.', image: assets/images/captains-chest-one.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
+        - { id: two, name: 'Zwei Lichter! Nur noch ein Handgriff.', image: assets/images/captains-chest-two.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
+        - { id: ready, name: 'Klick! Jetzt kann ich den Deckel öffnen.', image: assets/images/captains-chest-ready.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
+        - { id: open, name: 'Eine goldene Badeente. Sogar mit Kapitänsmütze!', image: assets/images/captains-chest-open.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
+      actions:
+        - { id: first, name: Ziehen, from: locked, to: one }
+        - { id: jam, name: Drücken, from: locked, to: miss }
+        - { id: retry, name: Ziehen, from: miss, to: one }
+        - { id: jam, name: Drücken, from: miss, to: miss }
+        - { id: reset-first, name: Ziehen, from: one, to: miss }
+        - { id: second, name: Drücken, from: one, to: two }
+        - { id: third, name: Ziehen, from: two, to: ready }
+        - { id: reset-second, name: Drücken, from: two, to: miss }
+        - { id: open, name: Öffnen, from: ready, to: open }
+        - { id: lift-lid, name: Benutzen, from: ready, to: open }
+        - { id: close, name: Schließen, from: open, to: locked }
 exits:
   - id: to-garden
     position: { x: 572, y: 244 }
@@ -69,4 +105,4 @@ exits:
     bounds: { x: 528, y: 64, width: 90, height: 182 }
     label: Tavernen-Garten
     target: { room: garden, spawn: from-lounge }
-notes: Tisch hinten bei (330,258), davor bei (330,330). Kollision am Bodenfußabdruck; Tischplatte überragt ihn.
+notes: Tisch hinten bei (330,258), davor bei (330,330). Nur die Standflächen von Tisch und Truhe blockieren den Weg. Hinter der Truhe bleibt der Weg zur Gartentür frei.

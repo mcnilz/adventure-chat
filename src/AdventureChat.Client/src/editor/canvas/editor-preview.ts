@@ -53,7 +53,7 @@ export class EditorPreview {
       point => this.walk(point),
       (_, objectId, actionId) => this.executeAction(objectId, actionId),
       (error, pending) => { if (!pending) this.tell(error ?? 'Aktion ausgeführt.'); },
-      async animation => this.previewRenderer?.prepareActorAnimation(animation)
+      async animation => this.previewRenderer?.prepareActorAnimation(animation, this.previewCharacter?.appearance?.id)
     );
     this.dialogue = new NpcDialoguePanel(canvas, { verbs: this.controls.element, returnFocus: this.controls.verb,
       advanceEvent: 'mousedown', onModeChanged: name => { if (!name) this.dialogueFlow.close(); } }, (bubble, npcId) =>

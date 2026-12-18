@@ -38,7 +38,7 @@ public class ObjectActorAnimationTests
         await Sit(mara);
         await bruno.WaitForFunctionAsync(MaraSeated);
         await Assertions.Expect(mara.Locator("#action-choices")).ToHaveCountAsync(0);
-        await HasPixel(bruno, 204, 198, 30, 26, 229, 189, 148);
+        await HasPixel(bruno, 224, 200, 1, 1, 247, 203, 167);
         await Capture(bruno, "held-pose");
         await Sit(bruno);
         await bruno.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.speechBubble?.text.includes('bereits belegt')");
@@ -64,29 +64,91 @@ public class ObjectActorAnimationTests
         await Act(mara, "Benutzen", 256, 280);
         await WaitAt(mara, 175, 130);
         await Task.Delay(1600);
-        await ObjectShows(bruno, "board", "empty.png", 96);
+        await ObjectShows(bruno, "board", "empty.png", 125);
 
         await Act(mara, "Gehe zu", 248, 154);
         await WaitAt(mara, 248, 154);
         await Act(mara, "Benutzen", 132, 52);
         await bruno.WaitForFunctionAsync(MaraGestures);
-        await ObjectShows(bruno, "board", "empty.png", 96);
+        await ObjectShows(bruno, "board", "empty.png", 125);
         await ClickCanvas(mara, 250, 152);
         await WaitAt(mara, 250, 152);
         await Task.Delay(1600);
-        await ObjectShows(bruno, "board", "empty.png", 96);
+        await ObjectShows(bruno, "board", "empty.png", 125);
 
         await Act(mara, "Benutzen", 132, 52);
         await bruno.WaitForFunctionAsync(MaraGestures);
-        await HasPixel(bruno, 188, 67, 13, 13, 229, 189, 148);
+        await HasPixel(bruno, 197, 70, 1, 2, 254, 244, 198);
         await Capture(bruno, "raised-hand");
-        await ObjectShows(bruno, "board", "written.png", 96);
+        await ObjectShows(bruno, "board", "written.png", 125);
         await Capture(bruno, "board-written");
         await bruno.CloseAsync();
         var late = await JoinWorkshop(browser, server.BaseUrl, "bruno");
-        await ObjectShows(late, "board", "written.png", 96);
+        await ObjectShows(late, "board", "written.png", 125);
         await Sit(late);
         await late.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.actorAnimation?.durationMs === null");
+    }
+
+    [Test]
+    public async Task DrawingOnTheBoardDoesNotWaitForAnotherCharactersSprite()
+    {
+        await using var server = CreateReferenceCopy();
+        await server.StartAsync();
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+        var mara = await NpcDialogueTests.JoinWorld(browser, server.BaseUrl, "mara");
+        var otherSprite = new TaskCompletionSource<IRoute>(TaskCreationOptions.RunContinuationsAsynchronously);
+        await mara.RouteAsync("**/images/workshop-joris-gesture.png", route => otherSprite.TrySetResult(route));
+        await FollowGardenRoute(mara);
+        var delayed = await otherSprite.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        try
+        {
+            await Verb(mara, "Benutzen", (132, 52));
+            await HasPixel(mara, 197, 70, 1, 2, 254, 244, 198);
+            await ObjectShows(mara, "board", "written.png", 125);
+        }
+        finally
+        {
+            await delayed.ContinueAsync();
+        }
+    }
+
+    [Test]
+    public async Task TildaAndJorisUseTheirOwnWorkshopPoses()
+    {
+        await using var server = CreateReferenceCopy();
+        await server.StartAsync();
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+        var tilda = await JoinWorkshop(browser, server.BaseUrl, "tilda");
+        var joris = await JoinWorkshop(browser, server.BaseUrl, "joris");
+
+        await Verb(tilda, "Ziehen", ChairAtTable);
+        await ExpectObjectX(joris, "chair", 204);
+        await Sit(tilda);
+        await joris.WaitForFunctionAsync("""
+            [...window.__ADVENTURE_GAME__.remotePlayers.values()].some(actor => actor.name === 'tilda'
+                && actor.actorAnimation?.image?.endsWith('/workshop-tilda-seated.png')
+                && actor.actorAnimation.durationMs === null)
+            """);
+
+        await Verb(joris, "Benutzen", (132, 52));
+        await tilda.WaitForFunctionAsync("""
+            [...window.__ADVENTURE_GAME__.remotePlayers.values()].some(actor => actor.name === 'joris'
+                && actor.actorAnimation?.image?.endsWith('/workshop-joris-gesture.png')
+                && actor.actorAnimation.durationMs === 1500)
+            """);
+        // Joris' chalk must touch the slate during the final gesture frame.
+        await HasPixel(tilda, 199, 69, 1, 2, 254, 244, 198);
+        await ObjectShows(tilda, "board", "written.png", 125);
+        await ClickCanvas(joris, 331, 163);
+        await WaitAt(joris, 331, 163);
+        await ClickCanvas(joris, 331, 249);
+        await tilda.WaitForFunctionAsync("""
+            [...window.__ADVENTURE_GAME__.remotePlayers.values()].some(actor => actor.name === 'joris'
+                && actor.state === 'idle' && actor.facing === 'down' && Math.abs(actor.position.y - 249) < 2 && !actor.actorAnimation)
+            """);
+        await Capture(tilda, "crew");
     }
 
     [Test]
@@ -108,7 +170,9 @@ public class ObjectActorAnimationTests
         await Assertions.Expect(editor.Locator("#error-list")).ToContainTextAsync("200–5000");
         await duration.FillAsync("1800");
         await duration.PressAsync("Tab");
-        await editor.ClickAsync("#btn-save");
+        var saved = await editor.RunAndWaitForResponseAsync(() => editor.ClickAsync("#btn-save"),
+            response => response.Request.Method == "POST" && new Uri(response.Url).AbsolutePath == "/api/editor/rooms/workshop");
+        Assert.That(saved.Ok, Is.True, await saved.TextAsync());
         await Assertions.Expect(editor.Locator("#status-banner")).ToContainTextAsync("erfolgreich atomar gespeichert");
         await editor.ReloadAsync();
         await editor.SelectOptionAsync("#room-select", "workshop");
@@ -120,16 +184,17 @@ public class ObjectActorAnimationTests
         await editor.ClickAsync("#btn-toggle-mode");
         await editor.GetByLabel("Vorschauverb").SelectOptionAsync("use");
         await ClickCanvas(editor, 495, 77);
-        await HasPixel(editor, 551, 132, 1, 3, 232, 177, 91);
+        // The brass rivet at (83,18) reaches y=150 only when the lift is fully raised.
+        await HasPixel(editor, 548, 150, 1, 1, 160, 101, 49);
         await editor.GetByLabel("Vorschauverb").SelectOptionAsync("pull");
         await ClickCanvas(editor, 169, 194);
         await Assertions.Expect(editor.Locator("#preview-result")).ToHaveTextAsync("Aktion ausgeführt.");
         await editor.GetByLabel("Vorschauverb").SelectOptionAsync("use");
         await ClickCanvas(editor, 224, 214);
-        await HasPixel(editor, 204, 198, 30, 26, 229, 189, 148);
+        await HasPixel(editor, 224, 200, 1, 1, 247, 203, 167);
         await ClickCanvas(editor, 132, 52);
-        await HasPixel(editor, 188, 67, 13, 13, 229, 189, 148);
-        await HasPixel(editor, 118, 30, 38, 21, 240, 220, 164);
+        await HasPixel(editor, 197, 70, 1, 2, 254, 244, 198);
+        await HasPixel(editor, 147, 38, 38, 21, 215, 198, 162);
     }
 
     private static async Task Act(IPage page, string verb, int x, int y)

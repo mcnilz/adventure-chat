@@ -9,16 +9,7 @@ interface SpeechAnimation {
 
 export class CharacterRenderer {
   private readonly images = new Map<string, HTMLImageElement>();
-  private readonly characterSprite: HTMLImageElement;
-  private spriteLoaded = false;
-
-  public constructor() {
-    this.characterSprite = new Image();
-    this.characterSprite.src = '/app-assets/character.png';
-    this.characterSprite.onload = () => {
-      this.spriteLoaded = true;
-    };
-  }
+  private readonly characterSprite = this.image('/app-assets/character.png');
 
   public preload(url: string): void { this.image(url); }
 
@@ -58,7 +49,6 @@ export class CharacterRenderer {
     const usesTopDownSheet = topDown && !!appearance?.topDownImageUrl;
     const spriteUrl = usesTopDownSheet ? appearance?.topDownImageUrl : appearance?.imageUrl;
     const sprite = spriteUrl ? this.image(spriteUrl) : this.characterSprite;
-    const loaded = spriteUrl ? sprite.complete && sprite.naturalWidth > 0 : this.spriteLoaded;
     const frameWidth = appearance?.frameWidth ?? 48;
     const frameHeight = appearance?.frameHeight ?? 64;
     const footX = Math.round(position.x);
@@ -73,7 +63,7 @@ export class CharacterRenderer {
 
       if (topDown && !appearance) {
         drawTopDownFigure(ctx, character);
-      } else if (loaded) {
+      } else if (sprite.complete && sprite.naturalWidth > 0) {
         if (facing === 'left') ctx.scale(-1, 1);
         const row = facing === 'up' ? 1 : facing === 'down' ? 2 : 0;
         const frame = state === 'walk' ? walkFrame % 4 : 0;
@@ -92,7 +82,8 @@ export class CharacterRenderer {
         if (mouth && facing !== 'up' && speech && Math.floor(speech.elapsed / 135) % 2 === 0) {
           drawFrame(mouth, frame);
         }
-      } else {
+      } else if (sprite.complete) {
+        // A missing image needs a fallback. A pending request should never flash a solid tile.
         ctx.fillStyle = isLocal ? '#3182ce' : '#38a169';
         ctx.fillRect(-frameWidth / 2, -frameHeight, frameWidth, frameHeight);
       }

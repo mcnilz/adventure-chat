@@ -2,6 +2,17 @@ import { screenToRoom } from '../rendering/camera.js';
 import type { InteractionVerb, NpcPresence, Point, RoomDefinition, RoomExit, RoomObject } from '../types.js';
 import { actionForVerb, VERB_PHRASES } from './object-action.js';
 import { exitAt, withinExitReach } from './exit-hit.js';
+import { observationLabel, type InteractionTarget } from './observation.js';
+
+interface InputContext {
+  room(): RoomDefinition;
+  playerPosition(): Point;
+  cameraOffset(): number;
+  verb(): InteractionVerb;
+  objectAt(point: Point): RoomObject | undefined;
+  objectState(objectId: string): string | undefined;
+  npcAt(point: Point): NpcPresence | undefined;
+}
 
 export interface InputHandlerCallbacks {
   onHoverExitChanged: (exit: RoomExit | null, actionText: string) => void;
@@ -13,6 +24,7 @@ export interface InputHandlerCallbacks {
   onUnavailableTarget: () => void;
   onCanvasAction: (objectId: string | undefined, leavingRoom?: boolean) => void;
   onTalk: (npc: NpcPresence) => Promise<void>;
+  onLook: (target: InteractionTarget | null) => void;
   canInteract?: () => boolean;
 }
 
@@ -21,53 +33,52 @@ export class InputHandler {
   public constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly callbacks: InputHandlerCallbacks,
-    private getRoom: () => RoomDefinition,
-    private getPlayerPosition: () => Point,
-    private getCameraOffset: () => number = () => 0,
-    private getVerb: () => InteractionVerb = () => 'walk',
-    private getObjectAt: (point: Point) => RoomObject | undefined = () => undefined,
-    private getObjectState: (objectId: string) => string | undefined = () => undefined,
-    private getNpcAt: (point: Point) => NpcPresence | undefined = () => undefined
+    private readonly current: InputContext,
   ) {
     this.setupListeners();
   }
 
   public screenToLogical(clientX: number, clientY: number): Point {
-    const room = this.getRoom();
+    const room = this.current.room();
     const rect = this.canvas.getBoundingClientRect();
-    return screenToRoom(clientX, clientY, rect, room, this.getCameraOffset());
+    return screenToRoom(clientX, clientY, rect, room, this.current.cameraOffset());
   }
 
   public findClickedExit(point: Point): RoomExit | null {
-    return exitAt(this.getRoom().exits ?? [], point) ?? null;
+    return exitAt(this.current.room().exits ?? [], point) ?? null;
   }
 
   public handleMouseMove(clientX: number, clientY: number): void {
     this.pointer = { x: clientX, y: clientY };
     const logical = this.screenToLogical(clientX, clientY);
-    const verb = this.getVerb();
+    const verb = this.current.verb();
     const phrase = VERB_PHRASES[verb];
-    const npc = verb === 'talk' ? this.getNpcAt(logical) : undefined;
-    if (npc) {
-      this.canvas.style.cursor = 'pointer';
-      this.callbacks.onHoverExitChanged(null, `${phrase} ${npc.name}`);
+    const target = this.targetAt(logical, verb);
+    if (verb === 'look') {
+      const label = observationLabel(target);
+      this.canvas.style.cursor = label ? 'pointer' : 'default';
+      this.callbacks.onHoverExitChanged(target?.kind === 'exit' ? target.exit : null, label ? `Sieh ${label} an` : phrase);
       return;
     }
-    const exit = this.findClickedExit(logical);
-    const object = verb === 'walk' && exit ? undefined : this.getObjectAt(logical);
-    if (object) {
-      const available = verb === 'walk' || actionForVerb(object, this.getObjectState(object.id), verb) !== null;
-      this.canvas.style.cursor = 'pointer';
-      this.callbacks.onHoverExitChanged(null, `${phrase} ${object.interaction?.name ?? object.id}${available ? '' : ' (derzeit nicht möglich)'}`);
+    this.canvas.style.cursor = target ? 'pointer' : 'default';
+    if (target?.kind === 'npc') {
+      this.callbacks.onHoverExitChanged(null, `${phrase} ${target.npc.name}`);
+      return;
+    }
+    if (target?.kind === 'object') {
+      const { object } = target;
+      const available = verb === 'walk' || actionForVerb(object, this.current.objectState(object.id), verb) !== null;
+      const label = object.interaction?.name ?? (verb === 'walk' ? '' : 'Objekt');
+      const text = label ? `${phrase} ${label}` : phrase;
+      this.callbacks.onHoverExitChanged(null, `${text}${available ? '' : ' (derzeit nicht möglich)'}`);
       return;
     }
 
-    if (exit) {
-      this.canvas.style.cursor = 'pointer';
+    if (target?.kind === 'exit') {
+      const { exit } = target;
       const label = exit.label || exit.targetRoomId;
       this.callbacks.onHoverExitChanged(verb === 'walk' ? exit : null, `${phrase} ${label}${verb === 'walk' ? '' : ' (derzeit nicht möglich)'}`);
     } else {
-      this.canvas.style.cursor = 'default';
       this.callbacks.onHoverExitChanged(null, phrase);
     }
   }
@@ -75,7 +86,7 @@ export class InputHandler {
   public handleMouseLeave(): void {
     this.pointer = null;
     this.canvas.style.cursor = 'default';
-    this.callbacks.onHoverExitChanged(null, VERB_PHRASES[this.getVerb()]);
+    this.callbacks.onHoverExitChanged(null, VERB_PHRASES[this.current.verb()]);
   }
 
   public refreshHover(): void {
@@ -84,41 +95,52 @@ export class InputHandler {
 
   public updateVerb(): void {
     if (this.pointer) this.refreshHover();
-    else this.callbacks.onHoverExitChanged(null, VERB_PHRASES[this.getVerb()]);
+    else this.callbacks.onHoverExitChanged(null, VERB_PHRASES[this.current.verb()]);
   }
 
   public async handleCanvasClick(clientX: number, clientY: number): Promise<{ point: Point; exit: RoomExit | null }> {
     const logical = this.screenToLogical(clientX, clientY);
     if (this.callbacks.canInteract?.() === false) return { point: logical, exit: null };
-    if (this.getVerb() === 'talk') {
-      this.callbacks.onCanvasAction(undefined);
-      const npc = this.getNpcAt(logical);
-      if (npc) await this.callbacks.onTalk(npc);
-      else this.callbacks.onUnavailableTarget();
+    const verb = this.current.verb();
+    const target = this.targetAt(logical, verb);
+    if (verb === 'look') {
+      this.callbacks.onLook(target);
       return { point: logical, exit: null };
     }
-    const clickedExit = this.findClickedExit(logical);
-    const object = this.getVerb() === 'walk' && clickedExit ? undefined : this.getObjectAt(logical);
-    this.callbacks.onCanvasAction(object?.id, this.getVerb() === 'walk' && clickedExit !== null);
-    if (object) {
-      if (this.getVerb() === 'walk' && !object.interaction && !object.usePoints?.length)
+
+    const exit = verb === 'walk' && target?.kind === 'exit' ? target.exit : null;
+    const object = target?.kind === 'object' ? target.object : undefined;
+    this.callbacks.onCanvasAction(object?.id, exit !== null);
+    if (target?.kind === 'npc') {
+      await this.callbacks.onTalk(target.npc);
+    } else if (exit) {
+      await this.callbacks.onNavigateToExit(exit, withinExitReach(exit, this.current.playerPosition()));
+    } else if (object && verb !== 'walk') {
+      await this.callbacks.onObjectAction(object);
+    } else if (verb === 'walk') {
+      if (object && (object.interaction || object.usePoints?.length)) {
+        await this.callbacks.onNavigateToObject(object);
+      } else {
         await this.callbacks.onNavigateToPoint(logical);
-      else if (this.getVerb() === 'walk') await this.callbacks.onNavigateToObject(object);
-      else await this.callbacks.onObjectAction(object);
-      return { point: logical, exit: null };
+      }
+    } else if (verb === 'talk' || target?.kind === 'exit') {
+      this.callbacks.onUnavailableTarget();
     }
-    if (this.getVerb() !== 'walk') {
-      if (clickedExit) this.callbacks.onUnavailableTarget();
-      return { point: logical, exit: null };
+    return { point: logical, exit };
+  }
+
+  private targetAt(point: Point, verb: InteractionVerb): InteractionTarget | null {
+    if (verb === 'talk' || verb === 'look') {
+      const npc = this.current.npcAt(point);
+      if (npc) return { kind: 'npc', npc };
+      if (verb === 'talk') return null;
     }
-    if (clickedExit) {
-      const isImmediate = withinExitReach(clickedExit, this.getPlayerPosition());
-      await this.callbacks.onNavigateToExit(clickedExit, isImmediate);
-      return { point: logical, exit: clickedExit };
-    } else {
-      await this.callbacks.onNavigateToPoint(logical);
-      return { point: logical, exit: null };
-    }
+
+    const exit = this.findClickedExit(point);
+    if (verb === 'walk' && exit) return { kind: 'exit', exit };
+    const object = this.current.objectAt(point);
+    if (object && (verb !== 'look' || object.interaction)) return { kind: 'object', object };
+    return exit ? { kind: 'exit', exit } : null;
   }
 
   private setupListeners(): void {

@@ -1,0 +1,222 @@
+import { SPEECH_BUBBLE_DURATION } from '../constants.js';
+import type { RoomNetworkClient } from '../network/room-client.js';
+import type { RoomRenderer } from '../rendering/renderer.js';
+import type { RoomState } from '../state/room-state.js';
+import type { DialogueOption, InteractionVerb, NpcPresence } from '../types.js';
+import { InputHandler } from './input-handler.js';
+import { NpcDialogueFlow, type ChooseDialogueOption } from './npc-dialogue-flow.js';
+import { npcAt } from './npc-hit.js';
+import { actionForVerb } from './object-action.js';
+import { ObjectActionFlow } from './object-action-flow.js';
+import { nearestUsePoints, objectUsePoints } from './object-use-points.js';
+import { describeObservation } from './observation.js';
+import type { PlayerNavigation } from './player-navigation.js';
+
+export interface InteractionEvents {
+  onActionChanged?: (actionText: string) => void;
+  onActionFeedback?: (text: string) => void;
+  onVerbSelected?: (verb: InteractionVerb) => void;
+  onDialogueOpened?: (npc: NpcPresence, options: readonly DialogueOption[], choose: ChooseDialogueOption) => void;
+  onDialogueClosed?: () => void;
+}
+
+interface InteractionContext {
+  state: RoomState;
+  renderer: RoomRenderer;
+  network: RoomNetworkClient;
+  navigation: PlayerNavigation;
+  tourActive: () => boolean;
+  changingRoom: () => boolean;
+}
+
+/** Coordinates the selected verb, pending approach and conversation for one player. */
+export class PlayerInteractions {
+  public readonly inputHandler: InputHandler;
+  private verb: InteractionVerb = 'walk';
+  private approach: { verb: InteractionVerb; objectId: string; actionId: string; state: string | undefined } | null = null;
+  private readonly objectActionFlow: ObjectActionFlow;
+  private readonly dialogueFlow: NpcDialogueFlow;
+  private objectWalkToken = 0;
+
+  public constructor(
+    canvas: HTMLCanvasElement,
+    private readonly context: InteractionContext,
+    private readonly events: InteractionEvents,
+  ) {
+    const { state, renderer, navigation, network } = context;
+    this.objectActionFlow = new ObjectActionFlow(
+      () => ({ roomId: state.room.id, position: state.character.position, idle: state.character.state === 'idle',
+        revision: state.objectRevision, stateOf: id => state.objectStates.get(id) }),
+      point => navigation.setTarget(point),
+      (room, object, action, revision, approach) => {
+        this.approach = approach ? { verb: this.verb, objectId: object, actionId: action, state: state.objectStates.get(object) } : null;
+        return network.requestObjectAction(room, object, action, revision, approach);
+      },
+      (error, pending) => {
+        if (error) this.speakLocally(error);
+        this.selectVerb('walk');
+        this.events.onActionFeedback?.(error ?? (pending ? '' : 'Aktion ausgeführt.'));
+      },
+      animation => renderer.prepareActorAnimation(animation, state.character.characterId),
+      true
+    );
+
+    this.dialogueFlow = new NpcDialogueFlow(
+      () => ({ roomId: state.room.id, position: state.character.position,
+        idle: state.character.state === 'idle', changingRoom: context.changingRoom() }),
+      point => navigation.setTarget(point),
+      (...request) => network.requestNpcDialogue(...request),
+      (npc, options, choose) => {
+        this.selectVerb('walk');
+        this.events.onDialogueOpened?.(npc, options, choose);
+      },
+      text => this.reportDialogueError(text),
+      id => { void network.endNpcDialogue(id); }
+    );
+
+    this.inputHandler = new InputHandler(
+      canvas,
+      {
+        canInteract: () => !this.context.tourActive(),
+        onHoverExitChanged: (exit, actionText) => {
+          renderer.setHoveredExit(exit);
+          this.events.onActionChanged?.(actionText);
+        },
+        onNavigateToExit: (exit, immediate) => navigation.toExit(exit, immediate),
+        onNavigateToPoint: point => navigation.toPoint(point),
+        onNavigateToObject: async object => {
+          state.pendingExit = null;
+          const token = this.objectWalkToken;
+          for (const point of nearestUsePoints(objectUsePoints(object), state.character.position)) {
+            const result = await navigation.setTarget(point);
+            if (token !== this.objectWalkToken || result.accepted) return;
+          }
+          this.speakLocally('Der Weg zum Objekt ist nicht erreichbar.');
+          this.selectVerb('walk');
+        },
+        onToggleDebug: () => {
+          renderer.toggleDebugOverlay();
+        },
+        onObjectAction: async object => {
+          const roomId = state.room.id, expectedState = state.objectStates.get(object.id);
+          const actionId = actionForVerb(object, expectedState, this.verb);
+          state.pendingExit = null;
+          if (this.approach && (this.approach.actionId !== actionId || this.approach.state !== expectedState)) this.cancelObjectApproach();
+          await this.objectActionFlow.start(roomId, object, actionId, expectedState);
+        },
+        onUnavailableTarget: () => {
+          this.cancelObjectApproach();
+          this.speakLocally('Das geht nicht.');
+          this.selectVerb('walk');
+          this.events.onActionFeedback?.('Das geht nicht.');
+        },
+        onCanvasAction: (objectId, leavingRoom) => {
+          if (state.character.speechBubble?.observation) state.character.speechBubble = null;
+          if (this.approach && (this.verb === 'walk' || this.approach.objectId !== objectId)) this.cancelObjectApproach();
+          this.objectWalkToken++;
+          this.objectActionFlow.cancel();
+          const interruptedDialogue = this.cancelDialogue();
+          this.events.onActionFeedback?.(interruptedDialogue && leavingRoom
+            ? 'Gespräch abgebrochen. Du hast einen Ausgang gewählt.' : '');
+        },
+        onTalk: npc => {
+          state.pendingExit = null;
+          this.selectVerb('walk');
+          return this.dialogueFlow.start(npc);
+        },
+        onLook: target => {
+          this.speakLocally(describeObservation(target, id => state.objectStates.get(id)), true);
+          this.selectVerb('walk');
+        },
+      },
+      {
+        room: () => state.room,
+        playerPosition: () => state.character.position,
+        cameraOffset: () => renderer.camera.offset,
+        verb: () => this.verb,
+        objectAt: point => renderer.objectAt(point),
+        objectState: id => state.objectStates.get(id),
+        npcAt: point => npcAt(state.npcCast, state.room, point, renderer.objectAt(point)?.depthY ?? -Infinity)
+      }
+    );
+  }
+
+  public selectVerb(verb: InteractionVerb): void {
+    this.objectWalkToken++;
+    this.objectActionFlow.cancel();
+    this.verb = verb;
+    this.events.onActionFeedback?.('');
+    this.events.onVerbSelected?.(verb);
+    this.inputHandler.updateVerb();
+  }
+
+  public chooseVerb(verb: InteractionVerb): void {
+    if (this.context.tourActive()) return;
+    const interruptedDialogue = this.cancelDialogue();
+    if (this.approach && this.approach.verb !== verb) this.cancelObjectApproach();
+    this.selectVerb(verb);
+    if (interruptedDialogue) this.events.onActionFeedback?.('Gespräch abgebrochen.');
+  }
+
+  private reportDialogueError(text: string): void {
+    this.selectVerb('walk');
+    this.speakLocally(text);
+    this.events.onActionFeedback?.(text);
+  }
+
+  private cancelObjectApproach(): void {
+    if (!this.approach) return;
+    this.approach = null;
+    void this.context.network.cancelObjectApproach();
+  }
+
+  private speakLocally(text: string, observation = false): void {
+    this.context.state.character.speechBubble = {
+      text, observation, spoken: observation, startTime: performance.now(), duration: SPEECH_BUBBLE_DURATION
+    };
+  }
+
+  public closeNpcDialogue(): void { this.dialogueFlow.close(); }
+
+  public cancelDialogue(): boolean {
+    const interrupted = this.dialogueFlow.cancel();
+    this.events.onDialogueClosed?.();
+    return interrupted;
+  }
+
+  public roomChanged(): void {
+    this.approach = null;
+    this.objectWalkToken++;
+    this.objectActionFlow.cancel();
+    if (this.cancelDialogue()) this.reportDialogueError('Das Gespräch wurde durch den Raumwechsel abgebrochen.');
+  }
+
+  public navigationStopped(): void {
+    const interrupted = this.dialogueFlow.cancel();
+    this.selectVerb('walk');
+    if (interrupted) this.events.onActionFeedback?.('Der Weg zur Figur ist jetzt versperrt.');
+  }
+
+  public disconnected(): void {
+    if (this.cancelDialogue()) this.reportDialogueError('Die Verbindung wurde unterbrochen.');
+    if (this.objectActionFlow.cancel()) {
+      this.speakLocally('Die Verbindung wurde unterbrochen.');
+      this.selectVerb('walk');
+    }
+  }
+
+  public objectFeedback(message: string): void {
+    this.speakLocally(message);
+    this.events.onActionFeedback?.(message);
+  }
+
+  public stop(): void {
+    this.objectActionFlow.cancel();
+    this.cancelDialogue();
+  }
+
+  public update(): void {
+    this.objectActionFlow.update();
+    this.dialogueFlow.update();
+  }
+}

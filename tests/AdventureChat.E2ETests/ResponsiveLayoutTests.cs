@@ -232,7 +232,7 @@ public class ResponsiveLayoutTests
         var viewport = page.ViewportSize!;
         foreach (var selector in new[] { "#chat-input", "#chat-send", "#game-container", "#game-canvas",
                      "#action-bar", "#chat-container", "#chat-messages", "#game-scale", "#game-room",
-                     "#verb-bar [data-verb=walk]", "#verb-bar [data-verb=talk]" })
+                     "#verb-bar [data-verb=walk]", "#verb-bar [data-verb=talk]", "#verb-bar [data-verb=look]", ".game-keys" })
         {
             var box = (await page.Locator(selector).BoundingBoxAsync())!;
             Assert.That(box.X, Is.GreaterThanOrEqualTo(-0.5), $"{selector} left");

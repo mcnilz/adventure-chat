@@ -25,18 +25,27 @@ export function calculateFacingDirection(dx: number, dy: number, currentFacing: 
   return currentFacing;
 }
 
+function stopMovement(char: Character): void {
+  char.waypoints.length = 0;
+  char.target = null;
+  char.state = 'idle';
+  char.walkFrame = 0;
+  char.frameTimer = 0;
+}
+
 /**
  * Advances a character to its next waypoint in the queue.
  */
 export function advanceToNextWaypoint(char: Character): void {
   if (char.waypoints.length === 0) {
-    char.target = null;
-    char.state = 'idle';
-    char.walkFrame = 0;
-    char.frameTimer = 0;
+    stopMovement(char);
     return;
   }
 
+  if (char.state !== 'walk' || !char.target || char.walkFrame === 0) {
+    char.walkFrame = 1;
+    char.frameTimer = 0;
+  }
   const nextTarget = char.waypoints.shift()!;
   char.target = nextTarget;
   char.state = 'walk';
@@ -50,13 +59,6 @@ export function advanceToNextWaypoint(char: Character): void {
  * Sets a new sequence of waypoints for a character.
  */
 export function assignPathToCharacter(char: Character, waypoints: Point[]): void {
-  if (waypoints.length <= 1) {
-    char.waypoints = [];
-    char.target = null;
-    char.state = 'idle';
-    return;
-  }
-
   char.waypoints = waypoints.slice(1);
   advanceToNextWaypoint(char);
 }
@@ -75,25 +77,19 @@ export function updateCharacterMovement(char: Character, dt: number): void {
 
       if (reached) {
         maxDistance = Math.max(0, maxDistance - distance);
-        if (char.waypoints.length > 0) {
-          advanceToNextWaypoint(char);
-        } else {
-          char.target = null;
-          char.state = 'idle';
-          char.walkFrame = 0;
-          char.frameTimer = 0;
-        }
+        advanceToNextWaypoint(char);
       } else {
         char.frameTimer += dt;
         if (char.frameTimer >= WALK_FRAME_INTERVAL) {
-          char.frameTimer = 0;
-          char.walkFrame = (char.walkFrame + 1) % 4;
+          const steps = Math.floor(char.frameTimer / WALK_FRAME_INTERVAL);
+          char.frameTimer -= steps * WALK_FRAME_INTERVAL;
+          // Phase zero is idle. The sprite sheet cycles through columns 1, 2, 3, 0.
+          char.walkFrame = (char.walkFrame - 1 + steps) % 4 + 1;
         }
         break;
       }
     }
   } else {
-    char.state = 'idle';
-    char.walkFrame = 0;
+    stopMovement(char);
   }
 }

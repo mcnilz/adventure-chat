@@ -30,6 +30,8 @@ public class CombinedReferenceScenarioTests
         await Assertions.Expect(guest.Locator("#action-feedback")).ToHaveTextAsync("Aktion ausgeführt.");
         await guest.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.npcs.some(npc => npc.id === 'nela' && npc.position.x === 160 && !npc.motion?.route.length)");
         await Verb(guest, "Spreche mit", (160, 269));
+        await Assertions.Expect(Button(guest, "Was steckt in der Truhe?")).ToBeInViewportAsync(new() { Ratio = 0.999f });
+        await Assertions.Expect(Button(guest, "Führung starten")).ToBeInViewportAsync(new() { Ratio = 0.999f });
         await Button(guest, "Hast du die Klingel gehört?").ClickAsync();
         await guest.Keyboard.PressAsync(".");
         await Assertions.Expect(guest.Locator("#npc-reply")).ToContainTextAsync("den Garten und die Werkstatt zeigen");
@@ -41,6 +43,19 @@ public class CombinedReferenceScenarioTests
         await Assertions.Expect(message).ToContainTextAsync("Hier ist der Tavernen-Garten.", new() { Timeout = 16000 });
         await Assertions.Expect(message).ToContainTextAsync("Werkstatttafel", new() { Timeout = 22000 });
         await observer.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.npcs.some(npc => npc.name === 'Nela')");
+        // The observer entered an empty workshop before Nela joined it during the tour.
+        await observer.Locator("#game-canvas").FocusAsync();
+        await observer.Keyboard.DownAsync("Space");
+        await observer.WaitForFunctionAsync("""
+            () => {
+              const pixels = document.querySelector('#game-canvas').getContext('2d').getImageData(165, 43, 21, 21).data;
+              let gold = 0;
+              for (let i = 0; i < pixels.length; i += 4)
+                if (pixels[i] === 255 && pixels[i + 1] === 207 && pixels[i + 2] === 115) gold++;
+              return gold > 50;
+            }
+            """, null, new() { Timeout = 6000 });
+        await observer.Keyboard.UpAsync("Space");
         await Assertions.Expect(message).ToContainTextAsync("Stuhl", new() { Timeout = 14000 });
         await Assertions.Expect(message).ToContainTextAsync("Hubtisch", new() { Timeout = 14000 });
         await Capture(guest, "guided-visit");
