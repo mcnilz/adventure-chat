@@ -1,7 +1,7 @@
 formatVersion: 1.16.0
 id: reference
 name: Referenzwelt
-contentVersion: 5.9.0
+contentVersion: 5.10.0
 startRoom: lounge
 startSpawn: entry
 roomFormat: legacy-1
@@ -12,3 +12,4 @@ characters:
   - { id: tilda, name: Tilda, image: assets/images/tilda.png, topDownImage: assets/images/tilda-top-down.png, speechImage: assets/images/tilda-speech.png, topDownSpeechImage: assets/images/tilda-top-down-speech.png, frameWidth: 128, frameHeight: 128 }
   - { id: joris, name: Joris, image: assets/images/joris.png, topDownImage: assets/images/joris-top-down.png, speechImage: assets/images/joris-speech.png, topDownSpeechImage: assets/images/joris-top-down-speech.png, frameWidth: 128, frameHeight: 128 }
   - { id: nela, name: Nela, image: assets/images/nela.png, frameWidth: 128, frameHeight: 128, npcOnly: true, speechImage: assets/images/nela-speech.png, waveImage: assets/images/nela-wave.png }
+  - { id: knut, name: Knut, image: assets/images/knut.png, frameWidth: 128, frameHeight: 128, npcOnly: true, speechImage: assets/images/knut-speech.png }

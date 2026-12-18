@@ -39,7 +39,9 @@ public class DynamicNavigationTests
         var stoppedX = await b.EvaluateAsync<double>("window.__ADVENTURE_GAME__.character.position.x");
         Assert.That(stoppedX, Is.GreaterThan(320));
         await SaveEvidence(b, "stopped");
-        Assert.That(await a.EvaluateAsync<string?>("window.__ADVENTURE_GAME__.character.speechBubble?.text ?? null"), Is.Null);
+        await a.WaitForFunctionAsync("""
+            () => window.__ADVENTURE_GAME__.character.speechBubble?.text === 'Geschlossen'
+            """, null, new() { Timeout = 3000 });
         Assert.That(await b.Locator("#chat-messages").InnerTextAsync(), Does.Not.Contain("versperrt"));
         await a.GetByRole(AriaRole.Button, new() { Name = "Benutzen", Exact = true }).ClickAsync();
         await ClickCanvas(a, 290, 250);

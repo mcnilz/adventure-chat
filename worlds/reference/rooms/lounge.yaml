@@ -39,6 +39,14 @@ npcs:
         reply: Der ganze Stolz des Kapitäns. Ida im Garten kennt das Lied zum Schloss.
         replies:
           - { when: { object: captains-chest, state: open }, reply: 'Admiral Quietsch! Der einzige an Bord, der den Untergang der Badewanne überlebt hat.' }
+      - id: mail
+        text: Habt ihr heute frischen Fisch?
+        reply: 'Der letzte Hering hat sich in der Rohrpost versteckt. Schau in der Werkstatt nach. Frieda im Garten wartet schon aufs Frühstück.'
+      - id: tab
+        text: Kann ich anschreiben lassen?
+        reply: 'Gern. Wie schreibt man deinen Namen auf einem Pfandglas?'
+        replies:
+          - { when: { object: captains-chest, state: open }, reply: 'Nur wenn der Admiral für dich bürgt. Einmal quietschen heißt ja, zweimal heißt Barzahlung.' }
 walkable:
   - id: floor
     points: [{ x: 76, y: 242 }, { x: 284, y: 222 }, { x: 510, y: 222 }, { x: 532, y: 236 }, { x: 616, y: 236 }, { x: 616, y: 348 }, { x: 76, y: 348 }]

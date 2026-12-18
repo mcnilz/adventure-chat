@@ -8,6 +8,7 @@ import { OverlayRenderer, type ClickMarker } from './overlay-renderer.js';
 import { SpeechBubbleRenderer, type SpeechLayout } from './speech-bubble-renderer.js';
 import { bubbleIsActive } from '../state/speech-bubbles.js';
 import { continueObjectMovements, objectAtTime } from '../simulation/object-movement.js';
+import { drawExitSigns } from './exit-signs.js';
 import { drawInteractionHints } from './interaction-hints.js';
 
 export { type ClickMarker } from './overlay-renderer.js';
@@ -63,6 +64,7 @@ export class RoomRenderer {
 
   public setRoom(newRoom: RenderedRoom): void {
     this.room = newRoom;
+    this.hoveredExit = null;
     this.dialogueBubble = null;
     this.preloadActorAnimations(newRoom);
     this.cameraInitialized = false;
@@ -191,8 +193,11 @@ export class RoomRenderer {
     if (objects.length > 0) for (const char of allCharacters) this.characterRenderer.drawName(ctx, char, char.id === localCharacter.id, room);
 
     const viewportRight = this.camera.offset + canvas.width;
-    if (this.interactionHintsVisible && connectionStatus === 'connected') {
-      drawInteractionHints(ctx, room, objects, allCharacters, this.camera.offset, viewportRight);
+    if (connectionStatus === 'connected') {
+      if (this.interactionHintsVisible) {
+        drawInteractionHints(ctx, room, objects, allCharacters, this.camera.offset, viewportRight);
+      }
+      drawExitSigns(ctx, room, this.hoveredExit, this.interactionHintsVisible, this.camera.offset, viewportRight);
     }
 
     // 6. Draw Speech Bubbles

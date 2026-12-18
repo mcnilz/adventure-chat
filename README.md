@@ -55,7 +55,7 @@ dotnet run --project src\AdventureChat.Server\AdventureChat.Server.csproj
 ```
 Browser öffnen: `http://localhost:5000` (oder angezeigte Portadresse).
 Die gesamte Spieloberfläche einschließlich Chat passt sich bei kleinen Fenstern proportional an Breite und Höhe an. „Auf Fenstergröße“ oben rechts erlaubt zusätzlich das Vergrößern auf die verfügbare Browserfläche; „Normalgröße“ begrenzt wieder auf die bisherige Breite. Beide Modi passen sich bei Fenster- und Raumwechseln automatisch an; die Auswahl gilt bis zum Neuladen der Seite.
-Ohne Weltparameter startet automatisch die Referenzwelt mit Lounge, Garten, Werkstatt und Demo-Runde. Das gilt auch beim Start der gebauten Anwendung. Im Projekt verwendet der Autorenmodus `worlds/reference`. Außerhalb des Projekts nutzt er die mitgelieferte Weltkopie. Explizite `World:Root`-/`World:Roots`-Angaben haben Vorrang. Ein ausdrücklich gesetztes `Content:Root` verwendet weiterhin den bisherigen Legacy-Inhaltsmodus.
+Ohne Weltparameter startet automatisch die Referenzwelt mit Lounge, Garten, Werkstatt, Hafen und Demo-Runde. Das gilt auch beim Start der gebauten Anwendung. Im Projekt verwendet der Autorenmodus `worlds/reference`. Außerhalb des Projekts nutzt er die mitgelieferte Weltkopie. Explizite `World:Root`-/`World:Roots`-Angaben haben Vorrang. Ein ausdrücklich gesetztes `Content:Root` verwendet weiterhin den bisherigen Legacy-Inhaltsmodus.
 Mit URL-Parametern direkt einsteigen: `http://localhost:5000?name=Guybrush&room=lounge`
 
 #### B. Autorenmodus (Integrierter Raum- & Welteditor)
@@ -103,9 +103,13 @@ Wähle die Referenzwelt und probiere Mara, Bruno, Tilda und Joris in der Vorscha
 
 Klicke zum Laufen auf den Boden. Für ein Gespräch wählst du **Spreche mit** und klickst dann auf Nela an der Bar. Die rechte Tür der Lounge führt in den Garten. Oben in der Mitte steht der aktuelle Raumname.
 
-Mit **Ansehen** untersuchst du Gegenstände, Figuren und Ausgänge. Nur du siehst die Bemerkung deiner Figur. Halte im Spielfeld die **Leertaste** gedrückt, um Ziele zu entdecken. Goldene Rauten markieren Gegenstände, Sprechblasen stehen für Gesprächspartner und türkise Pfeile zeigen Ausgänge.
+Türkise Pfeile markieren die offenen Ausgänge im Bild. Fahr mit der Maus darüber, um das Ziel zu sehen. Mit **Gehe zu** kannst du den Pfeil direkt anklicken. Halte die **Leertaste** im Spielfeld gedrückt, um alle sichtbaren Ausgänge zu beschriften. Goldene Rauten markieren dann Gegenstände und Sprechblasen stehen für Gesprächspartner.
+
+Mit **Ansehen** untersuchst du Gegenstände, Figuren und Ausgänge. Nur du siehst die Bemerkung deiner Figur. Bei einer erfolgreichen Zustandsänderung kommentiert sie das Ergebnis auch von selbst. Eine laufende Chatnachricht hat dabei Vorrang.
 
 **Der Schatz des Kapitäns** beginnt rechts vom großen Tisch. Schau dir die Truhe an und frag Nela danach. Auch die Werkbank in der Werkstatt birgt einen Hinweis. Du kannst das Schloss allein oder mit anderen knacken. Ein Kreuz am Riegel bedeutet, dass die Folge von vorn beginnt. Nach dem Öffnen lohnt sich ein weiteres Gespräch mit Nela. Mit **Schließen** setzt du die Truhe für alle zurück.
+
+**Die Hafenpost** beginnt mit einer Frage an Nela nach frischem Fisch. Im Garten hütet Frieda einen Brief. Ida kennt die Anschrift für die Rohrpost. Schau nach, was nach dem Öffnen des Briefs über der Gartenmauer erscheint. Am Kai wartet Hafenmeister Knut. Du kannst allein spielen oder die Aufgaben in Werkstatt und Garten aufteilen. Lass den Brief für den Weg zum Hafen offen. Mit **Schließen** am ausgelösten Nebelhorn und anschließend am Brief kannst du die Geschichte für alle neu beginnen.
 
 Mit **Enter** wechselst du vom Spielfeld in den Raumchat. Ein weiteres **Enter** sendet deine Nachricht. **Esc** bringt dich mit erhaltenem Entwurf zurück aufs Spielfeld. Wenn du im Verlauf nach oben scrollst, bleibt deine Leseposition auch bei neuen Nachrichten erhalten. **Zum Ende** bringt dich zurück zur neuesten Nachricht und lässt den Verlauf wieder mitlaufen.
 
@@ -113,7 +117,7 @@ Zum Prüfen der Verdeckung hinter den großen Tisch laufen: Lounge ungefähr (33
 
 Lounge und Garten verwenden 640 × 360 Pixel und 128 Pixel hohe Figurenrahmen. Die Werkstatt zeigt die Figuren aus größerer Entfernung mit 64 Pixeln Rahmenhöhe. Alle vier spielbaren Figuren starten mit einem Schritt und stellen beim Anhalten die Füße nebeneinander. In der Kartenansicht verwenden sie eigene Bilder aus der Vogelperspektive.
 
-Die Referenzwelt hat die Inhaltsversion 5.9.0 und nutzt das Weltformat 1.16.0. Die gelieferten Figuren- und Raumoriginale bleiben erhalten. [Bildherkunft und Bearbeitungen](worlds/reference/ART-PROVENANCE.md) beschreiben die verwendeten Spielgrafiken und die Unterschiede zum ursprünglichen [Design Guide](worlds/reference/design-guide/index.html).
+Die Referenzwelt hat die Inhaltsversion 5.10.0 und nutzt das Weltformat 1.16.0. Die gelieferten Figuren- und Raumoriginale bleiben erhalten. [Bildherkunft und Bearbeitungen](worlds/reference/ART-PROVENANCE.md) beschreiben die verwendeten Spielgrafiken und die Unterschiede zum ursprünglichen [Design Guide](worlds/reference/design-guide/index.html).
 
 Bei konfigurierten Weltpaketen erscheint im Spiel und im lokalen Editor zuerst die Weltwahl, auch bei nur einer Welt. Im Spiel führt „Zur Weltwahl“ aus der Sitzung zurück; anschließend lässt sich eine andere Welt betreten. Nach einem Verbindungsabbruch erfolgt der frische Eintritt in die zuletzt gewählte Welt am Start-Spawn. Ist diese Welt nicht mehr verfügbar, erscheint die Auswahl erneut. Bei Verbindungsverlust werden in diesem Modus keine lokalen Ersatzbewegungen berechnet.
 
@@ -175,7 +179,7 @@ Für einen neuen breiten Raum ein passendes PNG importieren und die bearbeitbare
 ## Scrollen und Tiefe ausprobieren (Ticket 13)
 
 Alle drei mitgelieferten Welten reference, map und scroll enthalten eine erreichbare Demo-Runde:
-- reference: Lounge → rechte Tür zum Garten → Ausgang „Demo: Karte und Tiefe“ bei (540,330).
+- reference: Lounge → rechte Tür zum Garten → Ausgang „Kartenweg“ bei (540,330).
 - map: Karte → Garten → Demo-Ausgang bei (520,330).
 - scroll: Galerie → Demo-Ausgang bei (600,325).
 
@@ -194,7 +198,7 @@ Die Referenzwelt enthält die nächtlichen Stein- und Waldwege und eigene Draufs
 
 | Raum | Erreichbare Prüfroute | Ausgang rechts |
 | --- | --- | --- |
-| Kartenweg | (140,310) → (330,220) → (650,90) → (940,175) | (1220,180) zum Hügelpfad |
+| Kartenweg | (140,310) → (330,220) → (650,90) → (940,220) | (1220,180) zum Hügelpfad |
 | Hügelpfad | (100,300) → (320,140) → (320,240) | (570,285) zum Panorama |
 | Panorama | (170,290) → (225,140) → (600,325) → (990,140) | (1130,300) zurück zum Kartenweg |
 
@@ -204,7 +208,7 @@ Format 1.5.0 bleibt erhalten. Inhalt 3.0.0 kennzeichnet die neuen Laufbereiche u
 
 ## Werkstatt mit zwei Spielern ausprobieren (Ticket 23)
 
-Von der Lounge durch die rechte Tür in den Garten gehen. Die Holztür im efeubewachsenen Steinbogen rechts vom Gartentisch führt zur Werkstatt. Die linke Tür in der Rückwand der Werkstatt führt nach dem Öffnen zurück in den Garten. „Demo: Karte und Tiefe“ liegt weiterhin rechts im Garten.
+Von der Lounge durch die rechte Tür in den Garten gehen. Die Holztür im efeubewachsenen Steinbogen rechts vom Gartentisch führt zur Werkstatt. Die linke Tür in der Rückwand der Werkstatt führt nach dem Öffnen zurück in den Garten. Der Pfeil auf dem Pflaster rechts im Garten führt zum Kartenweg.
 
 1. Links in der Werkstatt **Ziehen** wählen und den Stuhl anklicken. Die zweite Figur kann ihn mit **Drücken** zurückstellen. Die Bodenfläche, die der Stuhl freigibt, ist wieder begehbar.
 2. Die linke Tür in der Rückwand mit **Öffnen** und **Schließen** bedienen. Anschließend mit **Gehe zu** durch die offene Tür in den Garten zurückkehren. Schließt die andere Figur die Tür früh während der Annäherung, hält die laufende Figur in der Werkstatt an.

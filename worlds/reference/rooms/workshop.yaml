@@ -11,6 +11,8 @@ walkable:
   - id: floor
     points: [{ x: 10, y: 100 }, { x: 630, y: 100 }, { x: 630, y: 350 }, { x: 10, y: 350 }]
 obstacles:
+  - id: pneumatic-post-foot
+    points: [{ x: 23, y: 224 }, { x: 84, y: 224 }, { x: 84, y: 234 }, { x: 23, y: 234 }]
   - id: table-floor
     points: [{ x: 110, y: 174 }, { x: 209, y: 174 }, { x: 209, y: 189 }, { x: 110, y: 189 }]
   - id: lift-floor
@@ -256,4 +258,43 @@ objects:
           from: ready
           to: ready
           effects: [{ room: workshop, object: lift-plate, state: lowered }]
+  - id: pneumatic-post
+    image: assets/images/pneumatic-post-closed.png
+    position: { x: 14, y: 130 }
+    size: { width: 80, height: 108 }
+    depthY: 238
+    interaction:
+      name: Rohrpost
+      initialState: closed
+      usePoint: { x: 104, y: 235 }
+      useRadius: 12
+      states:
+        - { id: closed, name: '»Eilfisch. Nur fangfrische Sendungen.« Eine Klappe mit einem ziemlich öligen Griff.', image: assets/images/pneumatic-post-closed.png, position: { x: 14, y: 130 }, size: { width: 80, height: 108 }, depthY: 238 }
+        - { id: mug, name: 'Ziel Krug. Drücken oder Ziehen stellt das Ziel ein. Mit Benutzen schicke ich den Hering los.', image: assets/images/pneumatic-post-mug.png, position: { x: 14, y: 130 }, size: { width: 80, height: 108 }, depthY: 238 }
+        - { id: anchor, name: 'Ziel Anker. Der Hering wirkt seekrank. Soll ich die Rohrpost wirklich benutzen?', image: assets/images/pneumatic-post-anchor.png, position: { x: 14, y: 130 }, size: { width: 80, height: 108 }, depthY: 238 }
+        - { id: moon, name: 'Ziel Mond. Der hängt über Idas Garten. Mit Benutzen schicke ich den Hering los.', image: assets/images/pneumatic-post-moon.png, position: { x: 14, y: 130 }, size: { width: 80, height: 108 }, depthY: 238 }
+        - { id: bar, name: 'Nela schickt ihn zurück. »Bitte keine Gäste mehr durchs Rohr. Der letzte hat noch einen Deckel.«', image: assets/images/pneumatic-post-bar.png, position: { x: 14, y: 130 }, size: { width: 80, height: 108 }, depthY: 238 }
+        - { id: harbour, name: 'Antwort vom Hafenamt. »Dieser Fisch ist hier bereits gemeldet.« Am besten das Ziel verstellen.', image: assets/images/pneumatic-post-harbour.png, position: { x: 14, y: 130 }, size: { width: 80, height: 108 }, depthY: 238 }
+        - { id: sent, name: 'Pffft! Im Garten hat es geklingelt. Und dann hat etwas zurückgekrächzt.', image: assets/images/pneumatic-post-sent.png, position: { x: 14, y: 130 }, size: { width: 80, height: 108 }, depthY: 238 }
+      actions:
+        - { id: open, name: Öffnen, from: closed, to: mug }
+        - { id: uncover, name: Benutzen, from: closed, to: mug }
+        - { id: forward, name: Drücken, from: mug, to: anchor }
+        - { id: back, name: Ziehen, from: mug, to: moon }
+        - { id: send, name: Benutzen, from: mug, to: bar }
+        - { id: close, name: Schließen, from: mug, to: closed }
+        - { id: forward, name: Drücken, from: anchor, to: moon }
+        - { id: back, name: Ziehen, from: anchor, to: mug }
+        - { id: send, name: Benutzen, from: anchor, to: harbour }
+        - { id: close, name: Schließen, from: anchor, to: closed }
+        - { id: forward, name: Drücken, from: moon, to: mug }
+        - { id: back, name: Ziehen, from: moon, to: anchor }
+        - { id: send, name: Benutzen, from: moon, to: sent, effects: [{ room: garden, object: post-gull, state: parcel }] }
+        - { id: close, name: Schließen, from: moon, to: closed }
+        - { id: forward, name: Drücken, from: bar, to: anchor }
+        - { id: back, name: Ziehen, from: bar, to: moon }
+        - { id: close, name: Schließen, from: bar, to: closed }
+        - { id: forward, name: Drücken, from: harbour, to: moon }
+        - { id: back, name: Ziehen, from: harbour, to: mug }
+        - { id: close, name: Schließen, from: harbour, to: closed }
 notes: Bei geöffnetem Tor kann eine Figur am unteren Rand der Schwelle (389,115) stehen. Ausschalten wird dann abgelehnt. Sichere Warteposition vor dem Tor (389,159). Die beiden Hubtasten rechts bewegen dieselbe Tischplatte. Benutzen am zurückgeschobenen Stuhl setzt die Figur hin; Benutzen an der Tafel zeigt den Werkstattplan.

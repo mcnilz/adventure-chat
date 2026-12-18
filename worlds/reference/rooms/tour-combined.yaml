@@ -332,7 +332,7 @@
         "y": 290
       },
       "radius": 25,
-      "label": "Zurück",
+      "label": "Hügelpfad",
       "target": {
         "room": "tour-depth",
         "spawn": "right"
@@ -345,7 +345,7 @@
         "y": 300
       },
       "radius": 25,
-      "label": "Weiter",
+      "label": "Kartenweg",
       "target": {
         "room": "tour-map",
         "spawn": "entry"

@@ -130,7 +130,7 @@ public class ReferenceWorldTests
             }
             """);
         Assert.That(samples.EnumerateArray().Select(sample => sample.GetProperty("id").GetString()).Distinct(),
-            Is.EquivalentTo(new[] { "mara", "bruno", "tilda", "joris", "nela" }));
+            Is.EquivalentTo(new[] { "mara", "bruno", "tilda", "joris", "nela", "knut" }));
         foreach (var sample in samples.EnumerateArray())
         {
             Assert.That(sample.GetProperty("maxY").GetInt32(), Is.EqualTo(159), sample.ToString());

@@ -245,6 +245,18 @@ body {
 #game-container #npc-choices:has(button:nth-child(5)) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+/* Three rows fit the same play area as the verb bar. Longer choices still scroll. */
+#game-container #npc-dialogue:has(#npc-choices button:nth-child(7)) {
+  padding-block: 2px;
+}
+#game-container #npc-choices:has(button:nth-child(7)) {
+  row-gap: 2px;
+  padding-block: 2px;
+}
+#game-container #npc-choices:has(button:nth-child(7)) button {
+  padding: 1px 5px;
+  line-height: 16px;
+}
 .visually-hidden {
   position: absolute;
   width: 1px;

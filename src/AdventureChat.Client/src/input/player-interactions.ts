@@ -52,8 +52,9 @@ export class PlayerInteractions {
         this.approach = approach ? { verb: this.verb, objectId: object, actionId: action, state: state.objectStates.get(object) } : null;
         return network.requestObjectAction(room, object, action, revision, approach);
       },
-      (error, pending) => {
+      (error, pending, resultName) => {
         if (error) this.speakLocally(error);
+        else if (resultName && !state.character.speechBubble?.spoken) this.speakLocally(resultName, true);
         this.selectVerb('walk');
         this.events.onActionFeedback?.(error ?? (pending ? '' : 'Aktion ausgeführt.'));
       },

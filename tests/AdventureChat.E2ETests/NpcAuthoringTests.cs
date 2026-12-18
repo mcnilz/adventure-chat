@@ -33,7 +33,8 @@ public class NpcAuthoringTests
         var saved = (await client.GetFromJsonAsync<RoomYamlDto>(roomUrl))!.Npcs!.Single();
         Assert.That(saved.CharacterId, Is.EqualTo("nela"));
         Assert.That(saved.Options.Select(option => (option.Id, option.Gesture)), Is.EqualTo(
-            new (string, string?)[] { ("introduction", "wave"), ("garden", null), ("bell", null), ("treasure", null) }));
+            new (string, string?)[] { ("introduction", "wave"), ("garden", null), ("bell", null), ("treasure", null),
+                ("mail", null), ("tab", null) }));
     }
 
     [Test]
@@ -239,6 +240,13 @@ public class NpcAuthoringTests
 
     private static void DowngradeManifest(string manifest, string version)
     {
+        // Knut is an NPC-only character. Older test worlds have no harbour dialogue.
+        var harbourPath = Path.Combine(Path.GetDirectoryName(manifest)!, "rooms/harbour.yaml");
+        var serializer = new RoomYamlSerializer();
+        var harbour = serializer.Deserialize(File.ReadAllText(harbourPath));
+        harbour.Npcs = null;
+        File.WriteAllText(harbourPath, serializer.Serialize(harbour));
+
         var yaml = new YamlStream();
         using (var input = File.OpenText(manifest)) yaml.Load(input);
         var world = (YamlMappingNode)yaml.Documents.Single().RootNode;

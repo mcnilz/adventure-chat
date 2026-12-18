@@ -22,6 +22,7 @@ public class SpeechAnimationTests
         """;
 
     [TestCase("nela")]
+    [TestCase("knut")]
     [TestCase("tilda")]
     [TestCase("joris")]
     public async Task SpeechPreservesTheWalkingPoseAndLeavesTheBackViewAlone(string characterId)
@@ -52,10 +53,10 @@ public class SpeechAnimationTests
               };
               const crop = (y, height) => context.getImageData(20, y, 120, height).data.join(',');
               draw();
-              const head = crop(15, 40), body = crop(55, 100);
+              const head = crop(15, 46), body = crop(61, 94);
               draw({ elapsed: 0, gesture: 'wave' });
-              const changedLips = crop(15, 40) !== head;
-              const sameWalkingBody = crop(55, 100) === body;
+              const changedLips = crop(15, 46) !== head;
+              const sameWalkingBody = crop(61, 94) === body;
               character.facing = 'up';
               draw();
               const back = crop(15, 135);
@@ -130,6 +131,7 @@ public class SpeechAnimationTests
         Assert.That(await choices.EvaluateAllAsync<string[]>("options => options.map(option => option.value)"),
             Is.EqualTo(new[] { "mara", "bruno", "tilda", "joris" }));
         await Assertions.Expect(page.Locator("#character-select option[value=nela]")).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator("#character-select option[value=knut]")).ToHaveCountAsync(0);
         var rejected = await page.EvaluateAsync<bool>("""
             async () => {
               const connection = new signalR.HubConnectionBuilder().withUrl('/hub/room').build();

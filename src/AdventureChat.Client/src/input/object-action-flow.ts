@@ -6,6 +6,7 @@ interface PendingAction {
   readonly objectId: string;
   readonly actionId: string | null;
   readonly expectedState: string | undefined;
+  readonly resultName: string | undefined;
   point: Point;
   readonly points: ReadonlyArray<Point>;
   readonly radius: number;
@@ -23,7 +24,7 @@ export class ObjectActionFlow {
     private readonly current: () => { roomId: string; position: Point; idle: boolean; revision: number; stateOf: (objectId: string) => string | undefined },
     private readonly walk: (point: Point) => Promise<{ accepted: boolean; error?: string }>,
     private readonly execute: (roomId: string, objectId: string, actionId: string, revision: number, approach: boolean) => Promise<ObjectActionResultDto>,
-    private readonly finish: (error: string | null, pending?: boolean) => void,
+    private readonly finish: (error: string | null, pending?: boolean, resultName?: string) => void,
     private readonly prepareAnimation: (animation: ObjectActorAnimation) => Promise<void>,
     private readonly serverApproach = false
   ) {}
@@ -36,11 +37,15 @@ export class ObjectActionFlow {
 
   public async start(roomId: string, object: RoomObject, actionId: string | null, expectedState: string | undefined): Promise<void> {
     const interaction = object.interaction;
-    const animation = interaction?.actions.find(action => action.id === actionId && action.from === expectedState)?.actorAnimation;
+    const action = interaction?.actions.find(candidate => candidate.id === actionId && candidate.from === expectedState);
+    const animation = action?.actorAnimation;
+    const resultName = action && action.to !== expectedState && !animation && !action.npcReaction
+      ? interaction?.states.find(state => state.id === action.to)?.name
+      : undefined;
     const usePoints = objectUsePoints(object, this.current().position);
     const configuredPoint = animation ? usePoints[animation.point] : undefined;
     const points = configuredPoint ? [configuredPoint] : nearestUsePoints(usePoints, this.current().position);
-    const intent: PendingAction = { roomId, objectId: object.id, actionId, expectedState,
+    const intent: PendingAction = { roomId, objectId: object.id, actionId, expectedState, resultName,
       point: points[0]!, points, radius: configuredPoint ? 1 : interaction?.useRadius ?? 40,
       ready: false, inFlight: false, retries: 0, nextAttempt: 0, approached: false };
     this.pending = intent;
@@ -100,6 +105,7 @@ export class ObjectActionFlow {
       return;
     }
     this.pending = null;
-    this.finish(result.success ? null : result.error ?? 'Aktion abgelehnt.', result.pending);
+    if (!result.success) this.finish(result.error ?? 'Aktion abgelehnt.');
+    else this.finish(null, result.pending, result.pending ? undefined : intent.resultName);
   }
 }

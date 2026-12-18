@@ -18,7 +18,30 @@ npcs:
       - { id: garden, text: Was machst du hier?, reply: Ich sehe nach dem Gartenweg. }
       - { id: workshop, text: Wo ist die Werkstatt?, reply: Am Tor rechts vom Tisch. }
       - { id: treasure, text: Wie öffne ich die Kapitänstruhe?, reply: 'Sing mit! Der Wind zieht, die Welle drückt, der Wind zieht. Dann den Deckel auf!' }
+      - id: mail
+        text: Wie komme ich an den Brief?
+        reply: 'Frieda rückt nur für Heringe vom Fleck. Schick ihr einen mit der Rohrpost in der Werkstatt.'
+        replies:
+          - { when: { object: post-gull, state: snap }, reply: 'Wie viele Finger hast du noch? Gut. Mit einem davon kannst du in der Werkstatt einen Hering verschicken.' }
+          - { when: { object: post-gull, state: parcel }, reply: 'Frieda läuft keinen Schritt zu viel. Zieh das Fach weg, bevor du die Haube öffnest.' }
+          - { when: { object: post-gull, state: gulp }, reply: 'Du hast ihr Frühstück ans Bett gebracht. Drück den roten Knopf für Nachschub und zieh das Fach heraus.' }
+          - { when: { object: post-gull, state: extended }, reply: 'Jetzt sitzt sie zu weit weg. Mach die Haube auf. Und nimm die Finger weg.' }
+          - { when: { object: post-gull, state: free }, reply: 'Da liegt er doch! Öffne ihn schnell. Sie kaut nicht.' }
+          - { when: { object: post-gull, state: letter }, reply: 'Du hast ihn doch schon offen. Du bist hiermit zum Brieföffner befördert.' }
+      - id: address
+        text: Welche Adresse hat der Garten?
+        reply: 'Schau nach oben. Unsere Hausnummer nimmt jeden Monat zu und wieder ab. Auf der Rohrpost ist sie nur eine Sichel.'
+      - id: vacancy
+        text: Trägt Frieda jetzt die Post aus?
+        when: { object: post-gull, state: letter }
+        reply: 'Nur die Luftpost. Für Einschreiben fehlt ihr noch die Unterschrift. Bisher kann sie nur das Papier lochen.'
+      - id: harbour
+        text: Wie geht es zum Hafen?
+        reply: 'Den Weg über die Mauer kennen nur die Postboten. Wenn du Friedas Brief aufkriegst, zeige ich dir den Durchgang.'
+        replies:
+          - { when: { object: post-gull, state: letter }, reply: 'Siehst du den Wegweiser über dem Gartentisch? Dort geht es zum Hafen. Lass den Brief offen, solange du den Weg brauchst.' }
 spawns:
+  - { id: from-harbour, position: { x: 230, y: 318 } }
   - { id: from-depth-demos, position: { x: 540, y: 330 } }
   - { id: entry, position: { x: 112, y: 320 } }
   - { id: from-lounge, position: { x: 84, y: 304 } }
@@ -40,11 +63,52 @@ objects:
     position: { x: 425, y: 112 }
     size: { width: 94, height: 174 }
     depthY: 286
+  - id: post-gull
+    image: assets/images/post-gull-waiting.png
+    position: { x: 528, y: 177 }
+    size: { width: 104, height: 108 }
+    depthY: 285
+    interaction:
+      name: Postmöwe
+      initialState: waiting
+      usePoint: { x: 501, y: 345 }
+      useRadius: 12
+      states:
+        - { id: waiting, name: 'Auf dem Brief sitzt eine Möwe. Auf dem Futterfach steht »Eilfisch«. Ob Ida den Absender kennt?', image: assets/images/post-gull-waiting.png, position: { x: 528, y: 177 }, size: { width: 104, height: 108 }, depthY: 285, blockedExits: [to-harbour] }
+        - { id: snap, name: 'Au! Die hält meinen Finger für einen Hering. In der Werkstatt gibt es hoffentlich echte.', image: assets/images/post-gull-snap.png, position: { x: 528, y: 177 }, size: { width: 104, height: 108 }, depthY: 285, blockedExits: [to-harbour] }
+        - { id: parcel, name: 'Ein Hering unter Glas, direkt vor ihrem Schnabel. Das Fach hat einen Griff zum Ziehen.', image: assets/images/post-gull-parcel.png, position: { x: 528, y: 177 }, size: { width: 104, height: 108 }, depthY: 285, blockedExits: [to-harbour] }
+        - { id: gulp, name: 'Haps! Dafür musste sie nicht mal aufstehen. Auf dem roten Knopf steht »Nachschub«. Mal drücken.', image: assets/images/post-gull-gulp.png, position: { x: 528, y: 177 }, size: { width: 104, height: 108 }, depthY: 285, blockedExits: [to-harbour] }
+        - { id: extended, name: 'Jetzt reicht ihr Schnabel nicht mehr bis zum Hering. Zeit, die Glashaube zu öffnen.', image: assets/images/post-gull-extended.png, position: { x: 528, y: 177 }, size: { width: 104, height: 108 }, depthY: 285, blockedExits: [to-harbour] }
+        - { id: free, name: 'Sie ist zum Futter gewatschelt. Jetzt kann ich den Brief unter ihr öffnen.', image: assets/images/post-gull-free.png, position: { x: 528, y: 177 }, size: { width: 104, height: 108 }, depthY: 285, blockedExits: [to-harbour] }
+        - { id: letter, name: '»Frau Möwe, Ihr Antrag auf einen Briefträger ist bewilligt. Sie sind es. Dienstantritt am Hafen.«', image: assets/images/post-gull-letter.png, position: { x: 528, y: 177 }, size: { width: 104, height: 108 }, depthY: 285 }
+      actions:
+        - { id: open, name: Öffnen, from: waiting, to: snap }
+        - { id: probe, name: Benutzen, from: waiting, to: snap }
+        - { id: tug, name: Ziehen, from: waiting, to: snap }
+        - { id: calm, name: Schließen, from: snap, to: waiting }
+        - { id: retry, name: Öffnen, from: snap, to: snap }
+        - { id: open, name: Öffnen, from: parcel, to: gulp }
+        - { id: feed, name: Benutzen, from: parcel, to: gulp }
+        - { id: pull, name: Ziehen, from: parcel, to: extended }
+        - { id: push, name: Drücken, from: gulp, to: parcel }
+        - { id: refill, name: Benutzen, from: gulp, to: parcel }
+        - { id: push, name: Drücken, from: extended, to: parcel }
+        - { id: open, name: Öffnen, from: extended, to: free }
+        - { id: feed, name: Benutzen, from: extended, to: free }
+        - { id: open, name: Öffnen, from: free, to: letter }
+        - { id: read, name: Benutzen, from: free, to: letter }
+        - { id: close, name: Schließen, from: letter, to: waiting, effects: [{ room: workshop, object: pneumatic-post, state: closed }] }
 exits:
+  - id: to-harbour
+    position: { x: 328, y: 282 }
+    radius: 11
+    bounds: { x: 274, y: 107, width: 108, height: 97 }
+    label: Hafen
+    target: { room: harbour, spawn: entry }
   - id: to-depth-demos
     position: { x: 540, y: 330 }
     radius: 25
-    label: 'Demo: Karte und Tiefe'
+    label: Kartenweg
     target: { room: tour-map, spawn: entry }
   - id: to-lounge
     position: { x: 66, y: 304 }

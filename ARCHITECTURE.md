@@ -63,12 +63,14 @@ Der Browser-Client ist nach dem Single-Responsibility-Prinzip in saubere, entkop
 - `input/player-navigation.ts` behandelt Zielanfragen, Markierungen und die Annäherung an einen Ausgang bis zum Raumwechsel. Der Server entscheidet weiterhin über Wege und Übergänge.
 - `input/player-interactions.ts` koordiniert Verbwahl, Annäherung, lokale Rückmeldungen und Abbruch. Die Abläufe für Objektaktionen und Gespräche bleiben in `ObjectActionFlow` und `NpcDialogueFlow`. Die Editorvorschau nutzt diese Abläufe mit eigenen Daten.
 - `input/observation.ts` stellt den Text für „Ansehen“ aus dem aktuellen Raumzustand zusammen. Lesen löst weder Objektaktionen noch Chatnachrichten aus. Neue Rätsel wie die Kapitänstruhe werden mit den vorhandenen Zuständen, Verben und Dialogbedingungen in der Welt beschrieben.
+- `ObjectActionFlow` gibt nach einer bestätigten Zustandsänderung den neuen Anzeigenamen an den Aufrufer zurück. Ausgenommen sind laufende Aufträge, Figurenanimationen und NPC-Reaktionen. `PlayerInteractions` zeigt ihn als lokale Beobachtung, wenn die Figur gerade keine Chatnachricht spricht. Ausgangssperren, Fernwirkungen und Gesprächsvarianten der Hafenpost stehen ausschließlich in den Raumdaten.
 - `rendering/`:
   - `renderer.ts`: Master `RoomRenderer` als Kompositions-Schicht.
   - `character-renderer.ts`: Richtungsabhängiges Figuren- und Namensschild-Rendering.
   - `speech-bubble-renderer.ts`: Mehrzeilige Sprechblasen und Textumbruch.
   - `overlay-renderer.ts`: Debug-Geometrien, Klick-Ripples, Tür-Highlights und Verbindungsstatus.
-  - `interaction-hints.ts` zeichnet die optionalen Zielmarkierungen an den sichtbaren Positionen der Objekte, Figuren und Ausgänge.
+  - `exit-signs.ts` zeichnet für jeden sichtbaren, freigegebenen Ausgang den Pfeil und bei Bedarf den Zielnamen. Es verarbeitet die Ausgangsliste des aktuellen Raums, die auch der Eingabe dient. Der Editor nutzt die Darstellung in der Spielvorschau.
+  - `interaction-hints.ts` zeichnet die optionalen Zielmarkierungen an Gegenständen und Figuren. Es verwendet denselben Anker wie der Wegweiser, um offene Türen nur einmal zu kennzeichnen.
 - `ui/chat-ui.ts`: XSS-sicheres Chat-Panel, Aktionszeile und DOM-Ereignisentkopplung.
 - `game.ts`: `AdventureGame`-Fassade zur Orchestrierung aller Teilsysteme unter Wahrung stabiler E2E-Hooks.
 

@@ -176,7 +176,7 @@
         "y": 300
       },
       "radius": 25,
-      "label": "Zurück",
+      "label": "Kartenweg",
       "target": {
         "room": "tour-map",
         "spawn": "right"
@@ -189,7 +189,7 @@
         "y": 285
       },
       "radius": 25,
-      "label": "Weiter",
+      "label": "Panorama-Hügelweg",
       "target": {
         "room": "tour-combined",
         "spawn": "entry"

@@ -38,6 +38,13 @@ public class ReferenceTourJourneyTests
         Path = Path.Combine(TestContext.CurrentContext.WorkDirectory, "reference-tour-" + name + ".png")
     });
 
+    private static async Task CaptureWalkableArea(IPage page, string name)
+    {
+        await page.Keyboard.PressAsync("d");
+        await Capture(page, name);
+        await page.Keyboard.PressAsync("d");
+    }
+
     [Test]
     public async Task TwoParticipants_WalkChatScrollAndCompleteTheReferenceTour()
     {
@@ -58,10 +65,15 @@ public class ReferenceTourJourneyTests
         }
         await a.WaitForFunctionAsync("window.__ADVENTURE_GAME__.remotePlayers.size===1");
         await Capture(a, "map-left");
+        await CaptureWalkableArea(a, "map-courtyard");
         await Walk(a, 650, 90);
         await Capture(a, "map-middle");
+        await Walk(a, 860, 212);
+        await CaptureWalkableArea(a, "map-path");
+        await Walk(a, 940, 220);
         await Walk(a, 1220, 180);
         await Capture(a, "map-right");
+        await CaptureWalkableArea(a, "map-exit");
         // At the right camera boundary x=640; exercise an actual pointer event after scrolling.
         var canvas = a.Locator("#game-canvas");
         var bounds = (await canvas.BoundingBoxAsync())!;

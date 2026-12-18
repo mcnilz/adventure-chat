@@ -92,3 +92,17 @@ Spalte 0 zeigt den Stand, Spalten 1 und 3 die Schritte mit wechselndem Bein. Daz
 Die Vorlage für die Sitz- und Schreibposen wurde anhand der neuen Standbilder erzeugt. Pro Figur liegt ein 64 × 64 großes Sitzbild vor. Die Position auf dem Stuhl berücksichtigt den Versatz zwischen Bedienpunkt und Sitzmitte. Die drei 64 × 64 großen Phasen der Tafelgeste zeigen die Figur von hinten, beim Anheben der Kreide und beim Zeichnen. Die Kreidespitze wurde nach dem Rastern als heller Pixelstrich ergänzt.
 
 Die lokalen Vorlagen heißen `standing0.png`, `standing1.png` und `workshop-poses.png` im oben genannten Belegordner. Die fertigen Weltgrafiken sind eingecheckt. Alle Motive sind eigene Entwürfe. Es wurden keine Ausschnitte aus fremden Spielen oder zusätzlichen Bibliotheken eingebunden.
+
+## Hafenpost und Wegweiser · Ticket 36 · Inhalt 5.10.0
+
+Der nächtliche Hafen mit Steg, Segelschiffen und Turm ist ein eigener Entwurf aus der integrierten Bilderzeugung. Für `harbour.png` wurde das Bild mit 1672 × 941 Pixeln über die Pixelmitten ohne Glättung auf 640 × 360 abgetastet. Hafenmeister Knut entstand mit demselben Werkzeug. Nelas Figurenblatt diente als Vorlage für Posen und Raster. Die zwölf Posen des transparenten 1448 × 1086 großen Motivs wurden an den sichtbaren Kanten beschnitten, proportional auf 125 sichtbare Pixel gebracht und in 128 × 128 großen Feldern am Fußpunkt verankert. Das fertige Blatt `knut.png` bleibt einer Gesprächsfigur vorbehalten. Die beiden lokalen Vorlagen und die Rastermontage liegen unter `.scratch/adventure-chat/evidence/36/`.
+
+Die Pixelzeichnungen der Rätsel verwenden den vorhandenen PNG-Schreiber. Zum Erzeugen im Projektverzeichnis jeweils `node` mit dem angegebenen Skript aufrufen. Die fertigen Grafiken gehören zum Weltpaket.
+
+- `scripts/generate-post-gull.mjs` zeichnet Frieda, Schale, Haube, Brief und Nachschubknopf in sieben Zuständen.
+- `scripts/generate-pneumatic-post.mjs` zeichnet den Versandautomaten mit den drei Zielbildern, Rückläufern und der Zustellbestätigung.
+- `scripts/generate-foghorn.mjs` zeichnet die sechs Zustände des Nebelhorns. Automat und Horn teilen sich die Zeichenfunktionen in `scripts/pixel-art-raster.mjs`.
+- `scripts/generate-beacon.mjs` zeichnet das dunkle Glas, die Schlafzeichen und das Leuchtfeuer mit Reflexen auf dem Wasser. Die Überlagerungen passen zu den Koordinaten der Hafenansicht.
+- `scripts/generate-crew-speech.mjs` erzeugt zusätzlich das transparente Mundblatt des Hafenmeisters. Die Rückenansicht bleibt frei.
+
+Die Pfeile und Zielnamen sind Zeichenoperationen des Canvas-Renderers. Das Spiel lädt keine weiteren Schriftarten oder Bilder von externen Quellen. Die bisherigen Vorlagen, Schemas und älteren Weltpakete bleiben unverändert.
