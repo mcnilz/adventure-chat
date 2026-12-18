@@ -1,5 +1,5 @@
 # Aktueller Stand
-Revision 92 · 22.11.2026.
+Revision 93 · 18.12.2026.
 
 ## Vorhanden
 - [x] Gespräch in Spezifikation, Architektur, Autorenformat und Tickets überführt.
@@ -32,6 +32,7 @@ Revision 92 · 22.11.2026.
 - [ ] Git-Repository und endgültiger Projektname festgelegt.
 
 ## Aktives Ticket
+- **[Ticket 34 – Einstieg und Bedienung](.scratch/adventure-chat/issues/34-game-ui-polish.md) ist ready-for-human.** Eigenständiger Feinschliff mit Sol und Terra, lokaler Umsetzungscommit `a07fdfd`. Weltwahl mit Startraum und Figur, Spielleiste mit Raumname, Chat per Enter und Escape sowie stabile Leseposition. Typcheck, Clientbuild und alle 416 Tests bestanden (268 Server, 148 Browser). Keine Änderungen am Weltformat oder Referenzinhalt. [Lokale Spielkopie](http://127.0.0.1:53435/) und Abnahmeschritte im Ticket. Keine technischen Blocker, menschliche Abnahme ausstehend.
 - **Ticket 33: done.** Am 22.11.2026 ausdrücklich mit „abgenommen“ bestätigt. Umsetzungscommit `490711b`. Nela winkt in der ersten Antwort auf „Wer bist du?“. Sprechphasen für Raumchat, private Dialoge und Führungen sind umgesetzt. Format 1.16.0, Referenzinhalt 5.8.0. Typcheck, Clientbuild, beide Reviews und finale Vollsuite mit 410 bestandenen Tests (268 Server, 142 Browser). [Abnahmekopie](http://127.0.0.1:54655/) · [Ticket und Abnahmeschritte](.scratch/adventure-chat/issues/33-speaking-animations-and-npc-art.md)
 - **Ticket 32: done.** Am 22.11.2026 ausdrücklich mit „abgenommen“ bestätigt. Eine ausdrücklich zugeordnete Objektaktion ruft einen lokalen NPC. In der Referenzwelt läuft Nela nach dem Klingeln zum Lounge-Eingang. Format 1.15.0, Referenzinhalt 5.7.0. Typcheck, Clientbuild, Standards-/Spezifikationsreview und Vollsuite mit 400 bestandenen Tests (264 Server, 136 Browser). Umsetzungscommit `489924a`. [Abnahmekopie](http://127.0.0.1:63891/) und [Ticket 32](.scratch/adventure-chat/issues/32-object-triggered-npc-reactions.md).
 - **Ticket 31: done.** Am 22.11.2026 ausdrücklich mit „sehr cool. abgenommen“ bestätigt. Die Führung verbindet Lounge, Tavernen-Garten und die Werkstattstationen Tafel, Stuhl und Hubtisch. Referenzinhalt 5.6.0, Format 1.14.0. Typcheck, Build und Vollsuite mit 390 bestandenen Tests (257 Server, 133 Browser). Umsetzungscommit `a44a0f0`. [Abnahmekopie](http://127.0.0.1:61176/) und [Ticket 31](.scratch/adventure-chat/issues/31-combined-reference-scenario.md).
@@ -64,6 +65,8 @@ Revision 92 · 22.11.2026.
 - Ticket 10 ist `done`, ausdrücklich am 04.11.2026 abgenommen („abegnommen“), Implementierungscommit `28e3b7f`. Tickets 01–09 bleiben `done`; dokumentierte Reviewpunkte von Ticket 09 bleiben offen.
 
 ## Nächste Aktion
+Den Einstieg, Nelas Führung und den Raumchat mit zwei Fenstern anhand von [Ticket 34](.scratch/adventure-chat/issues/34-game-ui-polish.md) abnehmen. Bei Feedback zurück zu in-progress.
+
 [Epic 24](.scratch/adventure-chat/issues/24-interactive-worlds-epic.md) steht zur separaten Gesamtabnahme aus.
 
 Lokaler Abnahmeeditor unter http://127.0.0.1:54235/editor.html?worldId=reference bleibt als bisherige Abnahmeumgebung dokumentiert (zuletzt protokollierter PID 71432; Programmkopie und Weltpfad im Ticket); für Ticket 20 weder neu gestartet noch erneut auf Erreichbarkeit geprüft. Gespeicherte Benutzeränderungen in dieser Kopie erhalten; .scratch/foreground-demo unangetastet.

@@ -1,5 +1,5 @@
 # Umsetzungsplan
-Status (22.11.2026): Tickets 01–23 und 25–33 sind menschlich abgenommen und done. Epic 24 steht auf draft. Tatsächliche Implementierungs- und Testbelege stehen im jeweiligen Ticket und in active-state.md.
+Stand vom 18.12.2026. Tickets 01–23 und 25–33 sind menschlich abgenommen und done. Epic 24 steht auf draft. Ticket 34 wartet auf die menschliche Abnahme. Implementierungs- und Testbelege stehen im jeweiligen Ticket und in active-state.md.
 
 | Ticket | Vorführbares Ergebnis | Blocked by |
 | --- | --- | --- |
@@ -36,6 +36,7 @@ Status (22.11.2026): Tickets 01–23 und 25–33 sind menschlich abgenommen und 
 | [31 (done)](.scratch/adventure-chat/issues/31-combined-reference-scenario.md) | Objektinteraktionen, Dialog und Führung in einer Referenzszene erleben | 25, 26, 28, 30 |
 | [32 (done)](.scratch/adventure-chat/issues/32-object-triggered-npc-reactions.md) | Optional eine Objektaktion mit einer gezielten NPC-Reaktion verbinden | 20, 21, 29 |
 | [33 (done)](.scratch/adventure-chat/issues/33-speaking-animations-and-npc-art.md) | Spielerfiguren und NPCs sichtbar sprechen lassen, NPC-Gesten und eigene Referenzgrafik | 26, 27, 30 (done) |
+| [34 (ready-for-human)](.scratch/adventure-chat/issues/34-game-ui-polish.md) | Weltwahl mit Startraum, lesbare Spielleiste und Chat mit Tastaturbedienung und stabiler Leseposition | 14, 18, 27, 33 (done) |
 
 Tickets 14–16 wurden am 04.11.2026 auf Benutzerauftrag als draft angelegt. Nur Planung beauftragt; andere Agenten übernehmen die spätere Umsetzung nach Bestätigung von Umfang und Testgrenzen. Verbindliche Reihenfolge laut anschließendem Benutzerauftrag: 14 → 15 → 16 → 13. Keine automatische Parallelbeauftragung. Formatversionen fortlaufend anhand des tatsächlichen Stands wählen; Ticket 13 ergänzt seine Demo-Anforderungen erst nach der neuen Referenzwelt.
 
