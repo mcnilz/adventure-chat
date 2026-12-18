@@ -82,11 +82,10 @@ public class CharacterSelectionTests
               const renderer = new CharacterRenderer(); const canvas=document.createElement('canvas'); canvas.width=200; canvas.height=180;
               const ctx=canvas.getContext('2d'); const results=[];
               for (const appearance of catalog.characters) {
-                const img=new Image(); img.src=appearance.imageUrl; await img.decode();
+                await renderer.prepare(appearance.imageUrl);
                 for (const facing of ['right','left','up','down']) for (const state of ['idle','walk']) for (let frame=0;frame<4;frame++) {
                   const character={id:'x',name:'',position:{x:100,y:140},facing,state,walkFrame:frame,appearance};
-                  renderer.drawCharacter(ctx,character,true,{actorHeight:48,perspective:'top-down'});
-                  await new Promise(r=>setTimeout(r,10)); ctx.clearRect(0,0,200,180);
+                  ctx.clearRect(0,0,200,180);
                   renderer.drawCharacter(ctx,character,true,{actorHeight:48,perspective:'top-down'});
                   const center=[...ctx.getImageData(100,120,1,1).data];
                   const above=[...ctx.getImageData(100,91,1,1).data]; const below=[...ctx.getImageData(100,140,1,1).data];

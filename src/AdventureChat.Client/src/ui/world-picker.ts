@@ -1,4 +1,5 @@
 import { loadCharacterCatalog } from '../network/character-catalog.js';
+import { entranceScene } from './entrance-scene.js';
 import { participantFields, type Participant } from './participant-picker.js';
 import type { CharacterCatalog } from '../types.js';
 
@@ -26,15 +27,22 @@ export async function loadWorlds(): Promise<WorldSummary[]> {
 export function chooseWorld(worlds: WorldSummary[], includeParticipant = true): Promise<{ worldId: string; catalog: CharacterCatalog; participant: Participant }> {
   const panel = document.createElement('section');
   panel.id = 'world-picker';
+  panel.className = 'entrance-card';
+  panel.setAttribute('aria-labelledby', 'world-picker-title');
   const title = document.createElement('h1');
-  title.textContent = 'Welt auswählen';
+  title.id = 'world-picker-title';
+  title.textContent = includeParticipant ? 'Adventure Chat' : 'Welt auswählen';
+  const form = document.createElement('form');
+  form.className = 'entrance-form';
+  form.noValidate = true;
   const notice = document.createElement('p');
+  notice.className = 'entrance-notice';
   const previousError = sessionStorage.getItem('world-selection-error');
   sessionStorage.removeItem('world-selection-error');
   notice.textContent = previousError ? `Bitte Welt und Figur erneut auswählen: ${previousError}` : '';
   const label = document.createElement('label');
   label.htmlFor = 'world-select';
-  label.textContent = 'Verfügbare Welten';
+  label.textContent = includeParticipant ? 'Deine Welt' : 'Verfügbare Welten';
   const select = document.createElement('select');
   select.id = 'world-select';
   for (const world of worlds) {
@@ -45,10 +53,14 @@ export function chooseWorld(worlds: WorldSummary[], includeParticipant = true): 
   }
   const button = document.createElement('button');
   button.id = 'world-enter';
+  button.type = 'submit';
   button.textContent = 'Welt betreten';
   button.disabled = worlds.length === 0;
-  const fields = participantFields();
+  const fields = participantFields(includeParticipant);
   fields.element.hidden = !includeParticipant;
+  const scene = includeParticipant ? entranceScene(fields.preview, fields.setPerspective) : undefined;
+  const layout = document.createElement('div');
+  if (scene) layout.className = 'entrance-layout';
   const error = document.createElement('p');
   error.setAttribute('role', 'alert');
   let catalog: CharacterCatalog | undefined;
@@ -58,8 +70,11 @@ export function chooseWorld(worlds: WorldSummary[], includeParticipant = true): 
     button.disabled = true;
     catalog = undefined;
     error.textContent = '';
+    const worldId = select.value;
+    fields.setCatalog(undefined);
+    void scene?.showWorld(worldId);
     try {
-      const loaded = await loadCharacterCatalog(select.value);
+      const loaded = await loadCharacterCatalog(worldId);
       if (current !== revision) return;
       catalog = loaded;
       fields.setCatalog(loaded);
@@ -67,12 +82,17 @@ export function chooseWorld(worlds: WorldSummary[], includeParticipant = true): 
     } catch (e) { if (current === revision) error.textContent = String(e); }
   };
   select.addEventListener('change', () => { void load(); });
-  panel.append(title, notice, label, select, fields.element, error, button);
-  if (worlds.length) void load();
+  form.append(label, select, fields.element, error, button);
+  if (scene) layout.append(scene.element);
+  layout.append(form);
+  panel.append(title, notice, layout);
   document.body.prepend(panel);
+  if (worlds.length) void load();
   return new Promise(resolve => {
-    button.addEventListener('click', () => {
+    form.addEventListener('submit', event => {
+      event.preventDefault();
       if (!catalog || (includeParticipant && !fields.valid())) return;
+      scene?.dispose();
       panel.remove();
       resolve({ worldId: select.value, catalog, participant: fields.value() });
     });

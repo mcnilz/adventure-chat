@@ -99,6 +99,8 @@ public class RoomTransitionTests
 
         var initialRoomId = await page.EvaluateAsync<string>("() => window.__ADVENTURE_GAME__.room.id");
         Assert.That(initialRoomId, Is.EqualTo("lounge"));
+        var roomLabel = page.Locator("#game-room");
+        await Assertions.Expect(roomLabel).ToHaveTextAsync("Lounge");
 
         // Click near the exit to garden (x: 580, y: 300)
         var canvas = await page.QuerySelectorAsync("#game-canvas");
@@ -123,6 +125,7 @@ public class RoomTransitionTests
 
         var newRoomName = await page.EvaluateAsync<string>("() => window.__ADVENTURE_GAME__.room.name");
         Assert.That(newRoomName, Is.EqualTo("Tavernen-Garten"));
+        await Assertions.Expect(roomLabel).ToHaveTextAsync("Tavernen-Garten");
 
         // Character should spawn at garden spawn (x: 80, y: 300)
         var playerX = await page.EvaluateAsync<double>("() => window.__ADVENTURE_GAME__.character.position.x");

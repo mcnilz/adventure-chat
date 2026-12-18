@@ -99,7 +99,11 @@ Lokal aus dem Projekt starten:
 dotnet run --project src/AdventureChat.Server -- --World:Root D:\adventure-chat\worlds\reference --authoring
 ```
 
-In der Weltwahl „Referenzwelt“ wählen, Namen eingeben und Mara oder Bruno auswählen. Die rechte Tür der Lounge führt in den Garten, dessen linke Tür zurückführt. Mit zwei Browserfenstern unterschiedliche Figuren auswählen, laufen und eine Chatnachricht senden; Namen und Sprechblasen vergleichen.
+Wähle die Referenzwelt und probiere Mara und Bruno in der Vorschau aus. Gib deinen Namen ein und drücke im Namensfeld **Enter** oder klicke auf **Welt betreten**. Die Vorschau zeigt deine Figur vor dem Hintergrund des Startraums. Der Eintritt funktioniert auch, wenn das Vorschaubild gerade nicht lädt.
+
+Klicke zum Laufen auf den Boden. Für ein Gespräch wählst du **Spreche mit** und klickst dann auf Nela an der Bar. Die rechte Tür der Lounge führt in den Garten. Oben in der Mitte steht der aktuelle Raumname.
+
+Mit **Enter** wechselst du vom Spielfeld in den Raumchat. Ein weiteres **Enter** sendet deine Nachricht. **Esc** bringt dich mit erhaltenem Entwurf zurück aufs Spielfeld. Wenn du im Verlauf nach oben scrollst, bleibt deine Leseposition auch bei neuen Nachrichten erhalten. **Zum Ende** bringt dich zurück zur neuesten Nachricht und lässt den Verlauf wieder mitlaufen.
 
 Zum Prüfen der Verdeckung hinter den großen Tisch laufen: Lounge ungefähr (330,258), Garten (330,278). Die Tischplatte verdeckt die unteren Körperteile; bei (330,330) steht die Figur davor. Beide Seiten erreicht man über die freien Wege links und rechts. Mit D wird die Geometrie sichtbar. Im Editor dieselbe Welt wählen, beide Räume speichern/neuladen und dieselben Ziele im Vorschaumodus anklicken. Die Raumobjekte lassen sich über ihre Auswahlliste bearbeiten.
 

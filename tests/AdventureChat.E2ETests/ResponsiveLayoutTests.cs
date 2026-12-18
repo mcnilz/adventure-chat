@@ -180,6 +180,46 @@ public class ResponsiveLayoutTests
         await Assertions.Expect(page.Locator("#world-enter")).ToBeVisibleAsync();
     }
 
+    [Test]
+    public async Task SmallWindow_DialogueAndTourKeepCanvasStableAndChatReachable()
+    {
+        await using var server = ReferenceWorkshopTests.CreateReferenceCopy();
+        await server.StartAsync();
+        await using var context = await _browser.NewContextAsync(new()
+        {
+            ViewportSize = new() { Width = 1280, Height = 800 }
+        });
+        var page = await context.NewPageAsync();
+        await page.GotoAsync($"{server.BaseUrl}?name=Mika");
+        await Assertions.Expect(page.Locator(".entrance-scene img")).ToBeVisibleAsync();
+        await page.WaitForFunctionAsync("""
+            () => document.querySelector('#character-preview').getContext('2d')
+                .getImageData(0,0,128,112).data.some(value => value !== 0)
+            """);
+        await page.ScreenshotAsync(new() { Path = Path.Combine(TestContext.CurrentContext.WorkDirectory, "world-entrance.png") });
+        await page.SetViewportSizeAsync(640, 360);
+        await Assertions.Expect(page.Locator("#world-enter")).ToBeInViewportAsync(new() { Ratio = 1 });
+        await page.ClickAsync("#world-enter");
+        await Assertions.Expect(page.Locator("#game-room")).ToHaveTextAsync("Lounge");
+        await NextLayout(page);
+        var initial = await Sizes(page);
+
+        await ReferenceWorkshopTests.Verb(page, "Spreche mit", (112, 234));
+        var start = page.GetByRole(AriaRole.Button, new() { Name = "Führung starten" });
+        // Chromium rounds the intersection of CSS-scaled controls at fractional pixels.
+        await Assertions.Expect(start).ToBeInViewportAsync(new() { Ratio = 0.999f });
+        await NextLayout(page);
+        Assert.That(await Sizes(page), Is.EqualTo(initial).Within(0.1));
+        await start.ClickAsync();
+        var stop = page.GetByRole(AriaRole.Button, new() { Name = "Führung beenden" });
+        await Assertions.Expect(stop).ToBeInViewportAsync(new() { Ratio = 0.999f });
+        await NextLayout(page);
+        Assert.That(await Sizes(page), Is.EqualTo(initial).Within(0.1));
+        await stop.ClickAsync();
+        await Assertions.Expect(page.Locator("#verb-bar")).ToBeVisibleAsync();
+        await AssertFitsWindow(page);
+    }
+
     private static Task NextLayout(IPage page) => page.EvaluateAsync("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
 
     private static Task<double[]> Sizes(IPage page) => page.EvaluateAsync<double[]>("""
@@ -191,7 +231,8 @@ public class ResponsiveLayoutTests
     {
         var viewport = page.ViewportSize!;
         foreach (var selector in new[] { "#chat-input", "#chat-send", "#game-container", "#game-canvas",
-                     "#action-bar", "#chat-container", "#chat-messages", "#game-scale" })
+                     "#action-bar", "#chat-container", "#chat-messages", "#game-scale", "#game-room",
+                     "#verb-bar [data-verb=walk]", "#verb-bar [data-verb=talk]" })
         {
             var box = (await page.Locator(selector).BoundingBoxAsync())!;
             Assert.That(box.X, Is.GreaterThanOrEqualTo(-0.5), $"{selector} left");

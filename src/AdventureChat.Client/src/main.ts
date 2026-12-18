@@ -65,8 +65,11 @@ async function initialize(): Promise<void> {
     chatUi.appendChatMessage(msg, game.sessionId);
   };
 
+  const roomLabel = document.getElementById('game-room')!;
   game.onRoomChanged = (room) => {
-    chatUi.appendSystemMessage(`--- Raum gewechselt: ${room.name} ---`);
+    roomLabel.textContent = room.name;
+    roomLabel.title = room.name;
+    chatUi.appendSystemMessage(`Raum gewechselt: ${room.name}`);
   };
 
   const actionFeedback = document.getElementById('action-feedback');

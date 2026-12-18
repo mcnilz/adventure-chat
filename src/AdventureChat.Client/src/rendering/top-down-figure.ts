@@ -2,7 +2,9 @@ import type { Character } from '../types.js';
 
 // Reference figure drawn as native Canvas pixel art, in a 48 x 64 frame.
 // Every direction has a distinct face; walking alternates the feet and arms.
-export function drawTopDownFigure(ctx: CanvasRenderingContext2D, character: Character): void {
+export function drawTopDownFigure(
+  ctx: CanvasRenderingContext2D, character: Pick<Character, 'facing' | 'state' | 'walkFrame'>
+): void {
   const angle = { up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 }[character.facing];
   const step = character.state === 'walk' ? (character.walkFrame % 2 === 0 ? -4 : 4) : 0;
   ctx.save();

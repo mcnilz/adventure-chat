@@ -1,12 +1,15 @@
-import type { CharacterCatalog } from '../types.js';
+import { drawTopDownFigure } from '../rendering/top-down-figure.js';
+import type { CharacterCatalog, RoomDefinition } from '../types.js';
 
 export interface Participant { name: string; characterId?: string | undefined; }
 
-export function participantFields(): {
-  element: HTMLElement; setCatalog: (catalog: CharacterCatalog) => void;
+export function participantFields(showPreview: boolean): {
+  element: HTMLElement; preview: HTMLElement; setCatalog: (catalog: CharacterCatalog | undefined) => void;
+  setPerspective: (perspective: RoomDefinition['perspective']) => void;
   valid: () => boolean; value: () => Participant;
 } {
   const element = document.createElement('div');
+  element.className = 'entrance-participant';
   const nameLabel = document.createElement('label');
   nameLabel.htmlFor = 'player-name'; nameLabel.textContent = 'Dein Name';
   const name = document.createElement('input');
@@ -18,40 +21,69 @@ export function participantFields(): {
   const select = document.createElement('select'); select.id = 'character-select';
   const preview = document.createElement('canvas');
   preview.id = 'character-preview'; preview.width = 128; preview.height = 112;
+  preview.setAttribute('aria-hidden', 'true');
+  const portrait = document.createElement('div');
+  portrait.className = 'entrance-portrait';
   const note = document.createElement('p');
-  let catalog: CharacterCatalog = { characters: [], defaultCharacterId: null };
+  note.className = 'entrance-character-name';
+  portrait.append(preview, note);
+  let catalog: CharacterCatalog | undefined;
+  let topDown = false;
   let revision = 0;
   const draw = (): void => {
+    if (!showPreview) return;
     const current = ++revision;
     const ctx = preview.getContext('2d')!;
     ctx.clearRect(0, 0, preview.width, preview.height);
+    portrait.hidden = !catalog;
+    if (!catalog) return;
     const character = catalog.characters.find(c => c.id === select.value);
-    if (!character) return;
+    note.textContent = character?.name ?? 'Standardfigur';
+    if (topDown && !character) {
+      ctx.save();
+      ctx.translate(64, 104);
+      ctx.scale(1.5, 1.5);
+      drawTopDownFigure(ctx, { facing: 'down', state: 'idle', walkFrame: 0 });
+      ctx.restore();
+      return;
+    }
+
     const image = new Image();
-    note.textContent = 'Vorschau wird geladen …';
+    const frameHeight = character?.frameHeight ?? 64;
+    const frameWidth = character?.frameWidth ?? 48;
     image.onload = () => {
       if (revision !== current) return;
       ctx.imageSmoothingEnabled = false;
-      const width = character.frameWidth * 96 / character.frameHeight;
-      ctx.drawImage(image, 0, character.frameHeight * 2, character.frameWidth, character.frameHeight, (128 - width) / 2, 8, width, 96);
-      note.textContent = character.name;
+      const height = Math.min(96, 128 * frameHeight / frameWidth);
+      const width = frameWidth * height / frameHeight;
+      ctx.drawImage(image, 0, frameHeight * 2, frameWidth, frameHeight, (128 - width) / 2, 104 - height, width, height);
     };
-    image.onerror = () => { if (revision === current) note.textContent = 'Vorschaubild vorübergehend nicht verfügbar.'; };
-    image.src = character.imageUrl;
+    image.onerror = () => {
+      if (revision === current) note.textContent = 'Vorschaubild vorübergehend nicht verfügbar.';
+    };
+    image.src = (topDown ? character?.topDownImageUrl : undefined) || character?.imageUrl || '/app-assets/character.png';
   };
   select.addEventListener('change', draw);
-  element.append(nameLabel, name, label, select, preview, note);
+  name.addEventListener('input', () => name.setCustomValidity(''));
+  element.append(nameLabel, name, label, select);
   return {
     element,
+    preview: portrait,
+    setPerspective: perspective => {
+      const nextTopDown = perspective === 'top-down';
+      if (topDown === nextTopDown) return;
+      topDown = nextTopDown;
+      draw();
+    },
     setCatalog: next => {
-      catalog = { ...next, characters: next.characters.filter(character => !character.npcOnly) };
+      const characters = next?.characters.filter(character => !character.npcOnly) ?? [];
+      catalog = next && { ...next, characters };
       select.replaceChildren();
-      for (const character of catalog.characters) {
+      for (const character of characters) {
         const option = document.createElement('option'); option.value = character.id; option.textContent = character.name; select.append(option);
       }
-      select.value = catalog.defaultCharacterId ?? '';
-      label.hidden = select.hidden = preview.hidden = catalog.characters.length === 0;
-      note.textContent = catalog.characters.length ? '' : 'Diese Welt verwendet ihre Standarddarstellung.';
+      select.value = catalog?.defaultCharacterId ?? '';
+      label.hidden = select.hidden = characters.length === 0;
       draw();
     },
     valid: () => {
