@@ -9,7 +9,7 @@ spawns:
   - { id: east, position: { x: 545, y: 320 } }
 walkable:
   - id: floor
-    points: [{ x: 10, y: 100 }, { x: 630, y: 100 }, { x: 630, y: 350 }, { x: 10, y: 350 }]
+    points: [{ x: 10, y: 100 }, { x: 630, y: 100 }, { x: 630, y: 282 }, { x: 616, y: 302 }, { x: 616, y: 325 }, { x: 583, y: 338 }, { x: 569, y: 350 }, { x: 69, y: 350 }, { x: 49, y: 339 }, { x: 21, y: 333 }, { x: 10, y: 316 }]
 obstacles:
   - id: pneumatic-post-foot
     points: [{ x: 23, y: 224 }, { x: 84, y: 224 }, { x: 84, y: 234 }, { x: 23, y: 234 }]

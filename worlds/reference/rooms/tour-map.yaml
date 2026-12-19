@@ -30,8 +30,20 @@
       "id": "path",
       "points": [
         {
-          "x": 59,
-          "y": 199
+          "x": 42,
+          "y": 211
+        },
+        {
+          "x": 51,
+          "y": 191
+        },
+        {
+          "x": 64,
+          "y": 170
+        },
+        {
+          "x": 83,
+          "y": 151
         },
         {
           "x": 109,
@@ -40,14 +52,6 @@
         {
           "x": 174,
           "y": 138
-        },
-        {
-          "x": 185,
-          "y": 117
-        },
-        {
-          "x": 213,
-          "y": 117
         },
         {
           "x": 225,
@@ -393,5 +397,5 @@
       ]
     }
   ],
-  "notes": "Inhalt 5.10.0. Hof und gewundener Steinweg mit Anschlüssen bei (140,310) und (1220,180). Der Weg führt unterhalb der Laternen über (650,90) und (940,220). Der Hoftisch bleibt ausgespart."
+  "notes": "Hof mit begehbarer Türschwelle und gewundener Steinweg mit Anschlüssen bei (140,310) und (1220,180). Der Weg führt unterhalb der Laternen über (650,90) und (940,220). Hoftisch und Beet bleiben ausgespart."
 }

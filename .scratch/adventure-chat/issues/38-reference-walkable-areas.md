@@ -1,0 +1,36 @@
+# 38 – Gehflächen der Referenzwelt
+
+**What to build:** Bei allen sieben Räumen der Referenzwelt Gehflächen mit den sichtbaren Bodenflächen vergleichen, bestätigte Abweichungen korrigieren und die betroffenen Wege und Übergänge in Chromium prüfen.
+
+**Blocked by:** Keine.
+
+**Status:** ready-for-human
+
+Der Benutzer meldete am 19.12.2026 falsche Wege mit Screenshot vom Panorama-Hügelweg und bestätigte die Prüfung aller sieben Räume. Der Screenshot zeigt, wie die Gehfläche rechts neben den Stufen über die Stützmauer verläuft. Der laufende Server lieferte die rechte Treppenmitte (1060,222) als gesperrt und die Stützmauer (960,209) als begehbar. Eine zweite Abweichung war an der linken Treppe reproduzierbar.
+
+## Acceptance criteria
+
+- [x] Alle sieben Räume einschließlich grafischer Hindernisse, Spawns und Ausgänge mit eingeblendeter Gehfläche geprüft.
+- [x] Beide Panoramatreppen, unterer Weg und Übergangsanker folgen dem Pflaster. Mauern, Böschung und Bewuchs sind ausgespart.
+- [x] Weitere bestätigte Abweichungen in Lounge, Tavernen-Garten, Werkstatt, Kartenweg und Hügelpfad korrigiert. Das geprüfte Hafendeck kommt mit der vorhandenen Geometrie aus.
+- [x] Browserprüfungen decken korrigierte Gehziele, blockierte Bildpunkte sowie Übergänge der Rundreise, des Gartens, der Werkstatt und des Hafens ab.
+
+## Raumdaten und Kompatibilität
+
+Im Panorama-Hügelweg liegen die zwei bestehenden Übergangsanker und ihre gleichnamigen Spawns jetzt bei (237,292) und (1070,302) auf dem Pflaster. Der Hügelpfad reicht bis zum sichtbaren oberen Absatz. Im Kartenweg ist die gemalte Türschwelle erreichbar und das Beet ausgespart. In der Lounge sperrt der Fuß des Klingelständers, im Garten sind beide sichtbaren Schwellen erreichbar und in der Werkstatt bleiben Seil und Rohr in den Vordergrundecken ausgespart.
+
+Inhalt 5.10.1 ist ein Patch für die Navigation der mitgelieferten Referenzwelt. Format 1.16.0 bleibt erhalten, weil die Änderung vorhandene Polygone und Punkte verwendet. Spiellogik, Weltverbindungen, Hintergrundbilder, veröffentlichte Schemas und ältere Referenzfixtures bleiben unverändert.
+
+## Prüfergebnisse
+
+- Die vom Server geladenen Gehflächen über den sieben Raumgrafiken vor und nach der Korrektur geprüft. Die Ausgangsfassung scheiterte bei sechs der sieben Raumprüfungen. Der Hafen bestand bereits.
+- Alle 272 Serverprüfungen einschließlich der neuen Stichproben und älteren Weltfixtures bestanden.
+- Alle sieben ausgewählten Chromium-Tests aus `ReferenceTourJourneyTests`, `ReferenceWorkshopTests` und `GullMailTests` bestanden. Geprüft wurden unter anderem der Klick auf die rechte Treppe bei verschobener Kamera, beide Panoramaübergänge, die Vorschau nach Speichern und Wiederladen, beide Werkstattausgänge und der Weg zum Hafen und zurück.
+- TypeScript-Typcheck und Diff-Prüfung bestanden. Die Abnahmekopie liefert Spiel und Editor mit HTTP 200 aus und die Weltvalidierung meldet keine Fehler.
+- Bildüberlagerungen und lokale Testprotokolle liegen unter `.scratch/adventure-chat/evidence/38` und in den ignorierten Testausgabeordnern.
+
+## Manuelle Abnahme
+
+1. In der [lokalen Abnahmekopie](http://127.0.0.1:50182/) von der Lounge durch den Tavernen-Garten, Kartenweg und Hügelpfad zum Panorama-Hügelweg laufen. Beide Panoramatreppen bis zu den oberen Absätzen anklicken. Ein Klick auf die Stützmauer darf die Figur nicht dorthin bewegen.
+2. Am Panorama-Hügelweg über die beiden markierten Pflasterstellen zum Hügelpfad und Kartenweg wechseln. Mit `D` lässt sich die Gehfläche im Spiel ein- und ausblenden.
+3. Im Garten die Schwellen zur Lounge und Werkstatt ablaufen. In der Werkstatt die Holztür und das nach Betätigung des Schalters offene Gartengitter ausprobieren.

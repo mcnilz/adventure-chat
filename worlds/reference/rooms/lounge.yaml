@@ -55,6 +55,8 @@ obstacles:
     points: [{ x: 238, y: 270 }, { x: 422, y: 270 }, { x: 422, y: 306 }, { x: 238, y: 306 }]
   - id: chest-footprint
     points: [{ x: 449, y: 278 }, { x: 509, y: 275 }, { x: 509, y: 281 }, { x: 501, y: 287 }, { x: 449, y: 287 }]
+  - id: bell-stand-footprint
+    points: [{ x: 195, y: 262 }, { x: 212, y: 262 }, { x: 212, y: 272 }, { x: 195, y: 272 }]
 objects:
   - id: bell
     image: assets/images/lounge-bell-ready.png
@@ -113,4 +115,4 @@ exits:
     bounds: { x: 528, y: 64, width: 90, height: 182 }
     label: Tavernen-Garten
     target: { room: garden, spawn: from-lounge }
-notes: Tisch hinten bei (330,258), davor bei (330,330). Nur die Standflächen von Tisch und Truhe blockieren den Weg. Hinter der Truhe bleibt der Weg zur Gartentür frei.
+notes: Tisch hinten bei (330,258), davor bei (330,330). Tisch, Truhe und Klingelständer blockieren nur mit ihren Standflächen. Hinter der Truhe bleibt der Weg zur Gartentür frei.

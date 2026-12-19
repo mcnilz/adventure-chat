@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Playwright;
 using NUnit.Framework;
 
@@ -5,7 +6,7 @@ namespace AdventureChat.E2ETests;
 
 public class ReferenceTourJourneyTests
 {
-    private static TestServerFixture CreateServer()
+    private static TestServerFixture CreateServer(string startRoom = "tour-map")
     {
         var server = new TestServerFixture(authoring: true, externalWorld: true);
         var source = Path.GetFullPath(Path.Combine(TestContext.CurrentContext.TestDirectory, "../../../../../worlds/reference"));
@@ -16,7 +17,7 @@ public class ReferenceTourJourneyTests
             File.Copy(file, target);
         }
         var manifest = Path.Combine(server.TempRoot, "world/world.yaml");
-        File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("startRoom: lounge", "startRoom: tour-map"));
+        File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("startRoom: lounge", $"startRoom: {startRoom}"));
         return server;
     }
 
@@ -24,7 +25,17 @@ public class ReferenceTourJourneyTests
     {
         Assert.That(await page.EvaluateAsync<bool>(
             "async p => (await window.__ADVENTURE_GAME__.setTarget(p)).accepted", new { x, y }), Is.True);
-        await page.WaitForFunctionAsync("p => {const c=window.__ADVENTURE_GAME__.character; return c.state==='idle' && Math.hypot(c.position.x-p.x,c.position.y-p.y)<2}", new { x, y });
+        await WaitForFootpoint(page, x, y);
+    }
+
+    private static Task WaitForFootpoint(IPage page, int x, int y) =>
+        page.WaitForFunctionAsync("p => {const c=window.__ADVENTURE_GAME__.character; return c.state==='idle' && Math.hypot(c.position.x-p.x,c.position.y-p.y)<2}", new { x, y });
+
+    private static async Task RejectWalk(IPage page, int x, int y)
+    {
+        Assert.That(await page.EvaluateAsync<bool>(
+            "async p => (await window.__ADVENTURE_GAME__.setTarget(p)).accepted", new { x, y }), Is.False,
+            $"Scenery must block the footpoint at ({x}, {y}).");
     }
 
     private static async Task Next(IPage page, string room)
@@ -66,6 +77,8 @@ public class ReferenceTourJourneyTests
         await a.WaitForFunctionAsync("window.__ADVENTURE_GAME__.remotePlayers.size===1");
         await Capture(a, "map-left");
         await CaptureWalkableArea(a, "map-courtyard");
+        await Walk(a, 64, 182);
+        await RejectWalk(a, 195, 125);
         await Walk(a, 650, 90);
         await Capture(a, "map-middle");
         await Walk(a, 860, 212);
@@ -85,21 +98,73 @@ public class ReferenceTourJourneyTests
         await Walk(a, 1220, 180);
         await Next(a, "tour-depth");
         await Walk(a, 320, 140);
+        await Walk(a, 370, 140);
+        await RejectWalk(a, 325, 108);
         await Capture(a, "depth-back");
         await Walk(a, 570, 285);
         await Next(a, "tour-combined");
-        await Walk(a, 225, 140);
+        await WaitForFootpoint(a, 237, 292);
+        await RejectWalk(a, 170, 290);
+        await Walk(a, 165, 227);
+        await Walk(a, 350, 69);
+        await RejectWalk(a, 225, 224);
         await Capture(a, "panorama-left");
         await Walk(a, 600, 325);
         await Capture(a, "panorama-middle");
-        await Walk(a, 990, 140);
+        await Walk(a, 1070, 302);
+        await canvas.ClickAsync(new() { Position = new() { X = bounds.Width * (1060 - 640) / 640, Y = bounds.Height * 222 / 360 } });
+        await WaitForFootpoint(a, 1060, 222);
+        await Walk(a, 922, 73);
+        await RejectWalk(a, 960, 209);
+        await RejectWalk(a, 1130, 300);
         await Capture(a, "panorama-right");
-        await Walk(a, 1130, 300);
-        await Next(a, "tour-map");
+        await Walk(a, 237, 292);
+        Assert.That(await a.EvaluateAsync<bool>("window.__ADVENTURE_GAME__.changeRoom('back')"), Is.True);
+        await WaitForRoom(a, "tour-depth");
+        await WaitForFootpoint(a, 570, 285);
+        await Next(a, "tour-combined");
+        await Walk(a, 1070, 302);
+        await canvas.ClickAsync(new() { Position = new() { X = bounds.Width * (1070 - 640) / 640, Y = bounds.Height * 302 / 360 } });
+        await WaitForRoom(a, "tour-map");
         Assert.That(await a.EvaluateAsync<string>("window.__ADVENTURE_GAME__.character.appearance.id"), Is.EqualTo("mara"));
         await a.WaitForFunctionAsync("window.__ADVENTURE_GAME__.remotePlayers.size===1");
         Assert.That(await a.EvaluateAsync<bool>("window.__ADVENTURE_GAME__.changeRoom('back')"), Is.True);
         await a.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.id==='garden'");
+    }
+
+    private static Task WaitForRoom(IPage page, string room) =>
+        page.WaitForFunctionAsync("id => window.__ADVENTURE_GAME__.room.id === id", room);
+
+    [Test]
+    public async Task LoungeGardenAndWorkshop_UseVisibleFloorAndBothWorkshopExits()
+    {
+        await using var server = CreateServer("lounge");
+        await server.StartAsync();
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+        var page = await NpcDialogueTests.JoinWorld(browser, server.BaseUrl, "mara");
+        await Walk(page, 203, 289);
+        await RejectWalk(page, 202, 269);
+        await DynamicNavigationTests.ClickCanvas(page, 572, 215);
+        await WaitForRoom(page, "garden");
+        await Walk(page, 65, 289);
+        await Walk(page, 472, 289);
+        await DynamicNavigationTests.ClickCanvas(page, 472, 230);
+        await WaitForRoom(page, "workshop");
+        await Walk(page, 590, 322);
+        await RejectWalk(page, 25, 343);
+        await RejectWalk(page, 622, 313);
+        await ReferenceWorkshopTests.ExpectGate(page, false);
+        await ReferenceWorkshopTests.Verb(page, "Benutzen", ReferenceWorkshopTests.SwitchPanel);
+        await ReferenceWorkshopTests.ExpectGate(page, true);
+        await DynamicNavigationTests.ClickCanvas(page, 370, 80);
+        await WaitForRoom(page, "garden");
+        await DynamicNavigationTests.ClickCanvas(page, 472, 230);
+        await WaitForRoom(page, "workshop");
+        await DynamicNavigationTests.ClickCanvas(page, 49, 80);
+        await WaitForRoom(page, "garden");
+        await DynamicNavigationTests.ClickCanvas(page, 65, 230);
+        await WaitForRoom(page, "lounge");
     }
 
     [Test]
@@ -112,7 +177,7 @@ public class ReferenceTourJourneyTests
         var page = await browser.NewPageAsync();
         await page.GotoAsync(server.BaseUrl + "/editor.html?worldId=reference");
         await page.WaitForFunctionAsync("window.__ROOM_EDITOR__ !== undefined");
-        foreach (var (id, x, y) in new[] { ("tour-map", 330, 220), ("tour-depth", 320, 140), ("tour-combined", 225, 140) })
+        foreach (var (id, x, y) in new[] { ("tour-map", 330, 220), ("tour-depth", 370, 140), ("tour-combined", 165, 227) })
         {
             await page.EvaluateAsync("id=>window.__ROOM_EDITOR__.loadRoom(id)", id);
             var before = await page.EvaluateAsync<string>("JSON.stringify(window.__ROOM_EDITOR__.getState().getRoom())");
@@ -126,7 +191,10 @@ public class ReferenceTourJourneyTests
             var canvas = page.Locator("#editor-canvas");
             var bounds = (await canvas.BoundingBoxAsync())!;
             await canvas.ClickAsync(new() { Position = new() { X = bounds.Width * x / 640, Y = bounds.Height * y / 360 } });
-            Assert.That((await response).Ok, Is.True);
+            var pathResponse = await response;
+            Assert.That(pathResponse.Ok, Is.True, id);
+            using var result = JsonDocument.Parse(await pathResponse.TextAsync());
+            Assert.That(result.RootElement.GetProperty("success").GetBoolean(), Is.True, id);
             await Capture(page, "editor-" + id);
             await page.ClickAsync("#btn-toggle-mode");
         }
