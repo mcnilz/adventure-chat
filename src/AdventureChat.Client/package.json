@@ -9,7 +9,7 @@
     "watch": "tsc --watch"
   },
   "devDependencies": {
-    "typescript": "5.8.2"
+    "typescript": "7.1.2"
   },
   "dependencies": {
     "@microsoft/signalr": "9.0.6"
