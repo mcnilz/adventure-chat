@@ -2,7 +2,7 @@
 {
   "version": 1,
   "id": "tour-map",
-  "name": "Kartenweg",
+  "name": "Waldweg",
   "background": "assets/images/demo-map.png",
   "size": {
     "width": 1280,

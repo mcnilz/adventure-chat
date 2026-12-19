@@ -212,7 +212,7 @@
         "y": 300
       },
       "radius": 25,
-      "label": "Kartenweg",
+      "label": "Waldweg",
       "target": {
         "room": "tour-map",
         "spawn": "right"
@@ -225,7 +225,7 @@
         "y": 285
       },
       "radius": 25,
-      "label": "Panorama-Hügelweg",
+      "label": "Talblick",
       "target": {
         "room": "tour-combined",
         "spawn": "entry"

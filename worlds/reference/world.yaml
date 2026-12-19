@@ -1,7 +1,7 @@
 formatVersion: 1.16.0
 id: reference
 name: Referenzwelt
-contentVersion: 5.10.2
+contentVersion: 6.0.0
 startRoom: lounge
 startSpawn: entry
 roomFormat: legacy-1

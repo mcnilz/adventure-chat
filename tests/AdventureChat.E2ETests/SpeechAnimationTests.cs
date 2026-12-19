@@ -174,7 +174,7 @@ public class SpeechAnimationTests
         Assert.That(changes[3], Is.EqualTo(1), "The other reply has no gesture.");
 
         await first.Keyboard.PressAsync(".");
-        await Assertions.Expect(first.Locator("#npc-reply")).ToContainTextAsync("passe auf");
+        await Assertions.Expect(first.Locator("#npc-reply")).ToContainTextAsync("Nach der Nachtregatta");
         Assert.That(await first.EvaluateAsync<int>(Sample, hand), Is.EqualTo(1), "Skipping ends the gesture.");
         await first.Keyboard.PressAsync("Escape");
         Assert.That(await first.EvaluateAsync<int>(Sample, lips), Is.EqualTo(1), "Closing ends the mouth phases.");

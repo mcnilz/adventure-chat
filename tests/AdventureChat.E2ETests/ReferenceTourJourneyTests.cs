@@ -38,12 +38,6 @@ public class ReferenceTourJourneyTests
             $"Scenery must block the footpoint at ({x}, {y}).");
     }
 
-    private static async Task Next(IPage page, string room)
-    {
-        Assert.That(await page.EvaluateAsync<bool>("window.__ADVENTURE_GAME__.changeRoom('next')"), Is.True);
-        await page.WaitForFunctionAsync("id=>window.__ADVENTURE_GAME__.room.id===id", room);
-    }
-
     private static Task Capture(IPage page, string name) => page.ScreenshotAsync(new()
     {
         Path = Path.Combine(TestContext.CurrentContext.WorkDirectory, "reference-tour-" + name + ".png")
@@ -92,17 +86,19 @@ public class ReferenceTourJourneyTests
         var bounds = (await canvas.BoundingBoxAsync())!;
         await canvas.ClickAsync(new() { Position = new() { X = bounds.Width * 460 / 640, Y = bounds.Height * 165 / 360 } });
         await a.WaitForFunctionAsync("Math.hypot(window.__ADVENTURE_GAME__.character.position.x-1100,window.__ADVENTURE_GAME__.character.position.y-165)<2");
-        await a.FillAsync("#chat-input", "Auf dem neuen Kartenweg");
+        await a.FillAsync("#chat-input", "Auf dem Waldweg");
         await a.ClickAsync("#chat-send");
-        await b.WaitForFunctionAsync("[...window.__ADVENTURE_GAME__.remotePlayers.values()][0].speechBubble?.text==='Auf dem neuen Kartenweg'");
+        await b.WaitForFunctionAsync("[...window.__ADVENTURE_GAME__.remotePlayers.values()][0].speechBubble?.text==='Auf dem Waldweg'");
         await Walk(a, 1220, 180);
-        await Next(a, "tour-depth");
+        await DynamicNavigationTests.ClickCanvas(a, 580, 180);
+        await WaitForRoom(a, "tour-depth");
         await Walk(a, 320, 140);
         await Walk(a, 370, 140);
         await RejectWalk(a, 325, 108);
         await Capture(a, "depth-back");
         await Walk(a, 570, 285);
-        await Next(a, "tour-combined");
+        await DynamicNavigationTests.ClickCanvas(a, 570, 285);
+        await WaitForRoom(a, "tour-combined");
         await WaitForFootpoint(a, 245, 298);
         await RejectWalk(a, 170, 290);
         await RejectWalk(a, 225, 300);
@@ -126,13 +122,22 @@ public class ReferenceTourJourneyTests
         await canvas.ClickAsync(new() { Position = new() { X = bounds.Width * 245 / 640, Y = bounds.Height * 298 / 360 } });
         await WaitForRoom(a, "tour-depth");
         await WaitForFootpoint(a, 570, 285);
-        await Next(a, "tour-combined");
+        await DynamicNavigationTests.ClickCanvas(a, 570, 285);
+        await WaitForRoom(a, "tour-combined");
         await Walk(a, 1090, 300);
         await canvas.ClickAsync(new() { Position = new() { X = bounds.Width * (1090 - 640) / 640, Y = bounds.Height * 300 / 360 } });
+        await WaitForRoom(a, "harbour");
+        await DynamicNavigationTests.ClickCanvas(a, 42, 328);
+        await WaitForRoom(a, "tour-combined");
+        await Walk(a, 165, 227);
+        await DynamicNavigationTests.ClickCanvas(a, 245, 298);
+        await WaitForRoom(a, "tour-depth");
+        await DynamicNavigationTests.ClickCanvas(a, 100, 300);
         await WaitForRoom(a, "tour-map");
         Assert.That(await a.EvaluateAsync<string>("window.__ADVENTURE_GAME__.character.appearance.id"), Is.EqualTo("mara"));
         await a.WaitForFunctionAsync("window.__ADVENTURE_GAME__.remotePlayers.size===1");
-        Assert.That(await a.EvaluateAsync<bool>("window.__ADVENTURE_GAME__.changeRoom('back')"), Is.True);
+        await Walk(a, 180, 310);
+        await DynamicNavigationTests.ClickCanvas(a, 140, 322);
         await a.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.id==='garden'");
     }
 
@@ -162,8 +167,8 @@ public class ReferenceTourJourneyTests
         await ReferenceWorkshopTests.Verb(page, "Benutzen", ReferenceWorkshopTests.SwitchPanel);
         await ReferenceWorkshopTests.ExpectGate(page, true);
         await DynamicNavigationTests.ClickCanvas(page, 370, 80);
-        await WaitForRoom(page, "garden");
-        await DynamicNavigationTests.ClickCanvas(page, 472, 230);
+        await WaitForRoom(page, "harbour");
+        await DynamicNavigationTests.ClickCanvas(page, 65, 176);
         await WaitForRoom(page, "workshop");
         await DynamicNavigationTests.ClickCanvas(page, 49, 80);
         await WaitForRoom(page, "garden");

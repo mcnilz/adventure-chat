@@ -6,13 +6,12 @@ size: { width: 640, height: 360 }
 actorHeight: 64
 spawns:
   - { id: entry, position: { x: 94, y: 153 } }
+  - { id: from-harbour, position: { x: 370, y: 145 } }
   - { id: east, position: { x: 545, y: 320 } }
 walkable:
   - id: floor
     points: [{ x: 10, y: 100 }, { x: 630, y: 100 }, { x: 630, y: 282 }, { x: 616, y: 302 }, { x: 616, y: 325 }, { x: 583, y: 338 }, { x: 569, y: 350 }, { x: 69, y: 350 }, { x: 49, y: 339 }, { x: 21, y: 333 }, { x: 10, y: 316 }]
 obstacles:
-  - id: pneumatic-post-foot
-    points: [{ x: 23, y: 224 }, { x: 84, y: 224 }, { x: 84, y: 234 }, { x: 23, y: 234 }]
   - id: table-floor
     points: [{ x: 110, y: 174 }, { x: 209, y: 174 }, { x: 209, y: 189 }, { x: 110, y: 189 }]
   - id: lift-floor
@@ -22,14 +21,14 @@ exits:
     position: { x: 49, y: 118 }
     radius: 18
     bounds: { x: 29, y: 8, width: 40, height: 100 }
-    label: Garten
+    label: Tavernen-Garten
     target: { room: garden, spawn: from-workshop }
   - id: through-gate
     position: { x: 370, y: 108 }
     radius: 12
     bounds: { x: 320, y: 4, width: 100, height: 100 }
-    label: Gartentor
-    target: { room: garden, spawn: from-workshop }
+    label: Hafen
+    target: { room: harbour, spawn: entry }
 objects:
   - id: worktable
     image: assets/images/v2-workshop-bench.png
@@ -42,7 +41,7 @@ objects:
       usePoint: { x: 175, y: 130 }
       useRadius: 20
       states:
-        - { id: plan, name: 'Ein Bauplan für ein winziges Schiff. Die Rückseite könnte ich auf die Tafel abpausen.', image: assets/images/v2-workshop-bench.png, position: { x: 100, y: 115 }, size: { width: 119, height: 72 }, depthY: 189 }
+        - { id: plan, name: 'Idas Bauplan für das Ruderschloss. Auf der Tafel könnte ich die feinen Linien größer nachzeichnen.', image: assets/images/v2-workshop-bench.png, position: { x: 100, y: 115 }, size: { width: 119, height: 72 }, depthY: 189 }
       actions:
         - id: trace
           name: Benutzen
@@ -105,8 +104,8 @@ objects:
       usePoint: { x: 175, y: 130 }
       useRadius: 20
       states:
-        - { id: empty, name: 'Frisch gewischt. Was wohl auf dem Plan an der Werkbank steht?', image: assets/images/v2-workshop-board-empty.png, position: { x: 125, y: 30 }, size: { width: 82, height: 56 }, depthY: 86 }
-        - { id: written, name: 'Das Schloss der Kapitänstruhe! Am Riegel ziehen, drücken, ziehen. Dann öffnen.', image: assets/images/v2-workshop-board-written.png, position: { x: 125, y: 30 }, size: { width: 82, height: 56 }, depthY: 86 }
+        - { id: empty, name: 'Kreide liegt bereit. Auf der Werkbank liegt Idas Bauplan.', image: assets/images/v2-workshop-board-empty.png, position: { x: 125, y: 30 }, size: { width: 82, height: 56 }, depthY: 86 }
+        - { id: written, name: 'Drei Pfeile am Riegel der Kapitänstruhe. Erst ziehen, drücken, ziehen. Dann den Deckel öffnen.', image: assets/images/v2-workshop-board-written.png, position: { x: 125, y: 30 }, size: { width: 82, height: 56 }, depthY: 86 }
       actions:
         - id: show-plan
           name: Benutzen
@@ -130,7 +129,7 @@ objects:
       useRadius: 16
       states:
         - id: closed
-          name: Die Tür ist zu. Der Garten muss warten.
+          name: Die Holztür zum Garten ist zu.
           image: assets/images/v2-workshop-door-closed.png
           position: { x: 29, y: 8 }
           size: { width: 40, height: 100 }
@@ -141,8 +140,8 @@ objects:
               points: [{ x: 29, y: 100 }, { x: 69, y: 100 }, { x: 69, y: 122 }, { x: 29, y: 122 }]
         - { id: open, name: 'Von draußen riecht es nach Jasmin.', image: assets/images/workshop-door-open.png, position: { x: 29, y: 8 }, size: { width: 40, height: 100 }, depthY: 108 }
       actions:
-        - { id: open, name: Öffnen, from: closed, to: open }
-        - { id: close, name: Schließen, from: open, to: closed }
+        - { id: open, name: Öffnen, from: closed, to: open, effects: [{ room: garden, object: workshop-door, state: open }] }
+        - { id: close, name: Schließen, from: open, to: closed, effects: [{ room: garden, object: workshop-door, state: closed }] }
   - id: switch
     image: assets/images/v2-workshop-switch-off.png
     position: { x: 267, y: 55 }
@@ -154,19 +153,19 @@ objects:
       usePoint: { x: 287, y: 126 }
       useRadius: 18
       states:
-        - { id: off, name: 'Der Hebel steht unten. Die Stäbe am Tor auch.', image: assets/images/v2-workshop-switch-off.png, position: { x: 267, y: 55 }, size: { width: 40, height: 40 }, depthY: 95 }
-        - { id: on, name: 'Der Hebel steht oben. Draußen zirpen die Grillen.', image: assets/images/v2-workshop-switch-on.png, position: { x: 267, y: 55 }, size: { width: 40, height: 40 }, depthY: 95 }
+        - { id: off, name: 'Auf dem Schalter steht »Hafen«. Ein Kabel führt zum Gitter rechts daneben.', image: assets/images/v2-workshop-switch-off.png, position: { x: 267, y: 55 }, size: { width: 40, height: 40 }, depthY: 95 }
+        - { id: on, name: 'Das Gitter ist oben. Von hier geht’s direkt runter zum Hafen.', image: assets/images/v2-workshop-switch-on.png, position: { x: 267, y: 55 }, size: { width: 40, height: 40 }, depthY: 95 }
       actions:
         - id: switch-on
           name: Einschalten
           from: off
           to: on
-          effects: [{ room: workshop, object: gate, state: open }]
+          effects: [{ room: workshop, object: gate, state: open }, { room: harbour, object: stair-switch, state: on }]
         - id: switch-off
           name: Ausschalten
           from: on
           to: off
-          effects: [{ room: workshop, object: gate, state: closed }]
+          effects: [{ room: workshop, object: gate, state: closed }, { room: harbour, object: stair-switch, state: off }]
   - id: gate-view
     image: assets/images/workshop-gate-view.png
     position: { x: 334, y: 18 }
@@ -178,13 +177,13 @@ objects:
     size: { width: 100, height: 100 }
     depthY: 104
     interaction:
-      name: Gartentor
+      name: Hafentor
       initialState: closed
       usePoint: { x: 370, y: 139 }
       useRadius: 18
       states:
         - id: closed
-          name: Ein Gitter ohne Schlüsselloch. Wozu ist der Hebel links?
+          name: Hinter dem Gitter geht’s runter zum Kai. Links an der Wand sitzt ein Schalter.
           image: assets/images/v2-workshop-gate-closed.png
           position: { x: 320, y: 4 }
           size: { width: 100, height: 100 }
@@ -193,13 +192,13 @@ objects:
           obstacles:
             - id: gate-sill
               points: [{ x: 325, y: 100 }, { x: 415, y: 100 }, { x: 415, y: 120 }, { x: 325, y: 120 }]
-        - { id: open, name: 'Freie Fahrt in den Garten!', image: assets/images/v2-workshop-gate-open.png, position: { x: 320, y: 4 }, size: { width: 100, height: 100 }, depthY: 104 }
+        - { id: open, name: 'Der Weg zur Hafentreppe ist frei.', image: assets/images/v2-workshop-gate-open.png, position: { x: 320, y: 4 }, size: { width: 100, height: 100 }, depthY: 104 }
       actions:
         - id: close
           name: Schließen
           from: open
           to: closed
-          effects: [{ room: workshop, object: switch, state: off }]
+          effects: [{ room: workshop, object: switch, state: off }, { room: harbour, object: stair-switch, state: off }]
   - id: lift-base
     image: assets/images/v2-workshop-lift-base.png
     position: { x: 465, y: 132 }
@@ -216,8 +215,8 @@ objects:
       usePoint: { x: 521, y: 240 }
       useRadius: 20
       states:
-        - { id: lowered, name: 'Ganz unten. Wo ist der Aufzugwärter?', image: assets/images/v2-workshop-lift-plate.png, position: { x: 465, y: 177 }, size: { width: 112, height: 24 }, depthY: 224 }
-        - { id: raised, name: 'Höher kommt hier nur die Kraken-Uhr.', image: assets/images/v2-workshop-lift-plate.png, position: { x: 465, y: 132 }, size: { width: 112, height: 24 }, depthY: 224 }
+        - { id: lowered, name: 'Die Platte ist unten. Hier passen sogar ganze Boote drauf.', image: assets/images/v2-workshop-lift-plate.png, position: { x: 465, y: 177 }, size: { width: 112, height: 24 }, depthY: 224 }
+        - { id: raised, name: 'Jetzt ist die Platte auf Arbeitshöhe.', image: assets/images/v2-workshop-lift-plate.png, position: { x: 465, y: 132 }, size: { width: 112, height: 24 }, depthY: 224 }
       actions: []
       transitions:
         - { from: lowered, to: raised, durationMs: 1800 }
@@ -233,7 +232,7 @@ objects:
       usePoint: { x: 495, y: 116 }
       useRadius: 24
       states:
-        - { id: ready, name: 'Der Pfeil zeigt nach oben. Die Krake hat acht Arme und nur zwei Knöpfe.', image: assets/images/v2-workshop-lift-up.png, position: { x: 482, y: 65 }, size: { width: 27, height: 28 }, depthY: 93 }
+        - { id: ready, name: 'Mit der grünen Taste hebe ich den Tisch an.', image: assets/images/v2-workshop-lift-up.png, position: { x: 482, y: 65 }, size: { width: 27, height: 28 }, depthY: 93 }
       actions:
         - id: raise
           name: Drücken
@@ -251,50 +250,11 @@ objects:
       usePoint: { x: 530, y: 116 }
       useRadius: 24
       states:
-        - { id: ready, name: 'Ein Pfeil nach unten. Hoffentlich nur für den Tisch.', image: assets/images/v2-workshop-lift-down.png, position: { x: 517, y: 65 }, size: { width: 27, height: 28 }, depthY: 93 }
+        - { id: ready, name: 'Mit der roten Taste senke ich den Tisch ab.', image: assets/images/v2-workshop-lift-down.png, position: { x: 517, y: 65 }, size: { width: 27, height: 28 }, depthY: 93 }
       actions:
         - id: lower
           name: Drücken
           from: ready
           to: ready
           effects: [{ room: workshop, object: lift-plate, state: lowered }]
-  - id: pneumatic-post
-    image: assets/images/pneumatic-post-closed.png
-    position: { x: 14, y: 130 }
-    size: { width: 80, height: 108 }
-    depthY: 238
-    interaction:
-      name: Rohrpost
-      initialState: closed
-      usePoint: { x: 104, y: 235 }
-      useRadius: 12
-      states:
-        - { id: closed, name: '»Eilfisch. Nur fangfrische Sendungen.« Eine Klappe mit einem ziemlich öligen Griff.', image: assets/images/pneumatic-post-closed.png, position: { x: 14, y: 130 }, size: { width: 80, height: 108 }, depthY: 238 }
-        - { id: mug, name: 'Ziel Krug. Drücken oder Ziehen stellt das Ziel ein. Mit Benutzen schicke ich den Hering los.', image: assets/images/pneumatic-post-mug.png, position: { x: 14, y: 130 }, size: { width: 80, height: 108 }, depthY: 238 }
-        - { id: anchor, name: 'Ziel Anker. Der Hering wirkt seekrank. Soll ich die Rohrpost wirklich benutzen?', image: assets/images/pneumatic-post-anchor.png, position: { x: 14, y: 130 }, size: { width: 80, height: 108 }, depthY: 238 }
-        - { id: moon, name: 'Ziel Mond. Der hängt über Idas Garten. Mit Benutzen schicke ich den Hering los.', image: assets/images/pneumatic-post-moon.png, position: { x: 14, y: 130 }, size: { width: 80, height: 108 }, depthY: 238 }
-        - { id: bar, name: 'Nela schickt ihn zurück. »Bitte keine Gäste mehr durchs Rohr. Der letzte hat noch einen Deckel.«', image: assets/images/pneumatic-post-bar.png, position: { x: 14, y: 130 }, size: { width: 80, height: 108 }, depthY: 238 }
-        - { id: harbour, name: 'Antwort vom Hafenamt. »Dieser Fisch ist hier bereits gemeldet.« Am besten das Ziel verstellen.', image: assets/images/pneumatic-post-harbour.png, position: { x: 14, y: 130 }, size: { width: 80, height: 108 }, depthY: 238 }
-        - { id: sent, name: 'Pffft! Im Garten hat es geklingelt. Und dann hat etwas zurückgekrächzt.', image: assets/images/pneumatic-post-sent.png, position: { x: 14, y: 130 }, size: { width: 80, height: 108 }, depthY: 238 }
-      actions:
-        - { id: open, name: Öffnen, from: closed, to: mug }
-        - { id: uncover, name: Benutzen, from: closed, to: mug }
-        - { id: forward, name: Drücken, from: mug, to: anchor }
-        - { id: back, name: Ziehen, from: mug, to: moon }
-        - { id: send, name: Benutzen, from: mug, to: bar }
-        - { id: close, name: Schließen, from: mug, to: closed }
-        - { id: forward, name: Drücken, from: anchor, to: moon }
-        - { id: back, name: Ziehen, from: anchor, to: mug }
-        - { id: send, name: Benutzen, from: anchor, to: harbour }
-        - { id: close, name: Schließen, from: anchor, to: closed }
-        - { id: forward, name: Drücken, from: moon, to: mug }
-        - { id: back, name: Ziehen, from: moon, to: anchor }
-        - { id: send, name: Benutzen, from: moon, to: sent, effects: [{ room: garden, object: post-gull, state: parcel }] }
-        - { id: close, name: Schließen, from: moon, to: closed }
-        - { id: forward, name: Drücken, from: bar, to: anchor }
-        - { id: back, name: Ziehen, from: bar, to: moon }
-        - { id: close, name: Schließen, from: bar, to: closed }
-        - { id: forward, name: Drücken, from: harbour, to: moon }
-        - { id: back, name: Ziehen, from: harbour, to: mug }
-        - { id: close, name: Schließen, from: harbour, to: closed }
-notes: Bei geöffnetem Tor kann eine Figur am unteren Rand der Schwelle (389,115) stehen. Ausschalten wird dann abgelehnt. Sichere Warteposition vor dem Tor (389,159). Die beiden Hubtasten rechts bewegen dieselbe Tischplatte. Benutzen am zurückgeschobenen Stuhl setzt die Figur hin; Benutzen an der Tafel zeigt den Werkstattplan.
+notes: Bei geöffnetem Tor kann eine Figur am unteren Rand der Schwelle (389,115) stehen. Ausschalten wird dann abgelehnt. Sichere Warteposition vor dem Tor (389,159). Die beiden Hubtasten rechts bewegen dieselbe Tischplatte. Benutzen am zurückgeschobenen Stuhl setzt die Figur hin; Benutzen an der Tafel zeigt die Skizze des Ruderschlosses.

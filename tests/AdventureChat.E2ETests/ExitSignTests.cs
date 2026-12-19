@@ -51,7 +51,7 @@ public class ExitSignTests
         await ExpectRoom(page, "Tavernen-Garten");
         await ExpectArrow(page, 540, 330, 20, Resting);
         await ClickCanvas(page, 540, 330);
-        await ExpectRoom(page, "Kartenweg");
+        await ExpectRoom(page, "Waldweg");
         await ExpectArrow(page, 140, 322, 8, Resting);
 
         Assert.That(await TryWalk(page, 1100, 165), Is.True);
@@ -95,10 +95,10 @@ public class ExitSignTests
         await Verb(page, "Benutzen", SwitchPanel);
         await ExpectArrow(page, 370, 22, 13, Resting);
         await HoverCanvas(page, 370, 22);
-        await Assertions.Expect(page.Locator("#action-text")).ToHaveTextAsync("Gehe zu Gartentor");
+        await Assertions.Expect(page.Locator("#action-text")).ToHaveTextAsync("Gehe zu Hafen");
         await ExpectArrow(page, 370, 22, 13, Highlighted);
         await ClickCanvas(page, 370, 22);
-        await ExpectRoom(page, "Tavernen-Garten");
+        await ExpectRoom(page, "Hafen");
     }
 
     private static Task ExpectArrow(IPage page, int x, int y, int radius, int[] color) =>

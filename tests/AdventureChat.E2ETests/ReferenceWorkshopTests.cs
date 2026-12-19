@@ -88,18 +88,24 @@ public class ReferenceWorkshopTests
         await ExpectGate(mara, false);
         await Verb(mara, "Benutzen", SwitchPanel);
         await ExpectGate(bruno, true);
-        await FollowExit(bruno, GateOpening, "garden");
-        Assert.That(await TryWalk(bruno, 420, 284), Is.False, "The garden door meets the wall on its left side.");
-        Assert.That(await TryWalk(bruno, 472, 284), Is.False, "The garden threshold is in front of the closed door.");
-        await Capture(bruno, "garden-entrance");
-        await FollowExit(bruno, WorkshopEntrance, "workshop");
+        await FollowExit(bruno, GateOpening, "harbour");
+        await FollowExit(bruno, (65, 176), "workshop");
         await ExpectGate(bruno, true);
         await FollowExit(bruno, ReturnDoor, "garden");
+        Assert.That(await TryWalk(bruno, 420, 284), Is.False, "The garden door meets the wall on its left side.");
+        Assert.That(await TryWalk(bruno, 472, 284), Is.False, "The garden threshold ends at the doorway.");
+        await Capture(bruno, "garden-entrance");
+        await Verb(bruno, "Schließen", WorkshopEntrance);
+        await ExpectObjectImage(mara, "door", "closed");
+        await ExpectGardenDoor(bruno, false);
+        await Verb(mara, "Öffnen", ReturnDoor);
+        await ExpectGardenDoor(bruno, true);
         await FollowExit(bruno, WorkshopEntrance, "workshop");
+        await ExpectGate(bruno, true);
 
-        await mara.FillAsync("#chat-input", "Das Gartentor ist offen");
+        await mara.FillAsync("#chat-input", "Das Hafentor ist offen");
         await mara.ClickAsync("#chat-send");
-        await Assertions.Expect(bruno.Locator("#chat-messages")).ToContainTextAsync("Das Gartentor ist offen");
+        await Assertions.Expect(bruno.Locator("#chat-messages")).ToContainTextAsync("Das Hafentor ist offen");
     }
 
     [Test]
@@ -117,11 +123,13 @@ public class ReferenceWorkshopTests
         await ExpectObjectImage(mara, "door", "closed");
         await Verb(mara, "Benutzen", SwitchPanel);
         await ExpectGate(mara, true);
-        await FollowExit(mara, GateOpening, "garden");
+        await FollowExit(mara, GateOpening, "harbour");
         await mara.CloseAsync();
 
-        var bruno = await JoinWorkshop(browser, proxy.BaseUrl, "bruno");
-        await ExpectChangedState(bruno);
+        var bruno = await NpcDialogueTests.JoinWorld(browser, proxy.BaseUrl, "bruno");
+        await EnterChangedWorkshop(bruno);
+        await Verb(bruno, "Schließen", ReturnDoor);
+        await ExpectObjectImage(bruno, "door", "closed");
         var session = await bruno.EvaluateAsync<string>("window.__ADVENTURE_GAME__.sessionId");
         proxy.Interrupt();
         await bruno.WaitForFunctionAsync("""
@@ -130,8 +138,7 @@ public class ReferenceWorkshopTests
               return game?.connectionStatus === 'connected' && game.sessionId !== session && game.room.id === 'lounge';
             }
             """, session);
-        await FollowGardenRoute(bruno);
-        await ExpectChangedState(bruno);
+        await EnterChangedWorkshop(bruno);
         await bruno.CloseAsync();
 
         await server.StopAsync();
@@ -142,9 +149,22 @@ public class ReferenceWorkshopTests
         await ExpectGate(fresh, false);
     }
 
-    private static async Task ExpectChangedState(IPage page)
+    private static Task ExpectGardenDoor(IPage page, bool open) => page.WaitForFunctionAsync("""
+        open => {
+          const game = window.__ADVENTURE_GAME__;
+          return game.room.exits.some(exit => exit.id === 'to-workshop') === open &&
+            game.state.objectStates.get('workshop-door') === (open ? 'open' : 'closed');
+        }
+        """, open);
+
+    private static async Task EnterChangedWorkshop(IPage page)
     {
-        await ExpectObjectImage(page, "door", "closed");
+        await FollowExit(page, (572, 215), "garden");
+        await ExpectGardenDoor(page, false);
+        await Verb(page, "Öffnen", WorkshopEntrance);
+        await ExpectGardenDoor(page, true);
+        await FollowExit(page, WorkshopEntrance, "workshop");
+        await ExpectObjectImage(page, "door", "open");
         await ExpectObjectX(page, "chair", 204);
         await ExpectGate(page, true);
     }

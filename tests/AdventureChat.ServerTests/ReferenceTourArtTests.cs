@@ -14,12 +14,28 @@ public class ReferenceTourArtTests
     {
         var world = LoadWorld();
         Assert.That(world.FormatVersion, Is.EqualTo("1.16.0"));
-        Assert.That(world.ContentVersion, Is.EqualTo("5.10.2"));
+        Assert.That(world.ContentVersion, Is.EqualTo("6.0.0"));
         Assert.That(world.Characters.Where(c => !c.NpcOnly).Select(c => c.Id),
             Is.EqualTo(new[] { "mara", "bruno", "tilda", "joris" }));
         Assert.That(world.Characters.Where(c => c.NpcOnly).Select(c => c.Id),
             Is.EquivalentTo(new[] { "nela", "knut" }));
         Assert.That(world.LoadRooms().Single(r => r.Id == "lounge").Npcs!.Single().CharacterId, Is.EqualTo("nela"));
+    }
+
+    [Test]
+    public void ReferenceExits_NameTheirDestinationAndArriveBesideTheWayBack()
+    {
+        var rooms = LoadWorld().LoadRooms().Select(room => room.ToRoomDefinition()).ToDictionary(room => room.Id);
+        foreach (var room in rooms.Values)
+        foreach (var exit in room.Exits)
+        {
+            var destination = rooms[exit.TargetRoomId];
+            var arrival = destination.Spawns.Single(spawn => spawn.Id == exit.TargetSpawnId).Position;
+            var nearest = destination.Exits.MinBy(candidate => candidate.Position.DistanceTo(arrival));
+            var journey = $"{room.Id}/{exit.Id} → {destination.Id}/{exit.TargetSpawnId}";
+            Assert.That(exit.Label, Is.EqualTo(destination.Name), journey);
+            Assert.That(nearest?.TargetRoomId, Is.EqualTo(room.Id), journey);
+        }
     }
 
     private static IEnumerable<TestCaseData> TourRoutes()

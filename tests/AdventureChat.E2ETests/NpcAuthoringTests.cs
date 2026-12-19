@@ -34,7 +34,7 @@ public class NpcAuthoringTests
         Assert.That(saved.CharacterId, Is.EqualTo("nela"));
         Assert.That(saved.Options.Select(option => (option.Id, option.Gesture)), Is.EqualTo(
             new (string, string?)[] { ("introduction", "wave"), ("garden", null), ("bell", null), ("treasure", null),
-                ("mail", null), ("tab", null) }));
+                ("regatta", null), ("harbour", null) }));
     }
 
     [Test]

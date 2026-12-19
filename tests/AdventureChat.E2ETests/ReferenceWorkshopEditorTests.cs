@@ -19,9 +19,12 @@ public class ReferenceWorkshopEditorTests
         await editor.GotoAsync(server.BaseUrl + "/editor.html?worldId=reference");
         await SelectWorkshop(editor);
         await editor.SelectOptionAsync("#object-list", "gate");
-        await Assertions.Expect(editor.GetByLabel("Ausgang sperren: Gartentor")).ToBeCheckedAsync();
+        await Assertions.Expect(editor.GetByLabel("Ausgang sperren: Hafen")).ToBeCheckedAsync();
         await editor.SelectOptionAsync("#object-list", "switch");
-        await Assertions.Expect(editor.GetByLabel("Zielobjekt")).ToHaveValueAsync("workshop/gate");
+        var targets = editor.GetByLabel("Zielobjekt");
+        await Assertions.Expect(targets).ToHaveCountAsync(2);
+        await Assertions.Expect(targets.Nth(0)).ToHaveValueAsync("workshop/gate");
+        await Assertions.Expect(targets.Nth(1)).ToHaveValueAsync("harbour/stair-switch");
         await editor.SelectOptionAsync("#object-list", "chair");
         await editor.GetByLabel("Zustand ansehen").SelectOptionAsync("pulled");
         await editor.GetByLabel("Zustandsname").FillAsync("Vom Tisch weg");
@@ -54,8 +57,8 @@ public class ReferenceWorkshopEditorTests
         await Capture(editor, "editor-preview");
         await editor.GetByLabel("Vorschauverb").SelectOptionAsync("walk");
         await ClickCanvas(editor, GateOpening.X, GateOpening.Y);
-        await Assertions.Expect(editor.Locator("#preview-result")).ToHaveTextAsync("Raum: Tavernen-Garten");
-        await ClickCanvas(editor, WorkshopEntrance.X, WorkshopEntrance.Y);
+        await Assertions.Expect(editor.Locator("#preview-result")).ToHaveTextAsync("Raum: Hafen");
+        await ClickCanvas(editor, 65, 176);
         await Assertions.Expect(editor.Locator("#preview-result")).ToHaveTextAsync("Raum: Werkstatt");
         await PreviewAction(editor, "close", GateBeam);
         await editor.ClickAsync("#btn-toggle-mode");

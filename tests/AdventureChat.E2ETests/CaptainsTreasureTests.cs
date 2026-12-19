@@ -11,7 +11,7 @@ public class CaptainsTreasureTests
     private static readonly (int X, int Y) Nela = (112, 234);
 
     [Test]
-    public async Task IdasSongAndTheShipPlanBothRevealTheLockSequence()
+    public async Task IdasRowingLessonAndTheLockDrawingBothRevealTheSequence()
     {
         await using var server = CreateReferenceCopy();
         await server.StartAsync();
@@ -30,7 +30,9 @@ public class CaptainsTreasureTests
         await ClickCanvas(page, ida[0], ida[1]);
         await Button(page, "Wie öffne ich die Kapitänstruhe?").ClickAsync();
         await page.Keyboard.PressAsync(".");
-        await Assertions.Expect(page.Locator("#npc-reply")).ToContainTextAsync("Der Wind zieht, die Welle drückt, der Wind zieht.");
+        await Assertions.Expect(page.Locator("#npc-reply")).ToContainTextAsync("Wie beim Rudern.");
+        await page.Keyboard.PressAsync(".");
+        await Assertions.Expect(page.Locator("#npc-reply")).ToContainTextAsync("Zieh den Griff zu dir, drück ihn wieder vor");
         await page.Keyboard.PressAsync("Escape");
         await ClickCanvas(page, WorkshopEntrance.X, WorkshopEntrance.Y);
         await page.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.id === 'workshop'");
@@ -86,7 +88,7 @@ public class CaptainsTreasureTests
         await ExpectChestForBoth(mara, bruno, "open");
         Assert.That(await TryWalk(bruno, 477, 282), Is.False, "Opening the lid keeps the footprint blocked.");
 
-        await AskNela(mara, "Admiral");
+        await AskNela(mara, "Die Goldene Ente");
         await ClickCanvas(bruno, 565, 330);
         await bruno.WaitForFunctionAsync("""
             () => {

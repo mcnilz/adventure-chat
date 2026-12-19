@@ -55,7 +55,7 @@ dotnet run --project src\AdventureChat.Server\AdventureChat.Server.csproj
 ```
 Browser öffnen: `http://localhost:5000` (oder angezeigte Portadresse).
 Die gesamte Spieloberfläche einschließlich Chat passt sich bei kleinen Fenstern proportional an Breite und Höhe an. „Auf Fenstergröße“ oben rechts erlaubt zusätzlich das Vergrößern auf die verfügbare Browserfläche; „Normalgröße“ begrenzt wieder auf die bisherige Breite. Beide Modi passen sich bei Fenster- und Raumwechseln automatisch an; die Auswahl gilt bis zum Neuladen der Seite.
-Ohne Weltparameter startet automatisch die Referenzwelt mit Lounge, Garten, Werkstatt, Hafen und Demo-Runde. Das gilt auch beim Start der gebauten Anwendung. Im Projekt verwendet der Autorenmodus `worlds/reference`. Außerhalb des Projekts nutzt er die mitgelieferte Weltkopie. Explizite `World:Root`-/`World:Roots`-Angaben haben Vorrang. Ein ausdrücklich gesetztes `Content:Root` verwendet weiterhin den bisherigen Legacy-Inhaltsmodus.
+Ohne Weltparameter startet automatisch die Referenzwelt mit Lounge, Garten, Werkstatt, Hafen und den drei Wegen über den Hügel. Das gilt auch beim Start der gebauten Anwendung. Im Projekt verwendet der Autorenmodus `worlds/reference`. Außerhalb des Projekts nutzt er die mitgelieferte Weltkopie. Explizite `World:Root`-/`World:Roots`-Angaben haben Vorrang. Ein ausdrücklich gesetztes `Content:Root` verwendet weiterhin den bisherigen Legacy-Inhaltsmodus.
 Mit URL-Parametern direkt einsteigen: `http://localhost:5000?name=Guybrush&room=lounge`
 
 #### B. Autorenmodus (Integrierter Raum- & Welteditor)
@@ -107,9 +107,13 @@ Türkise Pfeile markieren die offenen Ausgänge im Bild. Fahr mit der Maus darü
 
 Mit **Ansehen** untersuchst du Gegenstände, Figuren und Ausgänge. Nur du siehst die Bemerkung deiner Figur. Bei einer erfolgreichen Zustandsänderung kommentiert sie das Ergebnis auch von selbst. Eine laufende Chatnachricht hat dabei Vorrang.
 
-**Der Schatz des Kapitäns** beginnt rechts vom großen Tisch. Schau dir die Truhe an und frag Nela danach. Auch die Werkbank in der Werkstatt birgt einen Hinweis. Du kannst das Schloss allein oder mit anderen knacken. Ein Kreuz am Riegel bedeutet, dass die Folge von vorn beginnt. Nach dem Öffnen lohnt sich ein weiteres Gespräch mit Nela. Mit **Schließen** setzt du die Truhe für alle zurück.
+**Die Nachtregatta** beginnt bei Nela. Frag sie, wer die Regatta startet. Ida hat im Garten einen Brief von der Turmwärterin abgelegt. Eine Möwe hat es sich darauf bequem gemacht. Das Schreiben verrät dir, welches Signal Knut am Kai braucht.
 
-**Die Hafenpost** beginnt mit einer Frage an Nela nach frischem Fisch. Im Garten hütet Frieda einen Brief. Ida kennt die Anschrift für die Rohrpost. Schau nach, was nach dem Öffnen des Briefs über der Gartenmauer erscheint. Am Kai wartet Hafenmeister Knut. Du kannst allein spielen oder die Aufgaben in Werkstatt und Garten aufteilen. Lass den Brief für den Weg zum Hafen offen. Mit **Schließen** am ausgelösten Nebelhorn und anschließend am Brief kannst du die Geschichte für alle neu beginnen.
+**Zum Hafen** kommst du vom Garten über Waldweg, Hügelpfad und Talblick. Die Abkürzung führt durch die Werkstatt. Der Schalter neben dem Gitter und sein Gegenstück an der Hafentreppe bedienen dasselbe Tor. Alle Wege funktionieren in beiden Richtungen. Du kannst direkt zum Kai gehen oder erst den Brief lesen.
+
+**Der Wanderpokal** steckt in der Kapitänstruhe rechts vom Tisch. Frag Ida nach dem Schloss oder schau dir ihren Bauplan in der Werkstatt an. Ein Kreuz am Riegel setzt die Folge zurück. Nach dem Öffnen erzählt Nela, woher der Pokal stammt. Mit **Schließen** kannst du das Schloss für alle zurücksetzen.
+
+**Gemeinsam spielen** könnt ihr an derselben Truhe oder am Horn. Wer einen Handgriff macht, verändert den Gegenstand für alle. Am Leuchtturm zeigt das Licht den Start an. Knut erklärt, wie ihr den nächsten Lauf vorbereitet.
 
 Mit **Enter** wechselst du vom Spielfeld in den Raumchat. Ein weiteres **Enter** sendet deine Nachricht. **Esc** bringt dich mit erhaltenem Entwurf zurück aufs Spielfeld. Wenn du im Verlauf nach oben scrollst, bleibt deine Leseposition auch bei neuen Nachrichten erhalten. **Zum Ende** bringt dich zurück zur neuesten Nachricht und lässt den Verlauf wieder mitlaufen.
 
@@ -178,8 +182,9 @@ Für einen neuen breiten Raum ein passendes PNG importieren und die bearbeitbare
 
 ## Scrollen und Tiefe ausprobieren (Ticket 13)
 
-Alle drei mitgelieferten Welten reference, map und scroll enthalten eine erreichbare Demo-Runde:
-- reference: Lounge → rechte Tür zum Garten → Ausgang „Kartenweg“ bei (540,330).
+In der Referenzwelt führt der Weg von der Lounge durch die rechte Tür in den Garten und über den Waldweg bei (540,330) bis zum Hafen. Die Koordinaten stehen [weiter unten](#wege-zum-hafen-in-der-referenzwelt).
+
+In den beiden schematischen Welten erreichst du die Demo-Runde so.
 - map: Karte → Garten → Demo-Ausgang bei (520,330).
 - scroll: Galerie → Demo-Ausgang bei (600,325).
 
@@ -192,34 +197,34 @@ Im Editor dieselben Räume wählen, Tiefenwerte ändern, speichern/neuladen und 
 Die obigen Wegkoordinaten gelten für die unveränderten schematischen Welten map/scroll. Deren Demo-Hintergründe sind originale geometrische Pixelzeichnungen aus scripts/generate-depth-art.js, ohne externe Bildquellen. Erneut erzeugen: `node scripts/generate-depth-art.js`. Das Werkzeug schreibt ausschließlich in map/scroll und erzeugt keine Referenzgrafiken mehr. Kein zusätzlicher npm-Baustein.
 
 
-### Überarbeitete Referenzrunde · Ticket 19
+### Wege zum Hafen in der Referenzwelt
 
 Die Referenzwelt enthält die nächtlichen Stein- und Waldwege und eigene Draufsichten für alle vier spielbaren Figuren. Die Navigation folgt den sichtbaren Wegen.
 
 | Raum | Erreichbare Prüfroute | Ausgang rechts |
 | --- | --- | --- |
-| Kartenweg | (140,310) → (330,220) → (650,90) → (940,220) | (1220,180) zum Hügelpfad |
-| Hügelpfad | (100,300) → (320,140) → (320,240) | (570,285) zum Panorama |
-| Panorama | (170,290) → (225,140) → (600,325) → (990,140) | (1130,300) zurück zum Kartenweg |
+| Waldweg | (140,310) → (330,220) → (650,90) → (940,220) | (1220,180) zum Hügelpfad |
+| Hügelpfad | (100,300) → (320,140) → (320,240) | (570,285) zum Talblick |
+| Talblick | (245,298) → (165,227) → (600,325) → (1060,222) | (1090,300) zum Hafen |
 
 Mit zwei Fenstern Mara und Bruno vergleichen, anhalten, in vier Richtungen laufen, bei verschiedenen Ausschnitten chatten und nach dem Scrollen ein sichtbares Wegziel anklicken. D schaltet die Geometrie ein. Im Editor dieselben Wege in einer separaten Weltkopie prüfen, speichern/neuladen und Vorschau starten. Die Karte verwendet 32px-Rahmen mit 30 sichtbaren Körperpixeln; die Hügel behalten Adventure-Figuren und den bestehenden Tiefenverlauf.
 
-Format 1.5.0 bleibt erhalten. Inhalt 3.0.0 kennzeichnet die neuen Laufbereiche und verschobenen Anschlusspositionen; ältere Platzierungen werden in dieser neuen Inhaltsausgabe nicht zugesichert. Originalquellen, fertige PNGs und Lieferbelege liegen unter `worlds/reference/design-guide/assets/tour-v3`. Wiederherstellen ohne Bilderzeugung: `pwsh scripts/build-reference-art.ps1`. Herkunft und Prüfgrenzen: [ART-PROVENANCE.md](worlds/reference/ART-PROVENANCE.md). Die endgültige gestalterische Sichtabnahme erfolgt am Spiel.
+Die Referenzwelt verwendet Format 1.16.0. Inhaltsversion 6.0.0 ändert die Anschlüsse am Hafen und die Rätsel der Vorgängerversion. Originalquellen, fertige PNGs und Lieferbelege liegen unter `worlds/reference/design-guide/assets/tour-v3`. Wiederherstellen ohne Bilderzeugung: `pwsh scripts/build-reference-art.ps1`. Herkunft und Prüfgrenzen: [ART-PROVENANCE.md](worlds/reference/ART-PROVENANCE.md). Die endgültige gestalterische Sichtabnahme erfolgt am Spiel.
 
 ## Werkstatt mit zwei Spielern ausprobieren (Ticket 23)
 
-Von der Lounge durch die rechte Tür in den Garten gehen. Die Holztür im efeubewachsenen Steinbogen rechts vom Gartentisch führt zur Werkstatt. Die linke Tür in der Rückwand der Werkstatt führt nach dem Öffnen zurück in den Garten. Der Pfeil auf dem Pflaster rechts im Garten führt zum Kartenweg.
+Von der Lounge durch die rechte Tür in den Garten gehen. Die Holztür im efeubewachsenen Steinbogen rechts vom Gartentisch führt zur Werkstatt. Die linke Tür in der Rückwand der Werkstatt führt nach dem Öffnen zurück in den Garten. Die Werkstatttür lässt sich von beiden Seiten öffnen und schließen. Der Pfeil auf dem Pflaster rechts im Garten führt zum Waldweg.
 
 1. Links in der Werkstatt **Ziehen** wählen und den Stuhl anklicken. Die zweite Figur kann ihn mit **Drücken** zurückstellen. Die Bodenfläche, die der Stuhl freigibt, ist wieder begehbar.
 2. Die linke Tür in der Rückwand mit **Öffnen** und **Schließen** bedienen. Anschließend mit **Gehe zu** durch die offene Tür in den Garten zurückkehren. Schließt die andere Figur die Tür früh während der Annäherung, hält die laufende Figur in der Werkstatt an.
-3. **Benutzen** wählen und den Torschalter links vom Gitter anklicken. Durch das offene Tor sieht man den gepflasterten Weg in den Garten und kann ihn mit **Gehe zu** betreten. Für die Sicherheitsprobe klickt eine Figur bei offenem Tor auf den Boden am rechten Rand der Torschwelle bei `(389,115)`. Die andere betätigt den Schalter. Tor und Schalter behalten ihren Zustand und die bedienende Figur sieht den Grund als Sprechblase. Geht die erste Figur ein Stück zurück auf `(389,159)`, kann die andere das Tor schließen. Mit **Schließen** auf dem oberen Gitterrahmen lässt sich das Tor ebenfalls schließen. Der Schalter geht dabei auf Aus. `D` zeigt die Laufgeometrie.
+3. **Benutzen** wählen und den Torschalter links vom Gitter anklicken. Mit **Gehe zu** führt der gepflasterte Weg hinter dem Tor zur Hafentreppe. Der Schalter unten am Kai öffnet und schließt das Gitter ebenfalls. Für die Sicherheitsprobe klickt eine Figur bei offenem Tor auf den Boden am rechten Rand der Torschwelle bei `(389,115)`. Die andere betätigt den Schalter. Tor und Schalter behalten ihren Zustand und die bedienende Figur sieht den Grund als Sprechblase. Geht die erste Figur ein Stück zurück auf `(389,159)`, kann die andere das Tor schließen. Mit **Schließen** auf dem oberen Gitterrahmen lässt sich das Tor ebenfalls schließen. Der Schalter geht dabei auf Aus. `D` zeigt die Laufgeometrie.
 
-Im Editor der separat gestarteten Weltkopie **Werkstatt** wählen. In der Objektliste stehen die Bedienpunkte, die Stuhl- und Türzustände sowie die Verknüpfung von Torschalter und Gartentor. Über **Vorschauverb** lassen sich dieselben Aktionen und Raumwechsel ausprobieren. Für eine Sicherheitsprobe allein mit **Gehe zu** zum freien Platz rechts unterhalb des Stuhls bei `(222,230)` laufen. Von dort **Ziehen** wählen und den Stuhl anklicken. Er bleibt stehen, weil er die Vorschaufigur überdecken würde. Der Vorschauzustand bleibt in der Vorschau. Beim Neustart der Welt gelten wieder die Anfangszustände.
+Im Editor der separat gestarteten Weltkopie **Werkstatt** wählen. In der Objektliste stehen die Bedienpunkte, die Stuhl- und Türzustände sowie die Verknüpfung der beiden Torschalter mit dem Hafentor. Über **Vorschauverb** lassen sich dieselben Aktionen und Raumwechsel ausprobieren. Für eine Sicherheitsprobe allein mit **Gehe zu** zum freien Platz rechts unterhalb des Stuhls bei `(222,230)` laufen. Von dort **Ziehen** wählen und den Stuhl anklicken. Er bleibt stehen, weil er die Vorschaufigur überdecken würde. Der Vorschauzustand bleibt in der Vorschau. Beim Neustart der Welt gelten wieder die Anfangszustände.
 
 ## Hubtisch in der Werkstatt (Ticket 25)
 
 Mit **Drücken** oder **Benutzen** auf die grüne oder rote Pfeiltaste an der rechten Rückwand klicken. Beide Tasten bewegen dieselbe Tischplatte. Im Editor unter **Werkstatt → Hubtischplatte → Sichtbare Übergänge** lassen sich die zwei Richtungen einzeln bearbeiten. Die Referenzwelt 5.0.1 verwendet dafür Weltformat 1.9.0. Herkunft der Grafiken und Abnahmeschritte stehen in der [Grafikdokumentation](worlds/reference/ART-PROVENANCE.md) und in [Ticket 25](.scratch/adventure-chat/issues/25-object-state-transitions.md).
 
-In der Werkstatt lässt sich der Stuhl mit **Ziehen** vom Tisch rücken. Danach setzt **Benutzen** die Figur am Stuhl direkt hin. Ein neuer Gehauftrag beendet die Pose. **Benutzen** an der Werkstatttafel links an der Rückwand zeigt eine kurze Handbewegung, gefolgt vom Werkstattplan. Im Editor stehen beide Zuordnungen unter **Aktionen → Figurenanimation**. Die Referenzwelt 5.1.1 verwendet dafür Weltformat 1.10.0. [Ticket 26](.scratch/adventure-chat/issues/26-character-animations-for-object-actions.md)
+In der Werkstatt lässt sich der Stuhl mit **Ziehen** vom Tisch rücken. Danach setzt **Benutzen** die Figur am Stuhl direkt hin. Ein neuer Gehauftrag beendet die Pose. **Benutzen** an der Werkstatttafel links an der Rückwand zeigt eine kurze Handbewegung, gefolgt von der Skizze des Ruderschlosses. Im Editor stehen beide Zuordnungen unter **Aktionen → Figurenanimation**. Die Referenzwelt 5.1.1 verwendet dafür Weltformat 1.10.0. [Ticket 26](.scratch/adventure-chat/issues/26-character-animations-for-object-actions.md)
 
 In der Startlounge mit **Spreche mit** auf Nela links vom Einstieg klicken. **Drücken** auf der Messingklingel rechts neben ihr schaltet eine neue Frage frei und ändert ihre Antwort auf **Wer bist du?**. Ein zweites Drücken setzt die Klingel zurück. Die Raumvorschau hat einen eigenen Klingelzustand. Die Bedingungen stehen in der Raum-YAML der Referenzwelt. [Autorenformat 1.12.0](CONTENT-FORMAT.md#zustandsabhängige-gespräche-ab-1120)

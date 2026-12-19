@@ -2,7 +2,7 @@
 {
   "version": 1,
   "id": "tour-combined",
-  "name": "Panorama-Hügelweg",
+  "name": "Talblick",
   "background": "assets/images/demo-combined.png",
   "size": {
     "width": 1280,
@@ -449,10 +449,10 @@
         "y": 300
       },
       "radius": 16,
-      "label": "Kartenweg",
+      "label": "Hafen",
       "target": {
-        "room": "tour-map",
-        "spawn": "entry"
+        "room": "harbour",
+        "spawn": "from-panorama"
       }
     }
   ],

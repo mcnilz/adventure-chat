@@ -37,7 +37,7 @@ public class NpcDialogueTests
         await Assertions.Expect(bellQuestion).ToBeVisibleAsync();
         await introduction.ClickAsync();
         await speaker.Keyboard.PressAsync(".");
-        await Assertions.Expect(speaker.Locator("#npc-reply")).ToHaveTextAsync("Ich bin Nela und helfe dir gern.");
+        await Assertions.Expect(speaker.Locator("#npc-reply")).ToHaveTextAsync("Ich bin Nela, die Wirtin.");
         await Assertions.Expect(visitor.Locator("#npc-reply")).ToBeEmptyAsync();
         if (Environment.GetEnvironmentVariable("NPC_STATE_DIALOGUE_EVIDENCE") is { Length: > 0 } evidence)
         {
@@ -91,7 +91,7 @@ public class NpcDialogueTests
         await Assertions.Expect(editor.GetByRole(AriaRole.Button, question)).ToBeVisibleAsync();
         await editor.GetByRole(AriaRole.Button, question).ClickAsync();
         await ClickPreview(210, 330);
-        await Assertions.Expect(editor.Locator("#npc-reply")).ToContainTextAsync("Ja, ich habe deinen Ruf gehört.");
+        await Assertions.Expect(editor.Locator("#npc-reply")).ToContainTextAsync("Bis hinten in die Küche!");
         await Assertions.Expect(editor.Locator("#npc-dialogue")).ToBeVisibleAsync();
 
         await Speak(live);
@@ -181,7 +181,7 @@ public class NpcDialogueTests
             await first.Locator("#game-container").ScreenshotAsync(new() { Path = Path.Combine(evidence, "lounge-dialogue.png") });
         }
         await ClickCanvas(first, 210, 330);
-        await Assertions.Expect(first.Locator("#npc-reply")).ToHaveTextAsync("Ich passe auf die Lounge auf.", new() { Timeout = 1000 });
+        await Assertions.Expect(first.Locator("#npc-reply")).ToHaveTextAsync("Nach der Nachtregatta feiern alle hier bei mir.", new() { Timeout = 1000 });
         await first.Keyboard.PressAsync(".");
         await Assertions.Expect(first.Locator("#npc-reply")).ToHaveTextAsync("", new() { Timeout = 1000 });
         Assert.That(await first.EvaluateAsync<bool>("window.__ADVENTURE_GAME__.character.state === 'idle'"), Is.True);
@@ -193,7 +193,7 @@ public class NpcDialogueTests
         await second.Locator("#chat-input").PressAsync(".");
         await Assertions.Expect(second.Locator("#chat-input")).ToHaveValueAsync(".");
         await Assertions.Expect(second.Locator("#npc-reply")).ToHaveTextAsync("Durch die Tür rechts erreichst du den Tavernen-Garten.");
-        await Assertions.Expect(first.Locator("#chat-messages")).Not.ToContainTextAsync("Ich passe auf");
+        await Assertions.Expect(first.Locator("#chat-messages")).Not.ToContainTextAsync("Nach der Nachtregatta");
         await Assertions.Expect(second.Locator("#chat-messages")).Not.ToContainTextAsync("erreichst du");
 
         await first.GetByRole(AriaRole.Button, new() { Name = "Wo ist der Garten?" }).ClickAsync();

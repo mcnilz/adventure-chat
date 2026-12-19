@@ -5,17 +5,23 @@ background: assets/images/harbour.png
 size: { width: 640, height: 360 }
 actorHeight: 128
 spawns:
-  - { id: entry, position: { x: 118, y: 313 } }
+  - { id: entry, position: { x: 86, y: 297 } }
+  - { id: from-panorama, position: { x: 74, y: 335 } }
 walkable:
   - id: pier
     points: [{ x: 25, y: 269 }, { x: 615, y: 269 }, { x: 615, y: 349 }, { x: 25, y: 349 }]
 exits:
-  - id: to-garden
+  - id: to-panorama
+    position: { x: 42, y: 328 }
+    radius: 18
+    label: Talblick
+    target: { room: tour-combined, spawn: right }
+  - id: to-workshop
     position: { x: 66, y: 284 }
     radius: 18
     bounds: { x: 38, y: 132, width: 58, height: 135 }
-    label: Tavernen-Garten
-    target: { room: garden, spawn: from-harbour }
+    label: Werkstatt
+    target: { room: workshop, spawn: from-harbour }
 npcs:
   - id: knut
     name: Knut
@@ -23,32 +29,45 @@ npcs:
     position: { x: 224, y: 300 }
     talkPoint: { x: 179, y: 315 }
     options:
+      - id: way
+        text: Wie komme ich zur Taverne?
+        reply: 'Leg den Schalter neben der Treppe um. Oben in der Werkstatt nimmst du die Holztür zum Garten.'
+        replies:
+          - { when: { object: stair-switch, state: on }, reply: 'Die Treppe führt in die Werkstatt. Links durch die Holztür kommst du in den Garten.' }
       - id: job
         text: Wer hat hier das Kommando?
-        reply: 'Hafenmeister Knut. Ich teile die Liegeplätze zu. Den besten hat der Leuchtturmwärter. Der liegt schon seit Dienstag.'
+        reply: 'Knut, Hafenmeister. Heute geht’s um die Goldene Ente. Die lag schon dreimal in meinem Boot.'
       - id: light
-        text: Warum ist der Leuchtturm dunkel?
-        reply: 'Der Wärter schläft. Unser Nebelhorn da rechts weckt ihn zuverlässig. Seit dem letzten Mal steckt allerdings ein Korken drin.'
+        text: Wann beginnt die Regatta?
+        reply: 'Immer zwei Boote an die Linie. Sobald Liv unser Horn hört, gibt sie mit dem Licht den Start frei. Ida hat den Brief mit der Tonfolge.'
         replies:
-          - { when: { object: beacon, state: lit }, reply: 'Dunkel? Warte, ich drehe dich mal um.' }
+          - { when: { object: beacon, state: lit }, reply: 'Da ziehen sie schon um die Mole! Wink der Wärterin vom Kai aus zu, wenn du den nächsten Lauf vorbereiten willst.' }
       - id: horn
         text: Wie funktioniert das Nebelhorn?
-        reply: 'Trichter öffnen, am Griff ziehen und den Hebel drücken. Ich halte dir derweil die Ohren zu. Also meine.'
+        reply: 'Mach zuerst den Trichter auf. Für einen kurzen Ton ziehst du einmal am Griff, für einen langen zweimal. Nach jedem Aufziehen drückst du den Hebel.'
         replies:
-          - { when: { object: foghorn, state: hiss }, reply: 'Das war der Warnlaut einer sehr kleinen Teekanne. Den Trichter öffnen, den Balg aufziehen, dann drücken.' }
-          - { when: { object: foghorn, state: pumped }, reply: 'Der Balg ist voll. Jetzt den Trichter öffnen und auf den Hebel drücken. Ich hole schon mal den Korken aus der Flugbahn.' }
-          - { when: { object: foghorn, state: ready }, reply: 'Drück den Hebel. Einen Augenblick noch. Ich möchte mich von der Stille verabschieden.' }
-          - { when: { object: beacon, state: lit }, reply: 'WAS?' }
-      - id: gull
-        text: Frieda meldet sich zum Dienst.
-        reply: 'Endlich! Ihr erster Auftrag ist eine Beschwerde wegen nächtlicher Ruhestörung. Ich habe das Datum noch freigelassen.'
-        replies:
-          - { when: { object: beacon, state: lit }, reply: 'Ihre erste Zustellung! Eine Beschwerde wegen Ruhestörung. An dich. Soll ich sie vorlesen oder reicht die Lautstärke noch?' }
-      - id: reward
-        text: Bekomme ich jetzt einen Orden?
-        when: { object: beacon, state: lit }
-        reply: 'Hiermit ernenne ich dich zum Weckmeister erster Klasse. Dienstbeginn morgen früh um vier. Bring dein eigenes Kissen mit.'
+          - { when: { object: foghorn, state: stowed }, reply: 'Wink Liv drüben am Fenster zu. Wenn sie das Licht löscht, können die nächsten beiden an die Linie.' }
+          - { when: { object: beacon, state: lit }, reply: 'Das Signal ist angekommen. Du kannst den Trichter wieder schließen.' }
+          - { when: { object: foghorn, state: wrong-first }, reply: 'Der erste Ton war zu lang. Fang mit einem Zug am Griff neu an.' }
+          - { when: { object: foghorn, state: awaiting-long }, reply: 'Jetzt kommt der zweite Ton. Der Balg ist wieder leer, zieh den Griff neu auf.' }
+          - { when: { object: foghorn, state: wrong-second }, reply: 'Der zweite Ton war zu kurz. Wiederhol die ganze Folge. Ida hat den Brief, falls du nachsehen willst.' }
 objects:
+  - id: stair-switch
+    image: assets/images/v2-workshop-switch-off.png
+    position: { x: 98, y: 202 }
+    size: { width: 35, height: 35 }
+    depthY: 237
+    interaction:
+      name: Torschalter
+      initialState: off
+      usePoint: { x: 120, y: 284 }
+      useRadius: 16
+      states:
+        - { id: off, name: 'Oben an der Treppe ist das Gitter zu. Mit dem Schalter kann ich es von hier aus öffnen.', image: assets/images/v2-workshop-switch-off.png, position: { x: 98, y: 202 }, size: { width: 35, height: 35 }, depthY: 237, blockedExits: [to-workshop] }
+        - { id: on, name: 'Das Gitter ist oben. Die Treppe führt direkt in Idas Werkstatt.', image: assets/images/v2-workshop-switch-on.png, position: { x: 98, y: 202 }, size: { width: 35, height: 35 }, depthY: 237 }
+      actions:
+        - { id: switch-on, name: Einschalten, from: off, to: on, effects: [{ room: workshop, object: gate, state: open }, { room: workshop, object: switch, state: on }] }
+        - { id: switch-off, name: Ausschalten, from: on, to: off, effects: [{ room: workshop, object: gate, state: closed }, { room: workshop, object: switch, state: off }] }
   - id: beacon
     image: assets/images/beacon-dark.png
     position: { x: 445, y: 95 }
@@ -60,12 +79,10 @@ objects:
       usePoint: { x: 354, y: 299 }
       useRadius: 12
       states:
-        - { id: dark, name: 'Der Turm ist stockfinster. Ich könnte vom Kai aus zum Wärter hinüberrufen.', image: assets/images/beacon-dark.png, position: { x: 445, y: 95 }, size: { width: 46, height: 64 }, depthY: 159 }
-        - { id: snoring, name: '»HALLO!« Das Echo hat gerade gegähnt. Ich brauche etwas Lauteres.', image: assets/images/beacon-snoring.png, position: { x: 445, y: 95 }, size: { width: 46, height: 64 }, depthY: 159 }
-        - { id: lit, name: 'Jetzt finden die Schiffe heim. Und die Mücken zum Turm.', image: assets/images/beacon-lit.png, position: { x: 451, y: 117 }, size: { width: 189, height: 105 }, depthY: 222 }
+        - { id: dark, name: 'Die Wärterin steht am dunklen Fenster und wartet auf das Signal vom Kai.', image: assets/images/beacon-dark.png, position: { x: 445, y: 95 }, size: { width: 46, height: 64 }, depthY: 159 }
+        - { id: lit, name: 'Die Boote sind unterwegs. Für den nächsten Lauf kann ich der Wärterin zuwinken.', image: assets/images/beacon-lit.png, position: { x: 451, y: 117 }, size: { width: 189, height: 105 }, depthY: 222 }
       actions:
-        - { id: call, name: Benutzen, from: dark, to: snoring }
-        - { id: listen, name: Benutzen, from: snoring, to: dark }
+        - { id: wave, name: Benutzen, from: lit, to: dark, effects: [{ room: harbour, object: foghorn, state: idle }] }
   - id: foghorn
     image: assets/images/foghorn-idle.png
     position: { x: 505, y: 160 }
@@ -77,27 +94,40 @@ objects:
       usePoint: { x: 499, y: 272 }
       useRadius: 12
       states:
-        - { id: idle, name: 'Ein riesiges Horn mit Korken. Ein Griff zum Ziehen und ein Hebel zum Drücken. Was kann schiefgehen?', image: assets/images/foghorn-idle.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: uncorked, name: 'Der Korken ist draußen. Der rote Blasebalg hängt schlaff am Griff. Einmal kräftig ziehen?', image: assets/images/foghorn-uncorked.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: pumped, name: 'Der Blasebalg ist prall. Im Trichter steckt noch ein Korken. Sicher ist sicher. Für wen eigentlich?', image: assets/images/foghorn-pumped.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: hiss, name: 'Pffff. Der Korken hat gewonnen. Ich sollte erst den Trichter öffnen und dann am Griff ziehen.', image: assets/images/foghorn-hiss.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: ready, name: 'Der Trichter ist offen, der Balg voll. Auf dem Hebel steht »Bei Nebel drücken«. Zählt Schnarchen?', image: assets/images/foghorn-ready.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: sounded, name: 'TUUUUT! Der Turm leuchtet! Und von drüben hat gerade jemand einen Wecker ins Meer geworfen.', image: assets/images/foghorn-sounded.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: idle, name: 'Ein Schutzkorken im Trichter. Darunter sind ein Zuggriff und ein Hebel.', image: assets/images/foghorn-idle.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: uncorked, name: 'Der Trichter ist offen. Am Griff kann ich den leeren Balg aufziehen.', image: assets/images/foghorn-uncorked.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: first-short, name: 'Einmal gezogen. Der Balg hat Luft für einen kurzen Ton.', image: assets/images/foghorn-ready.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: first-long, name: 'Zweimal gezogen. Der Balg hat Luft für einen langen Ton.', image: assets/images/foghorn-ready.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: wrong-first, name: 'Ein langer Ton. Der Turm bleibt dunkel. Ich muss noch mal von vorn anfangen.', image: assets/images/foghorn-uncorked.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: awaiting-long, name: 'Der erste Ton war kurz. Der Balg ist wieder leer.', image: assets/images/foghorn-uncorked.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: second-short, name: 'Nach dem ersten Ton einmal gezogen. Wieder Luft für einen kurzen Ton.', image: assets/images/foghorn-ready.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: second-long, name: 'Nach dem ersten Ton zweimal gezogen. Jetzt reicht die Luft für einen langen Ton.', image: assets/images/foghorn-ready.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: wrong-second, name: 'Zwei kurze Töne. Kein Licht. Noch mal von vorn.', image: assets/images/foghorn-uncorked.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: stowed, name: 'Das Horn ist verstaut. Für den nächsten Lauf muss ich der Wärterin zuwinken.', image: assets/images/foghorn-idle.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: sounded, name: 'Der Turm leuchtet! Die ersten Ruder tauchen ins Wasser.', image: assets/images/foghorn-sounded.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
       actions:
         - { id: open, name: Öffnen, from: idle, to: uncorked }
-        - { id: pull, name: Ziehen, from: idle, to: pumped }
-        - { id: pump, name: Benutzen, from: idle, to: pumped }
-        - { id: push, name: Drücken, from: idle, to: hiss }
-        - { id: open, name: Öffnen, from: pumped, to: ready }
-        - { id: push, name: Drücken, from: pumped, to: hiss }
-        - { id: honk, name: Benutzen, from: pumped, to: hiss }
-        - { id: open, name: Öffnen, from: hiss, to: uncorked }
-        - { id: pull, name: Ziehen, from: hiss, to: pumped }
-        - { id: pump, name: Benutzen, from: hiss, to: pumped }
+        - { id: uncover, name: Benutzen, from: idle, to: uncorked }
+        - { id: pull, name: Ziehen, from: uncorked, to: first-short }
+        - { id: pull, name: Ziehen, from: first-short, to: first-long }
+        - { id: push, name: Drücken, from: first-short, to: awaiting-long }
+        - { id: honk, name: Benutzen, from: first-short, to: awaiting-long }
+        - { id: push, name: Drücken, from: first-long, to: wrong-first }
+        - { id: honk, name: Benutzen, from: first-long, to: wrong-first }
+        - { id: pull, name: Ziehen, from: wrong-first, to: first-short }
+        - { id: pull, name: Ziehen, from: awaiting-long, to: second-short }
+        - { id: pull, name: Ziehen, from: second-short, to: second-long }
+        - { id: push, name: Drücken, from: second-short, to: wrong-second }
+        - { id: honk, name: Benutzen, from: second-short, to: wrong-second }
+        - { id: pull, name: Ziehen, from: wrong-second, to: first-short }
+        - { id: push, name: Drücken, from: second-long, to: sounded, effects: [{ room: harbour, object: beacon, state: lit }] }
+        - { id: honk, name: Benutzen, from: second-long, to: sounded, effects: [{ room: harbour, object: beacon, state: lit }] }
         - { id: close, name: Schließen, from: uncorked, to: idle }
-        - { id: pull, name: Ziehen, from: uncorked, to: ready }
-        - { id: pump, name: Benutzen, from: uncorked, to: ready }
-        - { id: close, name: Schließen, from: ready, to: pumped }
-        - { id: push, name: Drücken, from: ready, to: sounded, effects: [{ room: harbour, object: beacon, state: lit }] }
-        - { id: honk, name: Benutzen, from: ready, to: sounded, effects: [{ room: harbour, object: beacon, state: lit }] }
-        - { id: close, name: Schließen, from: sounded, to: idle, effects: [{ room: harbour, object: beacon, state: dark }] }
+        - { id: close, name: Schließen, from: first-short, to: idle }
+        - { id: close, name: Schließen, from: first-long, to: idle }
+        - { id: close, name: Schließen, from: wrong-first, to: idle }
+        - { id: close, name: Schließen, from: awaiting-long, to: idle }
+        - { id: close, name: Schließen, from: second-short, to: idle }
+        - { id: close, name: Schließen, from: second-long, to: idle }
+        - { id: close, name: Schließen, from: wrong-second, to: idle }
+        - { id: close, name: Schließen, from: sounded, to: stowed }
