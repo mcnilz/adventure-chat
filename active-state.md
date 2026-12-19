@@ -1,5 +1,5 @@
 # Aktueller Stand
-Revision 98 · 19.12.2026.
+Revision 99 · 19.12.2026.
 
 ## Vorhanden
 - [x] Gespräch in Spezifikation, Architektur, Autorenformat und Tickets überführt.
@@ -32,7 +32,7 @@ Revision 98 · 19.12.2026.
 - [ ] Git-Repository und endgültiger Projektname festgelegt.
 
 ## Aktive Tickets
-- **[Ticket 38 – Gehflächen der Referenzwelt](.scratch/adventure-chat/issues/38-reference-walkable-areas.md) ist ready-for-human.** Alle sieben Räume mit eingeblendeter Geometrie geprüft, sechs korrigiert. Beide Panoramatreppen folgen dem Pflaster. Die Übergangsanker und Spawns liegen auf dem Steinweg. Korrekturen auch in Lounge, Garten, Werkstatt, Kartenweg und Hügelpfad. Hafendeck geprüft. Inhalt 5.10.1 bei Format 1.16.0. Typcheck, 272 Serverprüfungen und sieben gezielte Chromium-Tests bestanden. [Lokale Abnahmekopie](http://127.0.0.1:50182/) mit eigener Referenzwelt.
+- **[Ticket 38 – Gehflächen der Referenzwelt](.scratch/adventure-chat/issues/38-reference-walkable-areas.md) ist ready-for-human.** Alle sieben Räume geprüft, sechs korrigiert. Im Nachtrag endet der linke Panorama-Absatz vor der Mauer. Beide Panoramaausgänge und Spawns liegen am Rand des unteren Pflasters. Inhalt 5.10.2 bei Format 1.16.0. Im ersten Stand bestanden Typcheck, 272 Serverprüfungen und sieben Chromium-Tests. Der Nachtrag bestand erneut 272 Server- und drei gezielte Chromium-Tests. [Nachtestkopie mit direktem Einstieg am Panorama-Hügelweg](http://127.0.0.1:53812/).
 - **[Ticket 37 – TypeScript 7.1.2](.scratch/adventure-chat/issues/37-typescript-7-1.md) ist ready-for-human.** Client-Compiler fest auf 7.1.2 aktualisiert. Lockfile-Restore, Typcheck, Clientbuild und sechs Prüfungen für Spiel und Raumeditor bestanden. Alle 74 JavaScript-Dateien sind bytegleich mit den Ausgaben von 5.8.2. Ein zusätzlicher Werkstatt-Test lief beim Warten auf die Speicherbestätigung zweimal ins Zeitlimit. Im Nachtrag wurde das transitive `ws` auf 7.5.14 aktualisiert. Restore, Typcheck und Build bestanden erneut. `npm audit` meldet null Schwachstellen. Kein Formatbezug. Abnahme ausstehend.
 - **[Ticket 36 – Hafenpost und Wegweiser](.scratch/adventure-chat/issues/36-gull-mail.md) ist ready-for-human.** Lokaler Umsetzungscommit `5b39225` mit Sol-Teilaufgaben und Review. Drei verbundene Rätsel führen von der Werkstatt über die Postmöwe im Garten zu Hafenmeister Knut. Offene Wege erhalten Pfeile und Zielnamen. Der korrigierte Kartenweg folgt dem Pflaster unter den Laternen. Referenzinhalt 5.10.0 bei unverändertem Format 1.16.0. Typcheck, Clientbuild und 268 Serverprüfungen bestanden. Im Gesamtlauf 161 von 166 E2E-Prüfungen grün, alle fünf betroffenen Fälle nach Korrektur in der Auswahl von 16 bestanden. Zuletzt acht E2E-Prüfungen nach Versetzen der Bodenpfeile erfolgreich. Kein weiterer vollständiger Browserlauf vor 20 Uhr. [Aktuelle Spielkopie](http://127.0.0.1:53440/) mit eigenem Weltzustand, die ältere Kopie auf Port 53439 bleibt separat. Menschliche Abnahme ausstehend.
 - **[Ticket 35 – Der Schatz des Kapitäns](.scratch/adventure-chat/issues/35-captains-treasure.md) ist ready-for-human.** Lokaler Umsetzungscommit `79fe146` mit Sol-Teilaufgaben und Review. Die Kapitänstruhe hat zwei Hinweiswege und lässt sich allein oder gemeinsam öffnen. „Ansehen“ und die Leertaste helfen beim Erkunden. Überarbeitete Werkstatt, Tilda und Joris sowie Stand-, Sitz- und Schreibposen für alle vier Spielerfiguren. `PlayerNavigation` und `PlayerInteractions` entlasten die Spielklasse. Referenzinhalt 5.9.0 bei unverändertem Format 1.16.0. Typcheck, Clientbuild und alle 429 Tests bestanden (268 Server und 161 Browser). [Aktuelle Spielkopie](http://127.0.0.1:53438/) und manuelle Prüfschritte im Ticket. Keine technischen Blocker. Menschliche Abnahme ausstehend.
@@ -69,7 +69,7 @@ Revision 98 · 19.12.2026.
 - Ticket 10 ist `done`, ausdrücklich am 04.11.2026 abgenommen („abegnommen“), Implementierungscommit `28e3b7f`. Tickets 01–09 bleiben `done`; dokumentierte Reviewpunkte von Ticket 09 bleiben offen.
 
 ## Nächste Aktion
-Gehflächen und Raumübergänge in der [Abnahmekopie für Ticket 38](http://127.0.0.1:50182/) anhand der [Prüfschritte](.scratch/adventure-chat/issues/38-reference-walkable-areas.md#manuelle-abnahme) testen und abnehmen.
+Gehflächen und Raumübergänge in der [Nachtestkopie für Ticket 38](http://127.0.0.1:53812/) anhand der [Prüfschritte](.scratch/adventure-chat/issues/38-reference-walkable-areas.md#manuelle-abnahme) testen und abnehmen.
 
 Das TypeScript-Update wie in [Ticket 37](.scratch/adventure-chat/issues/37-typescript-7-1.md#manuelle-abnahme) beschrieben abnehmen.
 

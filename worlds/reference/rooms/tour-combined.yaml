@@ -13,15 +13,15 @@
     {
       "id": "entry",
       "position": {
-        "x": 237,
-        "y": 292
+        "x": 245,
+        "y": 298
       }
     },
     {
       "id": "right",
       "position": {
-        "x": 1070,
-        "y": 302
+        "x": 1090,
+        "y": 300
       }
     }
   ],
@@ -30,20 +30,24 @@
       "id": "path",
       "points": [
         {
-          "x": 201,
-          "y": 309
+          "x": 240,
+          "y": 300
+        },
+        {
+          "x": 232,
+          "y": 285
+        },
+        {
+          "x": 214,
+          "y": 272
         },
         {
           "x": 198,
-          "y": 288
+          "y": 263
         },
         {
-          "x": 188,
-          "y": 270
-        },
-        {
-          "x": 176,
-          "y": 252
+          "x": 186,
+          "y": 250
         },
         {
           "x": 173,
@@ -94,31 +98,31 @@
           "y": 64
         },
         {
-          "x": 348,
-          "y": 62
-        },
-        {
-          "x": 384,
+          "x": 338,
           "y": 63
         },
         {
-          "x": 411,
-          "y": 65
+          "x": 350,
+          "y": 62
         },
         {
-          "x": 401,
-          "y": 74
+          "x": 358,
+          "y": 63
         },
         {
-          "x": 366,
-          "y": 76
+          "x": 354,
+          "y": 67
         },
         {
-          "x": 330,
-          "y": 82
+          "x": 332,
+          "y": 72
         },
         {
-          "x": 298,
+          "x": 313,
+          "y": 78
+        },
+        {
+          "x": 289,
           "y": 96
         },
         {
@@ -354,20 +358,36 @@
           "y": 279
         },
         {
-          "x": 1104,
-          "y": 287
+          "x": 1071,
+          "y": 285
         },
         {
-          "x": 1110,
-          "y": 302
+          "x": 1061,
+          "y": 291
         },
         {
-          "x": 1101,
-          "y": 316
+          "x": 1086,
+          "y": 294
         },
         {
-          "x": 1058,
-          "y": 329
+          "x": 1095,
+          "y": 298
+        },
+        {
+          "x": 1095,
+          "y": 304
+        },
+        {
+          "x": 1084,
+          "y": 307
+        },
+        {
+          "x": 1062,
+          "y": 310
+        },
+        {
+          "x": 1045,
+          "y": 321
         },
         {
           "x": 970,
@@ -398,12 +418,12 @@
           "y": 333
         },
         {
-          "x": 290,
-          "y": 323
+          "x": 285,
+          "y": 318
         },
         {
-          "x": 230,
-          "y": 315
+          "x": 262,
+          "y": 307
         }
       ]
     }
@@ -412,10 +432,10 @@
     {
       "id": "back",
       "position": {
-        "x": 237,
-        "y": 292
+        "x": 245,
+        "y": 298
       },
-      "radius": 25,
+      "radius": 16,
       "label": "Hügelpfad",
       "target": {
         "room": "tour-depth",
@@ -425,10 +445,10 @@
     {
       "id": "next",
       "position": {
-        "x": 1070,
-        "y": 302
+        "x": 1090,
+        "y": 300
       },
-      "radius": 25,
+      "radius": 16,
       "label": "Kartenweg",
       "target": {
         "room": "tour-map",
@@ -452,5 +472,5 @@
     }
   },
   "obstacles": [],
-  "notes": "Beide Treppen und der untere Steinpfad sind begehbar. Anschlüsse auf dem Pflaster bei (237,292) und (1070,302). Mauer, Böschung und Tal bleiben ausgespart."
+  "notes": "Beide Treppen und der untere Steinpfad sind begehbar. Die Ausgänge liegen am Rand des Pflasters bei (245,298) und (1090,300). Am linken Absatz endet die Gehfläche vor der Mauerkante."
 }
