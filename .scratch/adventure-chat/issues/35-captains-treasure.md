@@ -1,10 +1,16 @@
 # 35 – Der Schatz des Kapitäns
 
-**What to build:** Eine kurze, eigene Rätselgeschichte in Lounge, Garten und Werkstatt. Spieler untersuchen die Truhe, befragen zwei Figuren oder entziffern einen Bauplan. Das Schloss lässt sich allein und gemeinsam lösen. Eine freiwillige Hilfe macht Interaktionen auffindbar. Die Werkstatt und zwei weitere spielbare Figuren ergänzen die maritime Welt.
+**What to build:** Eine kurze Rätselgeschichte in Lounge, Garten und Werkstatt. Spieler untersuchen die Truhe, befragen zwei Figuren oder entziffern einen Bauplan. Das Ruderschloss lässt sich allein und gemeinsam lösen. Eine freiwillige Hilfe macht Interaktionen auffindbar. Die Werkstatt und zwei weitere spielbare Figuren ergänzen die maritime Welt.
 
 **Blocked by:** Keine. Nutzt Objekte und NPCs aus den abgenommenen Tickets 20–23 und 25–33. Die UI von Ticket 34 ist lokal implementiert.
 
 **Status:** ready-for-human
+
+## Nacharbeit vom 19.12.2026
+
+Der Nutzer wünschte plausiblere Rätsel und Wege. Die Kapitänstruhe enthält den Wanderpokal der Nachtregatta aus [Ticket 36](36-gull-mail.md). Nela erklärt den Anlass und nach dem Öffnen die Herkunft der Goldenen Ente. Ida hat das Schloss gebaut und erklärt die Handbewegungen eines Ruderschlags. Die Skizze an der Tafel zeigt dazu die drei Pfeile. Die Truhe bleibt ein freiwilliges Rätsel und lässt sich auch nach einem Lauf öffnen.
+
+Der lokale Commit `2a0ab4d` umfasst die gemeinsam überarbeiteten Tickets 35 und 36. Inhalt 6.0.0 verwendet weiterhin Weltformat 1.16.0. [Aktuelle Spielkopie](http://127.0.0.1:53814/) und [gemeinsame Prüfbelege](36-gull-mail.md#prüfung-der-nachtregatta). Frühere Commit- und Versionsangaben unten dokumentieren den ursprünglichen Stand.
 
 Der Nutzer wünscht am 18.12.2026 eine weitere eigenständige Runde Feinschliff am Spiel mit Sol oder Terra. Auswahl und Details dieses Pakets liegen beim umsetzenden Team. Der Nutzer hat die ursprüngliche Zeitgrenze für beide Runden auf 20 Uhr Ortszeit erweitert. Seine Ergänzungen betreffen die Werkstatt, weitere Figuren, die Haltung beim Anhalten und die Wartbarkeit der Anwendung.
 
@@ -16,7 +22,7 @@ Der Nutzer wünscht am 18.12.2026 eine weitere eigenständige Runde Feinschliff 
 - [x] Die Spielklasse koordiniert getrennte Module für Eingabe, Navigation und Interaktionen. Der Raumwechsel schließt alte Dialoge, bevor er den neuen Raum meldet. Vor einer Objektaktion wartet das Spiel nur auf die Grafik der eigenen Figur.
 - [x] „Ansehen“ zeigt eine private Beobachtung zum aktuellen Zustand eines Objekts, zu einer Figur oder zu einem Ausgang. Die Aktion bewegt nichts, ändert keine Zustände und kehrt zu „Gehe zu“ zurück.
 - [x] Gedrückthalten der Leertaste zeigt im Spiel interaktive Objekte, NPCs und Ausgänge an. Loslassen oder Fokusverlust beendet die Hilfe. Chat, Dialoge und Tastenbedienung bleiben ungestört.
-- [x] In der Startlounge steht die Kapitänstruhe. Nela verweist auf Ida im Garten. Ida verrät den Rhythmus für den Riegel. Ziehen, Drücken, Ziehen und Öffnen macht eine goldene Ente mit Kapitänsmütze sichtbar. Falsches Ziehen oder Drücken setzt die Folge zurück und zeigt ein Kreuz am Riegel. Ein Blick oder ein verfrühter Öffnungsversuch verbraucht keinen Schritt. Schließen macht das Rätsel erneut spielbar. Nela hat nach der Lösung eine eigene Pointe.
+- [x] In der Startlounge steht die Kapitänstruhe. Nela verweist auf Ida im Garten. Ida erklärt das Ruderschloss. Ziehen, Drücken, Ziehen und Öffnen macht eine goldene Ente mit Kapitänsmütze sichtbar. Falsches Ziehen oder Drücken setzt die Folge zurück und zeigt ein Kreuz am Riegel. Ein Blick oder ein verfrühter Öffnungsversuch verbraucht keinen Schritt. Schließen macht das Rätsel erneut spielbar. Nela hat nach der Lösung eine eigene Pointe.
 - [x] Zwei Spieler können das Schloss abwechselnd bedienen und sehen denselben Fortschritt. Der Einstieg und die bisherige Führung bleiben zugänglich. Prüfungen über die öffentlichen Browser-, Canvas- und Inhaltsgrenzen, Typcheck, Clientbuild, Gesamtsuite, Diff- und Sichtprüfung.
 
 Der vorhandene Weltvertrag genügt. Kein Inventar, keine neue Skriptsprache und kein besonderes Verhalten für fest codierte Raum- oder Objekt-IDs. Keine neuen Abhängigkeiten oder fremden Spielgrafiken.
@@ -51,8 +57,8 @@ Der vorhandene Weltvertrag genügt. Kein Inventar, keine neue Skriptsprache und 
 
 1. Tilda und Joris in der Weltwahl vergleichen und mit je einer Figur in zwei Fenstern eintreten. Mit gedrückter Leertaste Nela, Klingel, Truhe und Gartenausgang finden. Den Hinweis loslassen und im Chat einen Satz mit Leerzeichen schreiben.
 2. „Ansehen“ und die Truhe rechts vom Tisch anklicken. Die zweite Person sollte keine Bemerkung sehen. Nela nach der Truhe fragen und dann Ida im Garten ansprechen.
-3. Rechts im Garten durch den Steinbogen in die Werkstatt gehen. Den Plan auf der Werkbank benutzen und die beschriftete Tafel ansehen. Den Stuhl herausziehen und benutzen. Die beiden Pfeiltasten an der Kraken-Uhr und den Torschalter ausprobieren.
-4. In der Lounge die Truhe zweimal hintereinander mit „Ziehen“ bedienen. Nach dem Kreuz abwechselnd ziehen, drücken, ziehen und öffnen. In beiden Fenstern den Fund vergleichen. Nela noch einmal befragen und die Truhe schließen.
+3. Rechts im Garten durch den Steinbogen in die Werkstatt gehen. Falls die Tür geschlossen ist, zuerst öffnen. Den Plan auf der Werkbank benutzen und die beschriftete Tafel ansehen. Den Stuhl herausziehen und benutzen. Die beiden Pfeiltasten an der Kraken-Uhr und den Torschalter ausprobieren.
+4. In der Lounge die Truhe zweimal hintereinander mit „Ziehen“ bedienen. Nach dem Kreuz abwechselnd ziehen, drücken, ziehen und öffnen. In beiden Fenstern den Wanderpokal vergleichen. Nela nach der Goldenen Ente fragen und die Truhe schließen.
 5. Vor dem Tisch nach rechts und links laufen, dann zur Bar und wieder zurück. Die Figur soll nach jedem Stopp beide Füße ruhig aufsetzen. Kurz vor dem Ziel auf die Gegenseite klicken und anschließend direkt wieder loslaufen.
 
 Die Rätselzustände gelten wie alle Objektzustände für die laufende Welt. Ein Neustart setzt sie zurück. Bewegungseindruck, Stil, Humor und Schwierigkeitsgrad bleiben Teil der menschlichen Abnahme.

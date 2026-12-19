@@ -1,14 +1,52 @@
-# 36 – Hafenpost und Wegweiser
+# 36 – Nachtregatta und Hafenwege
 
-**What to build:** Drei verbundene Rätsel und ein begehbarer Hafen in der Referenzwelt. Nela, Ida und Hafenmeister Knut begleiten die Suche mit eigenen Dialogen. Sichtbare Wegweiser helfen in allen Räumen bei der Orientierung.
+**What to build:** Die Nachtregatta führt über einen Brief im Garten zum Startsignal am Kai. Von der Taverne aus sind Waldweg und Werkstatt zwei eigenständige Wege zum Hafen. Ausgänge haben passende Gegenstücke und sichtbare Wegweiser.
 
 **Blocked by:** Keine. Nutzt die abgenommenen Übergänge, Objektwirkungen und Dialogbedingungen. „Ansehen“ und die Leertaste aus Ticket 35 sind lokal verfügbar.
 
 **Status:** ready-for-human
 
-Der Nutzer hat am 18.12.2026 eine weitere eigenständige Runde für Rätsel, Humor und Wartbarkeit mit Sol oder Terra bis 20 Uhr beauftragt. Die Ergänzung zur Orientierung umfasst sichtbare Ausgänge und einen neuen Raum als Ziel der Geschichte.
+## Nacharbeit vom 19.12.2026
+
+Der Nutzer hat ausdrücklich erlaubt, unplausible Rätsel zu entfernen oder zu ersetzen. Die folgenden Kriterien ersetzen die früheren Vorgaben zu Rohrpost, Briefsperre, Weckruf und Orden.
 
 ## Acceptance criteria
+
+- [x] Nela erklärt die Regatta. Der Wanderpokal in der [Kapitänstruhe](35-captains-treasure.md) gehört zur Geschichte. Ein Besuch im Hafen ist jederzeit möglich.
+- [x] Die Möwe sitzt auf dem Brief der Turmwärterin. Der Hering liegt bereits im Futterkasten. Wer die Haube zu früh öffnet, kann vor Ort nachfüllen. Die Schublade trennt Fisch und Brief räumlich. Der Brief nennt die beiden Töne. Schließen und erneutes Lesen ändern keine Wege.
+- [x] Am Kai erklärt Knut die Bedienung. Ein oder zwei Züge am Balg bestimmen die Länge des nächsten Tons. Der Hebel löst ihn aus. Zwei Teilnehmer können die Arbeit aufteilen. Falsche Folgen lassen sich sofort korrigieren.
+- [x] Nach dem Start bleibt das Licht auch beim Verschließen des Horns an. Erst ein Zeichen an die Wärterin bereitet den nächsten Lauf vor. Knut erklärt den Wechsel auch Gästen, die später dazukommen.
+- [x] Garten ↔ Waldweg ↔ Hügelpfad ↔ Talblick ↔ Hafen bildet einen durchgehenden Außenweg. Die Abkürzung verläuft vom Garten durch die Werkstatt zur Hafentreppe. Beide Seiten der Werkstatttür und beide Schalter des Gitters wirken jeweils gemeinsam. Jeder Wegweiser nennt den Zielraum.
+- [x] Keine zusätzliche Spiellogik für konkrete Rätsel, keine neuen Abhängigkeiten oder Bilddateien. Bestehende Grafiken zeigen die geöffnete Werkstatttür im Steinbogen und den zweiten Schalter an der Treppe. Der frühere Rohrpostautomat entfällt samt Bodenhindernis. Die dafür gezeichneten Bilder und ihre Quellen bleiben erhalten.
+
+Die Inhaltsversion wechselt auf **6.0.0**, weil der frühere direkte Hafenübergang samt Spawn und die Rohrpost wegfallen und bestehende Ausgänge andere Ziele bekommen. **Format 1.16.0** bleibt gültig. Ausschließlich die Referenzwelt setzt die bestehenden Zustände, direkten Wirkungen, Gesprächsbedingungen und Ausgangssperren anders ein. Ältere Weltpakete, veröffentlichte Schemas und Referenzfixtures bleiben unverändert.
+
+## Prüfung der Nachtregatta
+
+- Die abschließende Release-Suite `regatta-final` beendete am 19.12.2026 um 20:06 Uhr alle 440 Prüfungen erfolgreich. 273 Serverfälle und 167 Chromium-Fälle, kein Fehler und kein übersprungener Test. Der Nutzer hatte für den Abschluss etwas Zeit nach 20 Uhr eingeräumt. Die durch den Testlauf neu geschriebenen Aufnahmen aus Ticket 21 sind wieder auf dem ursprünglichen Stand. Diffprüfung bestanden. Menschliche Abnahme ausstehend.
+- Lokaler Umsetzungscommit `2a0ab4d`. Der erste Gesamtlauf bestand 273 Server- und 166 von 167 Browserfällen. Die Prüfung von Nelas Winkgeste erwartete noch den früheren zweiten Satz. Nach dem Abgleich mit der neuen Antwort zur Nachtregatta bestanden alle 16 Prüfungen unter `regatta-dialogue`, darunter der betroffene Test. Die Messung der Hand- und Mundbewegungen blieb unverändert.
+- Sol und Terra haben Geschichte, Verbindungen und Browserabläufe geprüft und Teile der Änderungen umgesetzt. Ein weiterer Sol-Review fand den fehlenden nächsten Lauf und die einseitig schließende Werkstatttür. Beide Fälle sind korrigiert und mit Chromium geprüft.
+- Der erste Weltladeversuch zeigte einen unquotierten Dialog mit Komma. Zusätzlich war der Tafeltext ein Zeichen zu lang. Beides korrigiert. Typcheck und Clientbuild bestanden. 273 Servertests bestanden, einschließlich einer neuen Prüfung von Zielnamen und dem jeweils nächsten Rückweg.
+- Die gezielten Läufe `regatta-first` und `regatta-cross` bestanden mit acht Server- und neun Browserfällen bzw. sechs Server- und acht Browserfällen. Die Testmengen überschneiden sich. Unter anderem wurden Kamerascrolling, zwei Spieler an der Truhe und am Horn, die Fehlfolgen, die Tür nach Reconnect, beide Torseiten und die getrennte Editorvorschau geprüft.
+- Zusätzliche Auswertung der sieben ausgelieferten Raumdefinitionen. Von der Lounge aus wurden alle über die 58 Aktionen an neun Objekten und die freien Ausgänge erreichbaren Zustände verfolgt. Die Rückwärtssuche erreicht von der Lösung und vom Anfang jeweils sämtliche 9.240 Kombinationen aus Raum und Zustand. Alle 34 Einzelzustände kommen vor. Die Lösung verlangt eine offene Truhe, einen offenen Brief und Licht am Hafen. Diese Auswertung setzt erreichbare Bedienpunkte voraus und simuliert weder Laufwege noch gleichzeitige Aufträge.
+- [Abnahmekopie](http://127.0.0.1:53814/) im Spielmodus auf Loopback, beim Start PID 49424, mit eigenem Weltordner unter `.scratch/adventure-chat/evidence/36/regatta-6.0.0`. HTTP 200 und Start in der Lounge bestätigt. Alle 204 HTML-, CSS-, JavaScript-, YAML- und PNG-Dateien der Spielkopie stimmen per SHA-256 mit den geprüften Dateien überein.
+
+- Sieben Chromium-Aufnahmen liegen lokal unter `.scratch/adventure-chat/evidence/36/nachtregatta`. Geprüft wurden unter anderem die offene Werkstatttür, das Gitter, die Truhe, der lesbare Brief, der Talblick und der Lichtkegel am Kai. Am selben Bedienpunkt können sich zwei Figuren optisch überlagern. Am Horn vermitteln Sprechblasen die Tonlänge. Die Referenzwelt spielt dafür keinen Ton ab.
+
+## Manuelle Abnahme
+
+1. In der [Spielkopie](http://127.0.0.1:53814/) Nela fragen, wer die Regatta startet. Durch die rechte Tür in den Garten gehen und mit Ida sprechen. Die Leertaste zeigt die Ziele.
+2. Am Futterkasten zuerst **Öffnen** und nach dem Fehlversuch **Drücken**. Jetzt **Ziehen**, **Öffnen** und noch einmal **Öffnen**. Den Brief mit **Ansehen** erneut lesen. Schließen darf keinen Weg entfernen.
+3. Über Waldweg, Hügelpfad und Talblick bis zum Hafen gehen. Am linken Rand des Kais zurück zum Talblick wechseln. Auf dem Rückweg in den Hafen die beleuchtete Treppe und den Schalter daneben suchen.
+4. Über den Schalter das Gitter öffnen. Eine Person kann in die Werkstatt gehen, die andere am Kai bleiben. Den Torschalter in einem Fenster bedienen und im anderen den Wegweiser prüfen. Auch die Holztür zwischen Werkstatt und Garten von beiden Seiten bedienen.
+5. Knut nach der Bedienung fragen. Am Horn **Öffnen**, **Ziehen**, **Drücken**, **Ziehen**, **Ziehen**, **Drücken**. Die beiden Töne können verschiedene Spieler geben. Für einen Fehlversuch beim ersten Ton zweimal ziehen und drücken, danach direkt mit einem Zug neu beginnen.
+6. Das Licht auf dem Wasser prüfen. Das Horn schließen, mit Knut reden und **Benutzen** am leuchtenden Turm wählen. Nun kann der nächste Lauf starten. Rätselwirkung, Verständlichkeit, Lesbarkeit und Atmosphäre bleiben der menschlichen Abnahme vorbehalten.
+
+## Historischer Stand vom 18.12.2026
+
+Der Nutzer hat am 18.12.2026 eine weitere eigenständige Runde für Rätsel, Humor und Wartbarkeit mit Sol oder Terra bis 20 Uhr beauftragt. Die Ergänzung zur Orientierung umfasst sichtbare Ausgänge und einen neuen Raum als Ziel der Geschichte.
+
+### Ursprüngliche Kriterien
 
 - [x] Die Rohrpost in der Werkstatt hat drei Ziele. Fehlzustellungen liefern eigene Antworten. Der passende Versand erreicht die Möwe im Garten auch bei zwei Spielern in getrennten Räumen.
 - [x] Der Brief lässt sich mit dem Futterfach freilegen, lesen und wieder verschließen. Ein Fehlversuch im Garten ist vor Ort korrigierbar.
@@ -19,7 +57,7 @@ Der Nutzer hat am 18.12.2026 eine weitere eigenständige Runde für Rätsel, Hum
 - [x] Keine rätselspezifische Laufzeitlogik. Vorhandenes Autorenformat, bestehende ältere Fixtures, Browserprüfungen, Typcheck, Clientbuild, Gesamtsuite und Diff-Review.
 - [x] Der Kartenweg folgt dem Pflaster zwischen den beiden Laternen. Die Kurve ist bis zum unteren Rand begehbar. Im Hof bleiben Tisch und Beet gesperrt.
 
-## Umsetzung und Entscheidungen
+### Ursprüngliche Umsetzung und Entscheidungen
 
 - Die sieben Räume der Referenzwelt verwenden dieselben Navigationsregeln. Türkise Pfeile sitzen auf Türflächen und Bodenübergängen. Der Mauszeiger hebt das gewählte Ziel hervor. Gedrückthalten der Leertaste zeigt die Zielnamen im sichtbaren Ausschnitt. Die alten Namen „Weiter“ und „Zurück“ auf der Rundreise sind durch konkrete Ortsnamen ersetzt. Der Garten zeigt einen zusätzlichen Wegweiser über der Mauer, solange der Brief offen liegt.
 - Die Rohrpost wartet nach erfolgreicher Zustellung auf das Schließen des Briefs. Bis dahin kann eine zweite Person den Versand und damit eine laufende Ablenkung nicht versehentlich wiederholen. Wer im Hafen bleibt, kann jederzeit zurück in den Garten. Das Nebelhorn lässt sich am Kai separat zurücksetzen.
@@ -29,7 +67,7 @@ Der Nutzer hat am 18.12.2026 eine weitere eigenständige Runde für Rätsel, Hum
 - Referenzinhalt 5.10.0 als additive Minor-Version für den Hafen, Knut und zusätzliche Rätsel. Format 1.16.0 bleibt unverändert. Anzeigenamen sind weiterhin Text ohne Steuerfunktion. Die Darstellung bereits vorhandener Namen nach einer Aktion erweitert auch in älteren Welten die lokale Rückmeldung. Für Autoren bleiben dieselben Daten gültig, mit unveränderter Semantik von Aktionen, Zuständen, Zielreferenzen und Sperren. Kein neues Formatfeld, keine Änderungen an veröffentlichten Schemas oder älteren Fixtures, keine neuen Abhängigkeiten. [Bildherkunft und Generatoren](../../../worlds/reference/ART-PROVENANCE.md)
 - Nach dem Screenshot des Nutzers wurde die Gehfläche von `tour-map` entlang der Pflasterkanten neu gesetzt. Die Raumgröße, Anschlusspositionen, Kamera und Wegfindung bleiben gleich. Die Korrektur betrifft nur diesen Raum der Referenzwelt. Für die Orientierung am Startpunkt liegen die Pfeile von Bodenausgängen mit genügend Platz unter den Füßen der Figur.
 
-## Review und Prüfschritte
+### Ursprüngliche Prüfung
 
 - Sol-Teilaufgaben für Möwe, Rohrpost, Horn und Leuchtfeuer sowie Browserprüfungen. Nach dem Review verwenden die beiden mechanischen Requisiten gemeinsame Zeichenfunktionen. Der Möwengenerator behält seinen eigenen Polygonzeichner. Nach dem Fehlversuch liegt der Hering nicht mehr unter der Haube.
 - Der erste Weltladeversuch lehnte ein wirkungsloses Objekt ohne Aktionen ab. Ein gemeinsames Bild für Licht und Horn machte auch den Lichtstrahl als Horn anklickbar. Nun ist der Turm ein eigenständiges Ziel mit dem Ruf und einer verschlafenen Antwort. Knuts Gesprächspunkt ist im zulässigen Abstand. Die Markermitte kleiner Randübergänge bleibt am tatsächlichen Ziel.
@@ -42,20 +80,11 @@ Der Nutzer hat am 18.12.2026 eine weitere eigenständige Runde für Rätsel, Hum
 - Ein zusätzlicher Sol-Abgleich fand bei der korrigierten Gehfläche keine Fehlstelle. Die Aufnahmen `reference-tour-map-courtyard.png`, `reference-tour-map-path.png` und `reference-tour-map-exit.png` zeigen die grüne Markierung vom Hof bis zum Ausgang. Der mittlere Ausschnitt stellt die Kameraposition aus dem Feedback nach.
 - Die ältere lokale Kopie auf Port 53439 blieb für laufende Sitzungen unverändert. Die geänderte Kopie hat einen eigenen Weltzustand.
 
-### Abschlussprüfung zum lokalen Commit `5b39225`
+#### Abschlussprüfung zum lokalen Commit `5b39225`
 
 - TypeScript-Typcheck, Clientbuild, Release-Build und Diff-Prüfung bestanden. Im Gesamtlauf `harbour36-final` waren alle 268 Serverprüfungen und 161 der 166 E2E-Prüfungen grün. Vier Prüfungen für historische Editor-Upgrades entfernten Knuts Figurenblatt aus ihren temporären Weltkopien, ließen aber seinen Dialog stehen. Die rückgestuften Kopien starten nun ohne Hafen-NPC. Der fünfte Test prüft die unveränderten Anforderungen an Fußpunkt und pixelgenaue Wiedergabe jetzt auch für Knut. Die veröffentlichten älteren Referenzdateien blieben unverändert.
 - Nach der Korrektur des Kartenwegs und der Tests bestanden unter `path36` alle 268 Serverprüfungen und 16 ausgewählte E2E-Prüfungen einschließlich der fünf betroffenen Fälle. Unter `curve36` waren die 268 Serverprüfungen sowie die beiden Prüfungen für Rundreise und Editor erneut grün. Die abschließende Anpassung der Pfeile wurde unter `signs36` mit allen 268 Serverprüfungen und acht E2E-Prüfungen für Klicks, Hinweise und Rundreise geprüft. Ein weiterer vollständiger Browserlauf hätte das Zeitfenster bis 20 Uhr überschritten.
 - Die drei Ansichten der Gehflächen wurden in Chromium geprüft. Die lokale Kopie antwortete mit HTTP 200 und lieferte die beiden zuletzt gebauten Wegweisermodule unverändert aus. Die gestalterische Abnahme steht aus.
 
-## Manuelle Abnahme
 
-1. Die [lokale Spielkopie](http://127.0.0.1:53440/) in einem oder zwei Fenstern öffnen. In der Lounge mit und ohne Leertaste die Tür suchen. Die Klingel drücken und bei Nela alle sieben Angebote einschließlich der Führung prüfen. Nach frischem Fisch fragen.
-2. Im Garten Ida nach dem Brief und der Adresse fragen. Eine Person kann hier warten, während die andere durch den Steinbogen rechts in die Werkstatt geht. In der Werkstatt bei geschlossenem Tor und nach Betätigung des Torschalters die Wegweiser vergleichen.
-3. Links in der Werkstatt die Rohrpost öffnen und benutzen. Die Antwort aus der Bar abwarten. Durch Drücken zum Anker wechseln, noch einmal benutzen und die Antwort vom Hafenamt lesen. Erneut drücken und die Rohrpost mit der Mondsichel benutzen. Der Fisch sollte jetzt im Garten angekommen sein.
-4. Das Futterfach zunächst öffnen. Nach dem Schlucken den roten Knopf drücken. Dann das Fach herausziehen, den Deckel öffnen und den freigelegten Brief öffnen. Ida noch einmal auf Frieda ansprechen. Der Weg zum Hafen erscheint über dem Gartentisch.
-5. Im Hafen Knut nach dem dunklen Turm fragen. Das kobaltblaue Fenster des Leuchtturms mit „Benutzen“ anklicken. Den Trichter des Nebelhorns öffnen, den Balg aufziehen und den Hebel drücken. Das Licht auf dem Wasser und Knuts Antwort auf die Frage nach dem Orden prüfen.
-6. Das Horn mit „Schließen“ zurücksetzen. Über die linke Treppe in den Garten zurückkehren und den Brief schließen. Alternativ kann eine zweite Person den Brief vor der Rückkehr schließen. Der Ausgang zurück bleibt benutzbar. Die Rohrpost in der Werkstatt sollte wieder geschlossen sein.
-7. Über den Pfeil auf dem Pflaster zum Kartenweg gehen. Im Spiel mit D die Gehfläche anzeigen. Vom Hof über die obere Kurve bis unter die rechte Laterne gehen. Die unteren Pflastersteine müssen erreichbar sein, das Gebüsch am Lampenfuß muss gesperrt bleiben. D erneut drücken. Am anderen Ende des scrollenden Raums den Pfeil zum Hügelpfad mit der Maus berühren und die Beschriftung prüfen.
-
-Die Zustände gelten gemeinsam für die laufende Welt. Ein Neustart setzt sie zurück. Humor, Schwierigkeitsgrad und optische Einbindung bleiben Gegenstand der menschlichen Abnahme.
+Die ursprüngliche Spielkopie auf Port 53440 dokumentiert die frühere Hafenpost. Für die aktuelle Abnahme gilt die Nachtregatta auf Port 53814.
