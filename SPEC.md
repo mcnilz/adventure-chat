@@ -1,6 +1,10 @@
 # Spezifikation – begehbarer Adventure-Chat
 MVP abgenommen. Der tatsächliche Umsetzungsstand steht in active-state.md. Tickets 20–23 behandeln interaktive Raumobjekte. Tickets 24–33 behandeln Figureninteraktionen und NPCs.
 
+## Freigegebene Erweiterung für Musik und Geräusche
+
+[Ticket 39](.scratch/adventure-chat/issues/39-chipcadence.md) ergänzt im Spiel eine freiwillig aktivierte lokale Tonspur. Ein gemeinsames Stück mit sieben Raumvarianten begleitet die Referenzwelt. Bestätigte eigene Handlungen lösen Geräusche und kurze musikalische Einschübe aus. Musik und Effekte haben getrennte gespeicherte Einstellungen. Verbindungswiederherstellung, fremde Aktionen und Audioausfälle dürfen den Spielablauf nicht beeinträchtigen. Es gibt keine Sprachübertragung und keinen Musikeditor.
+
 ## Problem Statement
 Ein gewöhnliches Chatfenster vermittelt keinen gemeinsamen Ort. Der Benutzer möchte sich mit anderen Personen in einer Welt im Stil klassischer Lucasfilm-Adventures treffen, mit Figuren bewegen und schreiben können.
 

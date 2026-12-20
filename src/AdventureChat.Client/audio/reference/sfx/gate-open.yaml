@@ -1,0 +1,38 @@
+version: "1.1.0"
+kind: song
+title: "Iron gate rolls clear"
+bpm: 150
+rowsPerBeat: 12
+seed: 307
+gain: 0.92
+instruments:
+  roller: instruments/roller.yaml
+  metal: instruments/metal.yaml
+tracks:
+  rail:
+    instrument: roller
+    gain: 0.86
+  catch:
+    instrument: metal
+    gain: 0.89
+patterns:
+  opening:
+    rows: 24
+    tracks:
+      rail:
+        - row: 2
+          notes: G2
+          length: 18
+          velocity: 0.84
+          effects:
+            slide:
+              cents: 480
+              rows: 12
+      catch:
+        - "0 A4 2 0.91"
+        - "6 E4 1 0.54"
+        - "10 G4 1 0.46"
+        - "13 D4 1 0.36"
+        - "21 E4 2 0.54"
+sequence:
+  - opening

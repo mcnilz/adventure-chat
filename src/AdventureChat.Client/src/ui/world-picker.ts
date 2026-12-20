@@ -3,7 +3,7 @@ import { entranceScene } from './entrance-scene.js';
 import { participantFields, type Participant } from './participant-picker.js';
 import type { CharacterCatalog } from '../types.js';
 
-export interface WorldSummary { readonly id: string; readonly name: string; }
+export interface WorldSummary { readonly id: string; readonly name: string; readonly contentVersion: string; }
 
 export function showStartupError(error: unknown): void {
   const panel = document.createElement('section');

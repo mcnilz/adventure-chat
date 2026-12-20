@@ -1,6 +1,7 @@
 import { npcActorId } from './state/npc-cast.js';
 import { DEFAULT_ROOM } from './constants.js';
 import type { InputHandler } from './input/input-handler.js';
+import type { ConfirmedAction } from './input/object-action-flow.js';
 import type { ChooseDialogueOption } from './input/npc-dialogue-flow.js';
 import { NpcTourFlow } from './input/npc-tour-flow.js';
 import { PlayerInteractions, type InteractionEvents } from './input/player-interactions.js';
@@ -35,10 +36,12 @@ export class AdventureGame implements InteractionEvents {
   public onChatMessage?: (message: ChatMessageDto) => void;
   public onConnectionStatusChanged?: (status: 'connected' | 'connecting' | 'disconnected') => void;
   public onRoomChanged?: (room: RoomDefinition) => void;
+  public onStopped?: () => void;
   public onActionChanged?: (actionText: string) => void;
   public onActionFeedback?: (text: string) => void;
   public onWorldUnavailable?: (message: string) => void;
   public onObjectsChanged?: () => void;
+  public onObjectActionConfirmed?: (action: ConfirmedAction) => void;
   public onVerbSelected?: (verb: InteractionVerb) => void;
   public onDialogueOpened?: (npc: NpcPresence, options: readonly DialogueOption[], choose: ChooseDialogueOption) => void;
   public onDialogueClosed?: () => void;
@@ -75,6 +78,7 @@ export class AdventureGame implements InteractionEvents {
       this.onObjectsChanged?.();
     };
     this.state.onNavigationStopped = () => this.interactions.navigationStopped();
+    this.state.onHeldPoseStarted = () => this.interactions.heldPoseStarted();
 
     this.networkClient = new RoomNetworkClient({
       onUserJoined: dto => this.dispatchRoomEvent(() => {
@@ -190,6 +194,7 @@ export class AdventureGame implements InteractionEvents {
 
   public stop(): void {
     this.isRunning = false;
+    this.onStopped?.();
     this.interactions.stop();
     if (this.animationFrameId !== null) {
       cancelAnimationFrame(this.animationFrameId);

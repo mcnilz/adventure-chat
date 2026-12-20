@@ -1,0 +1,24 @@
+version: "1.1.0"
+kind: song
+title: "Letter pulled free and unfolded"
+bpm: 150
+rowsPerBeat: 12
+seed: 521
+gain: 0.94
+instruments:
+  paper: instruments/paper.yaml
+tracks:
+  fold:
+    instrument: paper
+    gain: 0.9
+patterns:
+  unfold:
+    rows: 13
+    tracks:
+      fold:
+        - "0 C4 2 0.59"
+        - "3 C4 4 0.97"
+        - "8 C4 1 0.53"
+        - "10 C4 2 0.37"
+sequence:
+  - unfold

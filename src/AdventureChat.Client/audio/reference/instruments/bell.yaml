@@ -1,0 +1,22 @@
+version: "1.1.0"
+kind: instrument
+name: "Brass glass"
+gain: 0.57
+oscillators:
+  - wave: sine
+    gain: 0.69
+    phaseMod:
+      ratio: 3.73
+      index: 0.8
+  - wave: sine
+    gain: 0.15
+    transpose: 12
+    detuneCents: -19
+ampEnvelope:
+  attack: 0.008
+  decay: 0.39
+  sustain: 0.16
+  release: 0.58
+filter:
+  type: lowpass
+  cutoffHz: 3000

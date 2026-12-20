@@ -1,0 +1,33 @@
+version: "1.1.0"
+kind: instrument
+name: "Cast bronze counter bell"
+oscillators:
+  - wave: sine
+    gain: 0.74
+    phaseMod:
+      ratio: 2.37
+      index: 0.46
+  - wave: sine
+    gain: 0.19
+    transpose: 12
+    detuneCents: 21
+  - wave: sine
+    gain: 0.1
+    transpose: 19
+    detuneCents: -34
+ampEnvelope:
+  attack: 0.003
+  decay: 0.19
+  sustain: 0.25
+  release: 0.43
+filter:
+  type: lowpass
+  cutoffHz: 1600
+  q: 0.8
+filterEnvelope:
+  amount: 2650
+  attack: 0.002
+  decay: 0.14
+  sustain: 0.17
+  release: 0.12
+gain: 0.89

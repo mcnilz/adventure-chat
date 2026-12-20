@@ -1,0 +1,21 @@
+version: "1.1.0"
+kind: song
+title: "Soft interface tick"
+bpm: 150
+rowsPerBeat: 12
+seed: 607
+gain: 0.34
+instruments:
+  chime: instruments/chime.yaml
+tracks:
+  tick:
+    instrument: chime
+    gain: 0.71
+patterns:
+  confirm:
+    rows: 3
+    tracks:
+      tick:
+        - "0 B4 1 0.77"
+sequence:
+  - confirm

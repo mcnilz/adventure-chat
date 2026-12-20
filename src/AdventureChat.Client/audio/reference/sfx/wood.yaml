@@ -1,0 +1,36 @@
+version: "1.1.0"
+kind: song
+title: "Furniture shifts on the floorboards"
+bpm: 150
+rowsPerBeat: 12
+seed: 401
+gain: 0.89
+instruments:
+  timber: instruments/timber.yaml
+  hinge: instruments/hinge.yaml
+tracks:
+  feet:
+    instrument: timber
+    gain: 0.85
+  scrape:
+    instrument: hinge
+    gain: 0.53
+patterns:
+  shift:
+    rows: 11
+    tracks:
+      feet:
+        - "0 E3 2 0.72"
+        - "6 Bb2 2 0.93"
+        - "8 Eb3 1 0.43"
+      scrape:
+        - row: 2
+          notes: A2
+          length: 4
+          velocity: 0.88
+          effects:
+            slide:
+              cents: -420
+              rows: 4
+sequence:
+  - shift

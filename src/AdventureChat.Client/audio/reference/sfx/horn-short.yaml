@@ -1,0 +1,21 @@
+version: "1.1.0"
+kind: song
+title: "Short call from the pier"
+bpm: 150
+rowsPerBeat: 12
+seed: 593
+gain: 0.93
+instruments:
+  horn: instruments/horn.yaml
+tracks:
+  horn:
+    instrument: horn
+    gain: 0.91
+patterns:
+  call:
+    rows: 9
+    tracks:
+      horn:
+        - "0 D3 6 0.78"
+sequence:
+  - call

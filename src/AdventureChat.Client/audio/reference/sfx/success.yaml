@@ -1,0 +1,23 @@
+version: "1.1.0"
+kind: song
+title: "A small success"
+bpm: 150
+rowsPerBeat: 12
+seed: 547
+gain: 0.86
+instruments:
+  chime: instruments/chime.yaml
+tracks:
+  chime:
+    instrument: chime
+    gain: 0.92
+patterns:
+  resolve:
+    rows: 17
+    tracks:
+      chime:
+        - "0 D5 3 0.8"
+        - "4 A5 3 0.71"
+        - "8 D6 5 0.92"
+sequence:
+  - resolve

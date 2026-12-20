@@ -1,0 +1,26 @@
+#audio-controls { position: relative; z-index: 20; margin-left: 8px; color: #f3e5c4; font: 14px Segoe UI, sans-serif; }
+#audio-controls summary { cursor: pointer; border: 1px solid #8e784c; border-radius: 2px; background: #203d39; padding: 4px 10px; list-style: none; }
+#audio-controls summary::-webkit-details-marker { display: none; }
+#audio-controls summary:hover { background: #35534b; }
+#audio-controls summary:focus-visible { outline: 2px solid #ffdc83; outline-offset: 1px; }
+.audio-panel {
+  position: absolute;
+  right: 0;
+  top: 32px;
+  display: grid;
+  grid-template-columns: max-content 130px 40px;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+  background: #173230;
+  border: 1px solid #aa8b50;
+  box-shadow: 0 4px 12px #000a;
+}
+.audio-panel p, .audio-panel button { grid-column: 1 / -1; }
+.audio-panel span { text-align: right; color: #f4d18c; font-variant-numeric: tabular-nums; }
+.audio-panel label { display: flex; align-items: center; gap: 8px; }
+.audio-panel input[type=range] { width: 100%; }
+.audio-panel input { accent-color: #e4c47d; }
+.audio-panel label, .audio-panel input:enabled { cursor: pointer; }
+.audio-panel input[type=checkbox] { width: 18px; height: 18px; }
+.audio-panel p:empty, .audio-panel button[hidden] { display: none; }

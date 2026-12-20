@@ -1,0 +1,31 @@
+version: "1.1.0"
+kind: instrument
+name: "Iron gate roller"
+oscillators:
+  - wave: triangle
+    gain: 0.62
+    phaseMod:
+      ratio: 3.8
+      index: 1.15
+  - wave: noise
+    gain: 0.65
+ampEnvelope:
+  attack: 0.028
+  decay: 0.2
+  sustain: 0.47
+  release: 0.086
+filter:
+  type: lowpass
+  cutoffHz: 750
+  q: 1.35
+filterEnvelope:
+  amount: 1080
+  attack: 0.15
+  decay: 0.21
+  sustain: 0.33
+  release: 0.08
+lfos:
+  - target: amplitude
+    rateHz: 24
+    depth: 0.39
+gain: 0.81

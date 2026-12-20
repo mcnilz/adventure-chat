@@ -1,0 +1,33 @@
+version: "1.1.0"
+kind: instrument
+name: "Oak and sailcloth"
+gain: 0.69
+oscillators:
+  - wave: sine
+    gain: 0.49
+    phaseMod:
+      ratio: 2.8
+      index: 0.6
+  - wave: noise
+    gain: 0.34
+ampEnvelope:
+  attack: 0.002
+  decay: 0.055
+  sustain: 0
+  release: 0.022
+filter:
+  type: bandpass
+  cutoffHz: 775
+  q: 0.68
+filterEnvelope:
+  attack: 0
+  decay: 0.037
+  sustain: 0
+  release: 0.01
+  amount: 1975
+pitchEnvelope:
+  attack: 0
+  decay: 0.045
+  sustain: 0
+  release: 0
+  amount: 940

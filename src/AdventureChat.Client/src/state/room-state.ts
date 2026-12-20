@@ -35,6 +35,7 @@ export class RoomState {
   public onRoomChanged?: (room: RoomDefinition) => void;
   public onChatMessage?: (message: ChatMessageDto) => void;
   public onObjectsChanged?: () => void;
+  public onHeldPoseStarted?: () => void;
   public onNavigationStopped?: () => void;
 
   public constructor(initialRoom: RoomDefinition = DEFAULT_ROOM, playerName?: string,
@@ -118,6 +119,7 @@ export class RoomState {
   public handleObjectStates(dto: ObjectStatesChangedDto): void {
     if (dto.roomId !== this.room.id || dto.revision <= this.objectRevision) return;
     this.objectRevision = dto.revision;
+    const wasPosing = this.character.actorAnimation?.durationMs === null;
     this.applyObjectStates(dto.states);
     if (dto.geometry) this.room = { ...this.room, geometry: dto.geometry };
     if (dto.exits) this.room = { ...this.room, exits: dto.exits };
@@ -136,6 +138,7 @@ export class RoomState {
       this.character.speechBubble = { text: 'Der Weg ist jetzt versperrt. Ich bleibe hier stehen.',
         startTime: performance.now(), duration: SPEECH_BUBBLE_DURATION };
     }
+    if (!wasPosing && this.character.actorAnimation?.durationMs === null) this.onHeldPoseStarted?.();
     this.onObjectsChanged?.();
   }
 

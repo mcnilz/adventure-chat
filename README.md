@@ -14,6 +14,7 @@ Ein lokaler Multiplayer-Chat mit begehbaren Räumen und einem Browser-Raumeditor
 7. [SKILLS.md](SKILLS.md): Matt-Pocock-Workflow und Startprompts.
 8. [active-state.md](active-state.md): aktueller Stand.
 9. [GLOSSARY.md](GLOSSARY.md): gemeinsame Begriffe.
+10. [Musik und Soundeffekte](docs/audio.md) mit Anleitung für Komposition, Werkzeugkette und Versionswechsel.
 
 ## Verwendung
 Die lokalen Tickets unter [.scratch/adventure-chat/issues](.scratch/adventure-chat/issues/) dokumentieren Pakete und Abnahmen.
@@ -22,7 +23,7 @@ Die lokalen Tickets unter [.scratch/adventure-chat/issues](.scratch/adventure-ch
 
 ### Voraussetzungen
 - .NET 10 SDK
-- Node.js (>= 20) und npm
+- Node.js 22, 24 oder 26 und npm für den Clientbuild
 
 ### 1. Client kompilieren
 ```powershell
@@ -30,6 +31,7 @@ cd src\AdventureChat.Client
 npm ci --ignore-scripts
 npm run build
 npm run typecheck
+npm run test:audio
 cd ..\..
 ```
 
@@ -54,6 +56,8 @@ Im regulären Spielmodus sind die Editor- und Autoren-APIs deaktiviert. Spieler 
 dotnet run --project src\AdventureChat.Server\AdventureChat.Server.csproj
 ```
 Browser öffnen: `http://localhost:5000` (oder angezeigte Portadresse).
+
+In der aktuellen Referenzwelt öffnet **Ton** rechts oben den Mixer. Musik und Soundeffekte sind anfangs ausgeschaltet. Beim nächsten Besuch übernimmt **Ton aktivieren** die gespeicherten Pegel und Schalter. Audio benötigt localhost oder HTTPS. Ohne Audio bleiben Laufen und Chat verfügbar.
 Die gesamte Spieloberfläche einschließlich Chat passt sich bei kleinen Fenstern proportional an Breite und Höhe an. „Auf Fenstergröße“ oben rechts erlaubt zusätzlich das Vergrößern auf die verfügbare Browserfläche; „Normalgröße“ begrenzt wieder auf die bisherige Breite. Beide Modi passen sich bei Fenster- und Raumwechseln automatisch an; die Auswahl gilt bis zum Neuladen der Seite.
 Ohne Weltparameter startet automatisch die Referenzwelt mit Lounge, Garten, Werkstatt, Hafen und den drei Wegen über den Hügel. Das gilt auch beim Start der gebauten Anwendung. Im Projekt verwendet der Autorenmodus `worlds/reference`. Außerhalb des Projekts nutzt er die mitgelieferte Weltkopie. Explizite `World:Root`-/`World:Roots`-Angaben haben Vorrang. Ein ausdrücklich gesetztes `Content:Root` verwendet weiterhin den bisherigen Legacy-Inhaltsmodus.
 Mit URL-Parametern direkt einsteigen: `http://localhost:5000?name=Guybrush&room=lounge`

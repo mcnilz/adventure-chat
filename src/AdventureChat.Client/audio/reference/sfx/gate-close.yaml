@@ -1,0 +1,44 @@
+version: "1.1.0"
+kind: song
+title: "Iron gate seats in its catch"
+bpm: 150
+rowsPerBeat: 12
+seed: 311
+gain: 0.87
+instruments:
+  roller: instruments/roller.yaml
+  metal: instruments/metal.yaml
+  timber: instruments/timber.yaml
+tracks:
+  rail:
+    instrument: roller
+    gain: 0.87
+  catch:
+    instrument: metal
+    gain: 0.86
+  stop:
+    instrument: timber
+    gain: 0.86
+patterns:
+  closing:
+    rows: 22
+    tracks:
+      rail:
+        - row: 0
+          notes: C3
+          length: 16
+          velocity: 0.88
+          effects:
+            slide:
+              cents: -720
+              rows: 16
+      catch:
+        - "5 G4 1 0.47"
+        - "9 D4 1 0.5"
+        - "14 Bb3 1 0.68"
+        - "18 C4 2 0.88"
+        - "20 G4 1 0.32"
+      stop:
+        - "18 G2 3 0.89"
+sequence:
+  - closing

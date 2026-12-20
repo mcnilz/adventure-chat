@@ -1,4 +1,6 @@
 import { AdventureGame } from './game.js';
+import { GameAudio } from './audio/game-audio.js';
+import { referenceAudio } from './audio/reference-audio.js';
 import { ChatUiController } from './ui/chat-ui.js';
 import type { ChatMessageDto } from './types.js';
 import { chooseWorld, loadWorlds, showStartupError } from './ui/world-picker.js';
@@ -29,6 +31,10 @@ async function initialize(): Promise<void> {
   }
 
   const game = new AdventureGame(canvas, undefined, participant?.name, worldId, participant?.characterId, catalog);
+  const score = referenceAudio(worlds.find(world => world.id === worldId));
+  const audio = score && new GameAudio(score);
+  game.onStopped = () => audio?.dispose();
+  game.onObjectActionConfirmed = action => audio?.action(action);
   window.__ADVENTURE_GAME__ = game;
 
   const chatUi = new ChatUiController(
@@ -63,6 +69,7 @@ async function initialize(): Promise<void> {
 
   const roomLabel = document.getElementById('game-room')!;
   game.onRoomChanged = (room) => {
+    audio?.enter(room.id);
     roomLabel.textContent = room.name;
     roomLabel.title = room.name;
     chatUi.appendSystemMessage(`Raum gewechselt: ${room.name}`);
@@ -99,6 +106,7 @@ async function initialize(): Promise<void> {
   chatUi.setConnectionStatus(game.connectionStatus);
 
   game.onWorldUnavailable = message => {
+    audio?.dispose();
     sessionStorage.setItem('world-selection-error', message);
     location.reload();
   };
@@ -108,6 +116,7 @@ async function initialize(): Promise<void> {
     leave.textContent = 'Zur Weltwahl';
     leave.addEventListener('click', async () => {
       leave.disabled = true;
+      audio?.dispose();
       try { await game.networkClient.leaveWorld(); }
       finally { location.reload(); }
     });
@@ -118,6 +127,7 @@ async function initialize(): Promise<void> {
     document.getElementById('app')!, container,
     document.getElementById('game-scale') as HTMLButtonElement
   );
+  document.getElementById('game-scale')!.addEventListener('click', () => audio?.uiFeedback());
   try { await game.start(); started = true; }
   catch (error) { hints.dispose(); viewport.dispose(); game.stop(); container.hidden = true; showStartupError(error); }
 

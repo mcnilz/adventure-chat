@@ -1,0 +1,21 @@
+version: "1.1.0"
+kind: song
+title: "Long call from the pier"
+bpm: 150
+rowsPerBeat: 12
+seed: 593
+gain: 0.93
+instruments:
+  horn: instruments/horn.yaml
+tracks:
+  horn:
+    instrument: horn
+    gain: 0.91
+patterns:
+  start:
+    rows: 18
+    tracks:
+      horn:
+        - "0 G3 14 0.95"
+sequence:
+  - start

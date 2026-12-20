@@ -1,0 +1,24 @@
+version: "1.1.0"
+kind: instrument
+name: "Worn iron catch"
+oscillators:
+  - wave: sine
+    gain: 0.63
+    phaseMod:
+      ratio: 2.84
+      index: 1.26
+  - wave: triangle
+    gain: 0.16
+    transpose: 11
+  - wave: noise
+    gain: 0.3
+ampEnvelope:
+  attack: 0.002
+  decay: 0.032
+  sustain: 0.06
+  release: 0.05
+filter:
+  type: lowpass
+  cutoffHz: 3180
+  q: 0.78
+gain: 0.89

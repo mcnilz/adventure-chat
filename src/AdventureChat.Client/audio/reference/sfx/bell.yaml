@@ -1,0 +1,27 @@
+version: "1.1.0"
+kind: song
+title: "The lounge counter bell"
+bpm: 150
+rowsPerBeat: 12
+seed: 503
+gain: 0.88
+instruments:
+  bell: instruments/bell.yaml
+  metal: instruments/metal.yaml
+tracks:
+  ring:
+    instrument: bell
+    gain: 0.9
+  striker:
+    instrument: metal
+    gain: 0.34
+patterns:
+  ding:
+    rows: 15
+    tracks:
+      ring:
+        - "0 G5 13 0.87"
+      striker:
+        - "0 D6 1 0.68"
+sequence:
+  - ding

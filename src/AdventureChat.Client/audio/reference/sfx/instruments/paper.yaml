@@ -1,0 +1,26 @@
+version: "1.1.0"
+kind: instrument
+name: "Unfolding letter"
+oscillators:
+  - wave: noise
+    gain: 1
+ampEnvelope:
+  attack: 0.018
+  decay: 0.075
+  sustain: 0.22
+  release: 0.031
+filter:
+  type: lowpass
+  cutoffHz: 1230
+  q: 1.05
+filterEnvelope:
+  amount: 2780
+  attack: 0.024
+  decay: 0.072
+  sustain: 0.2
+  release: 0.018
+lfos:
+  - target: amplitude
+    rateHz: 29
+    depth: 0.25
+gain: 1

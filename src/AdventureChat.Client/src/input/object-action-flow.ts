@@ -1,12 +1,19 @@
 import type { ObjectActionResultDto, ObjectActorAnimation, Point, RoomObject } from '../types.js';
 import { nearestUsePoints, objectUsePoints } from './object-use-points.js';
 
+export interface ConfirmedAction {
+  readonly objectId: string;
+  readonly actionId: string;
+  readonly targetState: string;
+}
+
 interface PendingAction {
   readonly roomId: string;
   readonly objectId: string;
   readonly actionId: string | null;
   readonly expectedState: string | undefined;
   readonly resultName: string | undefined;
+  readonly targetState: string | undefined;
   point: Point;
   readonly points: ReadonlyArray<Point>;
   readonly radius: number;
@@ -24,7 +31,8 @@ export class ObjectActionFlow {
     private readonly current: () => { roomId: string; position: Point; idle: boolean; revision: number; stateOf: (objectId: string) => string | undefined },
     private readonly walk: (point: Point) => Promise<{ accepted: boolean; error?: string }>,
     private readonly execute: (roomId: string, objectId: string, actionId: string, revision: number, approach: boolean) => Promise<ObjectActionResultDto>,
-    private readonly finish: (error: string | null, pending?: boolean, resultName?: string) => void,
+    private readonly finish: (error: string | null, pending?: boolean, resultName?: string,
+      confirmed?: ConfirmedAction) => void,
     private readonly prepareAnimation: (animation: ObjectActorAnimation) => Promise<void>,
     private readonly serverApproach = false
   ) {}
@@ -45,7 +53,9 @@ export class ObjectActionFlow {
     const usePoints = objectUsePoints(object, this.current().position);
     const configuredPoint = animation ? usePoints[animation.point] : undefined;
     const points = configuredPoint ? [configuredPoint] : nearestUsePoints(usePoints, this.current().position);
+    // A held pose is confirmed by the actor update, even after a server-side approach.
     const intent: PendingAction = { roomId, objectId: object.id, actionId, expectedState, resultName,
+      targetState: animation ? undefined : action?.to,
       point: points[0]!, points, radius: configuredPoint ? 1 : interaction?.useRadius ?? 40,
       ready: false, inFlight: false, retries: 0, nextAttempt: 0, approached: false };
     this.pending = intent;
@@ -106,6 +116,8 @@ export class ObjectActionFlow {
     }
     this.pending = null;
     if (!result.success) this.finish(result.error ?? 'Aktion abgelehnt.');
-    else this.finish(null, result.pending, result.pending ? undefined : intent.resultName);
+    else if (result.pending) this.finish(null, true);
+    else this.finish(null, false, intent.resultName, intent.targetState
+      ? { objectId: intent.objectId, actionId: intent.actionId, targetState: intent.targetState } : undefined);
   }
 }

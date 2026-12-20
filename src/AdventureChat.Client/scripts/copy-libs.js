@@ -8,6 +8,15 @@ const __dirname = path.dirname(__filename);
 const targetDir = path.resolve(__dirname, '../../AdventureChat.Server/wwwroot/js/lib');
 fs.mkdirSync(targetDir, { recursive: true });
 
+// Keep native module paths intact, including the player's relative AudioWorklet URL.
+const chip = path.dirname(fileURLToPath(import.meta.resolve('chipcadence')));
+const audioLib = path.join(targetDir, 'chipcadence');
+fs.cpSync(chip, audioLib, {
+  recursive: true,
+  filter: file => file.endsWith('.js') || fs.statSync(file).isDirectory()
+});
+fs.copyFileSync(path.join(chip, '../LICENSE'), path.join(audioLib, 'LICENSE.txt'));
+
 const signalrSource = path.resolve(__dirname, '../node_modules/@microsoft/signalr/dist/browser/signalr.min.js');
 const signalrDest = path.join(targetDir, 'signalr.min.js');
 

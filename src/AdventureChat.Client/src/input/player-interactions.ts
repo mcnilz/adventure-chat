@@ -7,12 +7,13 @@ import { InputHandler } from './input-handler.js';
 import { NpcDialogueFlow, type ChooseDialogueOption } from './npc-dialogue-flow.js';
 import { npcAt } from './npc-hit.js';
 import { actionForVerb } from './object-action.js';
-import { ObjectActionFlow } from './object-action-flow.js';
+import { ObjectActionFlow, type ConfirmedAction } from './object-action-flow.js';
 import { nearestUsePoints, objectUsePoints } from './object-use-points.js';
 import { describeObservation } from './observation.js';
 import type { PlayerNavigation } from './player-navigation.js';
 
 export interface InteractionEvents {
+  onObjectActionConfirmed?: (action: ConfirmedAction) => void;
   onActionChanged?: (actionText: string) => void;
   onActionFeedback?: (text: string) => void;
   onVerbSelected?: (verb: InteractionVerb) => void;
@@ -52,7 +53,8 @@ export class PlayerInteractions {
         this.approach = approach ? { verb: this.verb, objectId: object, actionId: action, state: state.objectStates.get(object) } : null;
         return network.requestObjectAction(room, object, action, revision, approach);
       },
-      (error, pending, resultName) => {
+      (error, pending, resultName, confirmed) => {
+        if (confirmed) this.events.onObjectActionConfirmed?.(confirmed);
         if (error) this.speakLocally(error);
         else if (resultName && !state.character.speechBubble?.spoken) this.speakLocally(resultName, true);
         this.selectVerb('walk');
@@ -209,6 +211,14 @@ export class PlayerInteractions {
   public objectFeedback(message: string): void {
     this.speakLocally(message);
     this.events.onActionFeedback?.(message);
+  }
+
+  public heldPoseStarted(): void {
+    if (!this.approach) return;
+    const { objectId, actionId } = this.approach;
+    this.approach = null;
+    const target = this.context.state.objectStates.get(objectId);
+    if (target) this.events.onObjectActionConfirmed?.({ objectId, actionId, targetState: target });
   }
 
   public stop(): void {

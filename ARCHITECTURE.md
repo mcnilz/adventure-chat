@@ -53,6 +53,14 @@ SignalR-Client ist vorgeschlagen; genauen Versionsbaum vor Aufnahme prüfen. YAM
 Keine eigene YAML-Implementierung aus Sicherheitsgründen bauen. Tests benötigen ebenfalls überprüfte Werkzeuge. Lockfiles umfassen Build- und Testabhängigkeiten.
 
 ## Client-Modulstruktur (TypeScript)
+
+### Lokaler Ton im Spiel
+
+Der Weltkatalog liefert zusätzlich die Inhaltsversion aus dem Manifest. `main.ts` wählt anhand von Welt-ID und Inhaltsversion den lokalen [Soundtrack](docs/audio.md). Nur das Spiel lädt die optionalen ChipCadence-Module dynamisch. Der Clientbuild bündelt die Musik getrennt von den Autorendateien der Welt. Die lokale Import Map und das unveränderte Modulverzeichnis halten die relative Worklet-Adresse gültig.
+
+`GameAudio` übernimmt den letzten bestätigten Raum aus `RoomState.applySnapshot` einschließlich Führung und Wiederverbindung. Der Player bleibt über Raumwechsel erhalten. `ObjectActionFlow` meldet die Zielwirkung einer eigenen Aktion nur nach endgültiger Bestätigung. Beim Hinsetzen verbindet `PlayerInteractions` den eigenen Auftrag mit dem erstmaligen Eintreffen der gehaltenen Pose in einer neuen Raumrevision. Snapshots und fremde Aktionen lösen keine Geräusche aus. Audio belegt weder ein Hub-Kommando noch einen Serverzustand.
+
+### Weitere Module
 Der Browser-Client ist nach dem Single-Responsibility-Prinzip in saubere, entkoppelte Module gegliedert (siehe auch `docs/agents/coding-standards.md`):
 - `types.ts` & `constants.ts`: Strikte Domänentypen, DTO-Verträge und Konfigurationskonstanten.
 - `math.ts`: Reine Geometrie- und Vektorfunktionen (Polygon-Einschlusstests, Distanzen).

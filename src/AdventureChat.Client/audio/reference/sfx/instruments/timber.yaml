@@ -1,0 +1,27 @@
+version: "1.1.0"
+kind: instrument
+name: "Hollow timber knock"
+oscillators:
+  - wave: sine
+    gain: 0.66
+  - wave: triangle
+    gain: 0.28
+    transpose: 7
+  - wave: noise
+    gain: 0.24
+ampEnvelope:
+  attack: 0.002
+  decay: 0.061
+  sustain: 0.06
+  release: 0.03
+pitchEnvelope:
+  amount: 350
+  attack: 0
+  decay: 0.034
+  sustain: 0
+  release: 0.015
+filter:
+  type: lowpass
+  cutoffHz: 1470
+  q: 0.85
+gain: 0.87

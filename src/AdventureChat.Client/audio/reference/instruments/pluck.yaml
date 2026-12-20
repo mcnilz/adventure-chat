@@ -1,0 +1,30 @@
+version: "1.1.0"
+kind: instrument
+name: "Saltwood strings"
+gain: 0.62
+oscillators:
+  - wave: triangle
+    gain: 0.6
+  - wave: sine
+    gain: 0.24
+    phaseMod:
+      ratio: 2
+      index: 0.62
+  - wave: sine
+    gain: 0.12
+    transpose: 12
+    detuneCents: 2
+ampEnvelope:
+  attack: 0.008
+  decay: 0.32
+  sustain: 0.12
+  release: 0.23
+filter:
+  type: lowpass
+  cutoffHz: 1950
+filterEnvelope:
+  attack: 0.003
+  decay: 0.11
+  sustain: 0
+  release: 0.1
+  amount: 2400

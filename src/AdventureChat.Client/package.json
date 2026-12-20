@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc && node scripts/copy-libs.js",
+    "test:audio": "node --test scripts/score.test.mjs scripts/effects.test.mjs",
+    "preview:audio": "node scripts/audio-preview.mjs",
+    "build": "tsc && node scripts/copy-libs.js && node scripts/bundle-audio.mjs",
     "typecheck": "tsc --noEmit",
     "watch": "tsc --watch"
   },
@@ -12,6 +14,7 @@
     "typescript": "7.1.2"
   },
   "dependencies": {
-    "@microsoft/signalr": "9.0.6"
+    "@microsoft/signalr": "9.0.6",
+    "chipcadence": "https://github.com/mcnilz/ChipCadence/releases/download/v0.2.0/chipcadence-0.2.0.tgz"
   }
 }

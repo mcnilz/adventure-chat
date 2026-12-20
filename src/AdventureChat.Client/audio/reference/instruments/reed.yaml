@@ -1,0 +1,30 @@
+version: "1.1.0"
+kind: instrument
+name: "Lantern reed"
+gain: 0.63
+oscillators:
+  - wave: triangle
+    gain: 0.64
+  - wave: pulse
+    gain: 0.17
+    pulseWidth: 0.35
+    detuneCents: -5
+  - wave: sine
+    gain: 0.08
+    transpose: 12
+ampEnvelope:
+  attack: 0.077
+  decay: 0.16
+  sustain: 0.71
+  release: 0.18
+filter:
+  type: lowpass
+  cutoffHz: 2150
+  q: 0.8
+lfos:
+  - target: pitchCents
+    rateHz: 4.7
+    depth: 6
+  - target: amplitude
+    rateHz: 2.8
+    depth: 0.055

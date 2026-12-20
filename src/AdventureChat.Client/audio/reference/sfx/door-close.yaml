@@ -1,0 +1,35 @@
+version: "1.1.0"
+kind: song
+title: "Closing hinge and timber stop"
+bpm: 150
+rowsPerBeat: 12
+seed: 241
+gain: 0.94
+instruments:
+  timber: instruments/timber.yaml
+  hinge: instruments/hinge.yaml
+tracks:
+  hinge:
+    instrument: hinge
+    gain: 0.7
+  latch:
+    instrument: timber
+    gain: 0.94
+patterns:
+  closing:
+    rows: 13
+    tracks:
+      hinge:
+        - row: 0
+          notes: A3
+          length: 7
+          velocity: 0.75
+          effects:
+            slide:
+              cents: -800
+              rows: 7
+      latch:
+        - "7 C3 3 0.97"
+        - "9 A3 1 0.42"
+sequence:
+  - closing
