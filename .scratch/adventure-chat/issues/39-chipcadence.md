@@ -7,7 +7,29 @@ Freigegeben am 20.12.2026 nach dem Abschluss der Randausgänge (Basis db019ef). 
 Keine. Der vorausgehende Chat hat seine Änderungen committed.
 
 ## Status
-ready-for-human · 20.12.2026 · Umsetzung `d94b3b7`. Menschliche Abnahme ausstehend.
+ready-for-human · 20.12.2026 · Nachtrag zu `d94b3b7` mit „Ja, so umsetzen“ bestätigt. Umsetzung einschließlich Hörfeedback in `91bbca6`. Menschliche Abnahme ausstehend.
+
+## Nachtrag zu Schritten und Pendeluhr
+
+- [x] Leise, variierte Schritte der eigenen Figur auf Holz, Stein, Erde und Gras. Der Fußpunkt bestimmt den Klang auch innerhalb eines Raums. Gras am Waldweg beim Wegweiser begehbar machen.
+- [x] Nur die vorhandene Uhr in der Lounge tickt leise in der Nähe. Beide Geräusche folgen den Effekteinstellungen. Keine nachgeholten Geräusche oder Schritte durch fremde Bewegung.
+- [x] Zuordnung beim Soundtrack, unverändertes Weltformat. Öffentliche Inhalts-, Mixer- und Browsertests sowie eine Hörprobe für die manuelle Abnahme.
+
+### Umsetzung und Prüfung des Nachtrags
+
+Sol hat für jedes Material zwei kurze Varianten sowie Tick und Tock erstellt. Terra hat den Zugang zur Wiese ergänzt. Nach Sichtprüfung wurde der Zugang neben das violette Blumenbeet verschoben. Positiv- und Negativfälle prüfen den Weg, Blumen, Fels und Wegweiser. Die zusätzliche begehbare Fläche ist eine additive Erweiterung des Referenzinhalts auf 6.1.0. Der Vertrag 1.16.0 bleibt unverändert. Es gibt keine neuen Felder, keine geänderte Interpretation, keine neuen Abhängigkeiten und keine Änderungen an alten Schemas oder Referenzfixtures. Kopien von 6.0.1 behalten den bisherigen Ton.
+
+Die ersten Rendertests scheiterten bei fehlenden Quellen, anschließend bei einem zu hohen Holzpegel. Nach Anpassung bestanden alle 28 damaligen Node-Fälle. CLI, Bundle und WAV-Renderings aller 23 Effekte und der Partitur erfolgreich. Schritte erreichen nach der Nacharbeit Spitzen von 0,036 bis 0,090, das Pendel 0,017 bis 0,020. Die isolierte Probe liegt in `.scratch/adventure-chat/evidence/39/steps-audio/footsteps.wav`. Absolutes Lautheitsempfinden und Langzeiteindruck bleiben menschliche Hörabnahme.
+
+Die erste Browserprüfung zeigte, dass die neue Inhaltsversion die bisherige Audioauswahl verfehlte. Nach der Zuordnung fehlten zunächst die vier neuen Verhaltensweisen. Beim ersten Echtzeitversuch fielen Schritte aus. Sol identifizierte im Technikreview die zweisekündige Belegungsdauer pro Effekt. Die neuen Klänge werden nun einmal von ChipCadence als PCM berechnet und im gemeinsamen Audiokontext abgespielt. Das [Handoff](../../../docs/chipcadence-handoff.md) enthält die lokal reproduzierte Grenze und eine vorgeschlagene Erweiterung. Terra meldete den fehlenden Canvas-Klick und die beim Gehen pausierende Uhr. Beides korrigiert und von beiden nachgeprüft, keine offenen Reviewbefunde. Die abschließende Prüfung deckt auch das Vorbeigehen ab.
+
+Ein zusätzlicher Fehlerfall zeigte, dass eine fehlgeschlagene Web-Audio-Quelle die Spielschleife unterbrechen konnte. Die Wiedergabe verwirft nun nur den betroffenen Klang. Typcheck, Clientbuild und alle 21 gezielten Chromium-Audiofälle einschließlich dieses Fehlerfalls bestanden (`TestResults/steps39/audio-verified.trx`). In der separaten Spielkopie stimmen 132 Clientdateien bytegenau mit dem Build überein. Chromium hat beim Gang aus der Lounge durch den Garten zur Wiese ein Signal für Schritte, Pendel und Musik sowie genau einen Audiokontext bestätigt. Keine externen Anfragen oder Seitenfehler beobachtet. Screenshots unter `.scratch/adventure-chat/evidence/39/steps-lounge.png` und `steps-grass.png`.
+
+### Abschluss und Hörfeedback
+
+Der vollständige Release-Lauf bestand mit 273 Server- und 188 Browserfällen. Er startete vor der letzten Absicherung gegen defekte Quellen und der Klangkorrektur. Der separate Lauf mit 21 Audiofällen erfasst zusätzlich den Ausfall der Quelle. Über beide Läufe bestanden 462 verschiedene Fälle. Belege in `TestResults/steps39`. Drei von der Suite überschriebene Belegbilder aus Ticket 21 wurden wiederhergestellt. Eine getrennte Simulation der Katalogantwort für 6.0.1 bestätigte genau 14 abgerufene Audiodateien einschließlich Partitur.
+
+Nach Rückmeldung zu „klappernden Blechbüchsen“ auf dem Waldweg wurde der Dreieckoszillator mit Tonhöhenverlauf in beiden Steintritten durch gedämpftes Rauschen mit weichem Anstieg und einer leiseren zweiten Berührung ersetzt. Das gilt auch für das Pflaster im Garten, den Talblick und die Treppe. Der Pegel sank um rund 6 dB. Der neue Rendertest scheiterte zunächst an 14,5 Prozent Energie bei 480 Hz. Jetzt bestehen alle 29 Node-Fälle, der Clientbuild und beide erneut geprüften Materialwechsel in Chromium (`stone-final.trx`). Sol hat die Klangänderung ohne technischen Befund geprüft. Beide neu gebündelten Dateien wurden in der laufenden Spielkopie per HTTP bytegenau bestätigt. Bereits geladene Seiten neu laden. Vergleich unter `.scratch/adventure-chat/evidence/39/stone-final.wav`. Ob Stein, Gras und Erde bei Musik angenehm und gut unterscheidbar bleiben, ist offen für die Hörabnahme.
 
 ## Acceptance criteria
 - [x] Geprüftes MIT-Release 0.2.0 über feste GitHub-URL mit Lockfile, Restore ohne Skripte und Clientbuild für ES-Module, Import Map, Worklet, Lizenz und Musik. Nach Nutzerkorrektur vom 20.12. kein Archiv im Repository.
@@ -19,7 +41,7 @@ ready-for-human · 20.12.2026 · Umsetzung `d94b3b7`. Menschliche Abnahme ausste
 ## Testgrenzen
 Die freigegebenen CLI- und Inhaltsprüfungen decken Validierung, Inspektion, Bundle und Rendern ab. Browser, öffentliche ChipCadence-API und echte Spielkommandos prüfen Spielereignisse, Raumfolge, AudioWorklet, Fehler und Einstellungen. Keine privaten Testzugriffe. Klang, Balance und Langzeiteindruck bleiben Hörabnahme.
 
-## Umsetzung und Belege
+## Ursprüngliche Umsetzung und Belege vor dem Nachtrag
 
 - [Anleitung und Versionsprüfung](../../../docs/audio.md) mit Abhängigkeitsbaum, Lizenz, Build, Varianten, Effekten, Update und Hörproben. SHA-256 des Downloads mit der Vorgabe und SHA-512 derselben Bytes mit dem Lockfile verglichen. Nach Nutzerkorrektur das temporäre Archiv entfernt. Die feste GitHub-URL steht in Manifest und Lockfile. npm 12.2.3 wies den ersten Versuch mit EALLOWREMOTE ab. Nur die projektlokale `.npmrc` erlaubt direkte URL-Abhängigkeiten. `npm ci --ignore-scripts` mit leerem Cache und mit Standardcache erfolgreich, jeweils keine gemeldeten Schwachstellen. Globale Einstellung weiter `none`.
 - Welt-ID und exakte Inhaltsversion aus dem HTTP-Katalog wählen den Client-Soundtrack. Keine Änderung an Weltdateien, veröffentlichter Semantik, Schemas, Fixtures oder SignalR. Weltformat 1.16.0 und Inhalt 6.0.1 bleiben erhalten. Auch die ältere Referenzwelt mit derselben ID startet ohne Audiozugriffe.
@@ -35,7 +57,15 @@ Der vollständige Release-Lauf bestand mit 273 Server- und 180 Chromium-Fällen 
 
 ## Manuelle Abnahme
 
-[Die lokale Spielkopie öffnen](http://127.0.0.1:53819/). Die Kopie liegt unter `.scratch/adventure-chat/evidence/39/game`, beim Start PID 100964. Nur auf Loopback, Spielmodus mit eigener Referenzwelt. Alle 121 HTML-, CSS-, JavaScript- und Textdateien stimmen bytegenau mit dem Clientbuild überein. Chromium hat die Lounge betreten und nach Aktivierung ein Worklet und ein messbares Signal nachgewiesen. Keine externen Seitenanfragen oder Seitenfehler beobachtet. Die Prüfsitzung hat die Welt ohne Rätseländerungen wieder verlassen. Lokale Hörprobe in `.scratch/adventure-chat/evidence/39/audio/tour.wav`.
+[Die lokale Spielkopie öffnen](http://127.0.0.1:53820/). Die Kopie liegt unter `.scratch/adventure-chat/evidence/39/steps-game`, beim Start PID 258824. Nur auf Loopback, Spielmodus mit eigener Referenzwelt. Die alten Prüfserver auf 53816 und 53819 sind beendet.
+
+### Schritte und Uhr
+
+1. In der Lounge unter **Ton** nur **Soundeffekte** aktivieren. Auf den Holzdielen hinter dem Tisch direkt unter die Pendeluhr zwischen Bar und Sofa gehen. Dort auf das leise Tick-Tack achten. Zur Gartentür gehen und auf das Verstummen der Uhr achten.
+2. Durch den Garten rechts zum Waldweg gehen. Vor dem rechten Wegweiser vom Pflaster durch die Lücke zwischen violetten Blumen und Fels ins Gras gehen und zurück. Die Prüfpunkte in Raumkoordinaten sind (1068, 175) und (1068, 80). Auch ohne Raumwechsel soll der nächste Auftritt weicher klingen.
+3. Rechts zum Hügelpfad gehen und vom unteren Erdweg die Steinstufen hinaufgehen. Mit Musik wiederholen. Im zweiten Fenster nur die andere Figur laufen lassen. Eigene Schritte sollen beim Stehen verstummen. **Soundeffekte** ausschalten und prüfen, dass die Musik weiterläuft.
+
+### Bisherige Musik und Aktionen
 
 1. In die Referenzwelt eintreten. Unter **Ton** mit geringer Musiklautstärke beginnen. Effekte separat aktivieren und die Lounge-Klingel drücken. Zum Vergleich Musik ausschalten, dann wieder einblenden. Bei Neuladen bleiben beide Pegel gespeichert. Erst nach erneutem Aktivieren darf Ton beginnen.
 2. An der geschlossenen Kapitänstruhe **Ziehen → Drücken → Ziehen → Öffnen** wählen. Nach dem Riegel soll ein kurzer musikalischer Fund folgen. Im zweiten Fenster bleibt die Änderung sichtbar, die Fanfare lokal.
