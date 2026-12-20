@@ -7,7 +7,17 @@ Freigegeben am 20.12.2026 nach dem Abschluss der Randausgänge (Basis db019ef). 
 Keine. Der vorausgehende Chat hat seine Änderungen committed.
 
 ## Status
-ready-for-human · 20.12.2026 · Nachtrag zu `d94b3b7` mit „Ja, so umsetzen“ bestätigt. Umsetzung `91bbca6` und Nacharbeit zu den Holzschritten. Gesamtabnahme ausstehend.
+ready-for-human · ChipCadence 0.3.0 integriert, separaten PCM-Wiedergabeweg entfernt. Hör- und Gesamtabnahme ausstehend.
+
+## ChipCadence 0.3.0 vom 20.12.2026
+
+Commit `5290568` setzt das [Handoff](../../../docs/chipcadence-handoff.md) im Spiel um. Schritte und Pendeluhr verwenden jetzt `playSfx` mit 0,1 Sekunden Nachlauf. Objektgeräusche behalten den Standardnachlauf. Der eigene PCM-Puffer, die zusätzlichen Quellen und der getrennte Lautstärkeknoten entfallen. Kein Eingriff in Spielwelt, Autorenformat 1.16.0, Referenzinhalt 6.1.0 oder Klangquellen. Die [Paketprüfung](../../../docs/audio.md) umfasst Release-Prüfsummen, Lizenz, Abhängigkeiten und Skripte. Restore ohne Installationsskripte, Typcheck, Clientbuild und alle 31 Node-Audiofälle bestanden.
+
+Sol und Terra haben die Umstellung geprüft. Ein zusätzlicher Test zeigte, dass Schritte einen pausierten Audiokontext reaktivierten. Das Spiel prüft vor der Wiedergabe wieder dessen Zustand. Eine zunächst zu enge Begrenzung verschluckte beim Vorbeigehen einen Pendelschlag. Das Spiel zählt nun gleichzeitige Schritte und Pendelschläge pro Bild zusammen und hält nach dem zuletzt gemeldeten Stand einen der vier Plätze für Aktionen frei. Der Player meldet die Belegung asynchron. Für beliebig schnelle Aktionsfolgen ist der freie Platz daher nicht garantiert.
+
+Alle 24 Audiofälle in Chromium bestanden nach der Korrektur (`TestResults/chip03/final.trx`). Weitere 273 Serverfälle und sechs gezielte Browserfälle zu Referenzwelt, Werkstatt und Weltwahl bestanden vor der letzten Anpassung der Effektbegrenzung (`TestResults/chip03/regression*.trx`). Kein erneuter vollständiger Browserlauf.
+
+Die [Spielkopie](http://127.0.0.1:53820/) liefert 0.3.0 aus. Chromium bestätigte den Wechsel von der Lounge über den Garten zum Waldweg mit einem Audiokontext und messbaren Signalen für Schritte, Pendel und Musik. Im 30-Sekunden-Test am Worklet starteten bei 44,1 und 48 kHz jeweils alle 63 Schritte, 30 Pendelschläge und eine Klingel. Maximal drei gleichzeitige Effekte, am Ende keiner. Alle 33 WAV-Dateien in `.scratch/adventure-chat/evidence/39/chip03/` sind bytegleich mit den letzten Proben in `steps-audio/`. Für die Hörprobe die Spielkopie neu laden.
 
 ## Nachtrag zu Schritten und Pendeluhr
 
@@ -15,7 +25,7 @@ ready-for-human · 20.12.2026 · Nachtrag zu `d94b3b7` mit „Ja, so umsetzen“
 - [x] Nur die vorhandene Uhr in der Lounge tickt leise in der Nähe. Beide Geräusche folgen den Effekteinstellungen. Keine nachgeholten Geräusche oder Schritte durch fremde Bewegung.
 - [x] Zuordnung beim Soundtrack, unverändertes Weltformat. Öffentliche Inhalts-, Mixer- und Browsertests sowie eine Hörprobe für die manuelle Abnahme.
 
-### Umsetzung und Prüfung des Nachtrags
+### Ursprüngliche Umsetzung und Prüfung mit 0.2.0
 
 Sol hat für jedes Material zwei kurze Varianten sowie Tick und Tock erstellt. Terra hat den Zugang zur Wiese ergänzt. Nach Sichtprüfung wurde der Zugang neben das violette Blumenbeet verschoben. Positiv- und Negativfälle prüfen den Weg, Blumen, Fels und Wegweiser. Die zusätzliche begehbare Fläche ist eine additive Erweiterung des Referenzinhalts auf 6.1.0. Der Vertrag 1.16.0 bleibt unverändert. Es gibt keine neuen Felder, keine geänderte Interpretation, keine neuen Abhängigkeiten und keine Änderungen an alten Schemas oder Referenzfixtures. Kopien von 6.0.1 behalten den bisherigen Ton.
 
@@ -38,7 +48,7 @@ Die beiden Holzschritte verwendeten denselben hohlen Schlag wie einige Objektger
 Typcheck, Clientbuild, 30 Node-Audiotests, CLI und WAV-Proben sowie alle sechs Fälle in `AudioEnvironmentTests` bestanden (`TestResults/steps39/wood-final.trx`). Auf Terras Vorschlag prüft ein Canvas-Klick in einer isolierten Werkstatt mit zwei Browsern die hörerseitige Zuordnung, wechselnde Varianten, Schrittabstände und Stummschaltung. Sol prüfte Instrument und Regressionstest ohne technischen Befund. Keine erneute Vollsuite für diese Klangänderung. Beide aktualisierten Dateien auf Port 53820 bytegleich per HTTP geprüft. Hörprobe in `.scratch/adventure-chat/evidence/39/wood-final.wav`. Nutzerfeedback „naja etwas besser. kann ich mit leben“. Die gehörte Fassung bleibt bestehen.
 
 ## Acceptance criteria
-- [x] Geprüftes MIT-Release 0.2.0 über feste GitHub-URL mit Lockfile, Restore ohne Skripte und Clientbuild für ES-Module, Import Map, Worklet, Lizenz und Musik. Nach Nutzerkorrektur vom 20.12. kein Archiv im Repository.
+- [x] Geprüftes MIT-Release 0.3.0 über feste GitHub-URL mit Lockfile, Restore ohne Skripte und Clientbuild für ES-Module, Import Map, Worklet, Lizenz und Musik. Nach Nutzerkorrektur vom 20.12. kein Archiv im Repository.
 - [x] Eigene Instrumente und Varianten im YAML-Format 1.1.0, gemeinsamer Puls und Leitmotiv, Layer, Marker, Überleitungen, taktgenaue Szenenwechsel, Einschübe und Schleifen.
 - [x] Ein Audioplayer pro Client mit Wiedergabe nach Benutzerinteraktion. Letzter bestätigter Raum gewinnt. Keine Wiederholung durch Snapshot, Wiederverbindung oder fremden Raumwechsel. Nur bestätigte Geräusche und musikalische Ereignisse.
 - [x] Tastaturbedienbare Spielleiste mit zwei Schaltern und Pegeln, lokaler Speicherung und Ressourcenfreigabe. Fehler und Welten ohne Audio lassen das Spiel benutzbar.
