@@ -4,9 +4,9 @@ title: "step-wood-a"
 bpm: 210
 rowsPerBeat: 12
 seed: 811
-gain: 0.22
+gain: 0.44
 instruments:
-  contact: instruments/timber.yaml
+  contact: instruments/wood-step.yaml
 tracks:
   impact:
     instrument: contact
@@ -15,6 +15,6 @@ patterns:
     rows: 5
     tracks:
       impact:
-        - "0 F3 2 0.72"
+        - "0 C3 3 0.69"
 sequence:
   - tap

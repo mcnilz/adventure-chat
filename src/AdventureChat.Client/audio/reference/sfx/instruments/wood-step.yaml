@@ -1,0 +1,22 @@
+version: "1.1.0"
+kind: instrument
+name: "Sole brushing a floorboard"
+oscillators:
+  - wave: noise
+    gain: 0.94
+ampEnvelope:
+  attack: 0.012
+  decay: 0.046
+  sustain: 0.08
+  release: 0.029
+filter:
+  type: bandpass
+  cutoffHz: 410
+  q: 0.95
+filterEnvelope:
+  amount: 220
+  attack: 0.018
+  decay: 0.034
+  sustain: 0.04
+  release: 0.022
+gain: 0.88

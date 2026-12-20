@@ -61,14 +61,15 @@ for (const id of ["clock-tick", "clock-tock"]) {
     });
 }
 
-// A pitched impact stood out like a ringing can on long stretches of paving.
-// Measure the strongest single tone in the first 100 ms of the rendered step.
-test("stone footsteps stay quiet without a ringing midrange note", async () => {
-    for (const id of ["step-stone-a", "step-stone-b"]) {
+// Measure tonal peaks in the first 100 ms. The old steps rang on paving
+// and had a pronounced drum note on wooden floors.
+async function checkFootstepTones(material, lowestHz) {
+    for (const id of [`step-${material}-a`, `step-${material}-b`]) {
         const { left, sampleRate, peak } = await checkEffect(id, { minimumPeak: 0.035, maximumPeak: 0.12 });
         const samples = left.subarray(0, sampleRate / 10);
         const energy = samples.reduce((sum, v) => sum + v * v, 0);
-        for (let hz = 200; hz <= 1200; hz += 10) {
+        let bassShare = 0;
+        for (let hz = lowestHz; hz <= 1200; hz += 10) {
             let real = 0, imaginary = 0;
             for (let i = 0; i < samples.length; i++) {
                 const phase = i * 2 * Math.PI * hz / sampleRate;
@@ -76,8 +77,13 @@ test("stone footsteps stay quiet without a ringing midrange note", async () => {
                 imaginary += samples[i] * Math.sin(phase);
             }
             const share = 2 * (real * real + imaginary * imaginary) / (samples.length * energy);
+            if (hz < 240) bassShare += share;
             assert.ok(share < 0.1, `${id}: ${hz} Hz carries ${(share * 100).toFixed(1)}% of the energy`);
         }
+        if (material === "wood") assert.ok(bassShare < 0.25, `${id}: excessive bass energy`);
         assert.ok(peak <= 0.055, `${id}: peak ${peak.toFixed(3)}`);
     }
-});
+}
+
+test("stone footsteps stay quiet without a ringing midrange note", () => checkFootstepTones("stone", 200));
+test("wood footsteps avoid a strong drum note", () => checkFootstepTones("wood", 10));

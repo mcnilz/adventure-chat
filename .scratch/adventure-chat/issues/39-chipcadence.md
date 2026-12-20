@@ -7,7 +7,7 @@ Freigegeben am 20.12.2026 nach dem Abschluss der Randausgänge (Basis db019ef). 
 Keine. Der vorausgehende Chat hat seine Änderungen committed.
 
 ## Status
-ready-for-human · 20.12.2026 · Nachtrag zu `d94b3b7` mit „Ja, so umsetzen“ bestätigt. Umsetzung einschließlich Hörfeedback in `91bbca6`. Menschliche Abnahme ausstehend.
+ready-for-human · 20.12.2026 · Nachtrag zu `d94b3b7` mit „Ja, so umsetzen“ bestätigt. Umsetzung `91bbca6` und Nacharbeit zu den Holzschritten. Gesamtabnahme ausstehend.
 
 ## Nachtrag zu Schritten und Pendeluhr
 
@@ -30,6 +30,12 @@ Ein zusätzlicher Fehlerfall zeigte, dass eine fehlgeschlagene Web-Audio-Quelle 
 Der vollständige Release-Lauf bestand mit 273 Server- und 188 Browserfällen. Er startete vor der letzten Absicherung gegen defekte Quellen und der Klangkorrektur. Der separate Lauf mit 21 Audiofällen erfasst zusätzlich den Ausfall der Quelle. Über beide Läufe bestanden 462 verschiedene Fälle. Belege in `TestResults/steps39`. Drei von der Suite überschriebene Belegbilder aus Ticket 21 wurden wiederhergestellt. Eine getrennte Simulation der Katalogantwort für 6.0.1 bestätigte genau 14 abgerufene Audiodateien einschließlich Partitur.
 
 Nach Rückmeldung zu „klappernden Blechbüchsen“ auf dem Waldweg wurde der Dreieckoszillator mit Tonhöhenverlauf in beiden Steintritten durch gedämpftes Rauschen mit weichem Anstieg und einer leiseren zweiten Berührung ersetzt. Das gilt auch für das Pflaster im Garten, den Talblick und die Treppe. Der Pegel sank um rund 6 dB. Der neue Rendertest scheiterte zunächst an 14,5 Prozent Energie bei 480 Hz. Jetzt bestehen alle 29 Node-Fälle, der Clientbuild und beide erneut geprüften Materialwechsel in Chromium (`stone-final.trx`). Sol hat die Klangänderung ohne technischen Befund geprüft. Beide neu gebündelten Dateien wurden in der laufenden Spielkopie per HTTP bytegenau bestätigt. Bereits geladene Seiten neu laden. Vergleich unter `.scratch/adventure-chat/evidence/39/stone-final.wav`. Ob Stein, Gras und Erde bei Musik angenehm und gut unterscheidbar bleiben, ist offen für die Hörabnahme.
+
+### Hörfeedback zur Werkstatt
+
+Die beiden Holzschritte verwendeten denselben hohlen Schlag wie einige Objektgeräusche. Ein neues, weicher einsetzendes Rauschinstrument ersetzt die Tonoszillatoren nur für die Schritte auf den Holzböden der Werkstatt, Lounge und des Hafens. Keine Änderung an Objekten, Welt, Autorenformat oder Abhängigkeiten. Der neue Test scheiterte zunächst an 25,2 Prozent Energie bei 180 Hz. Der RMS-Pegel über die ersten 150 ms sank bei den beiden Varianten um rund 9 bis 10 dB. Die neuen Spitzen liegen bei 0,041 und 0,040.
+
+Typcheck, Clientbuild, 30 Node-Audiotests, CLI und WAV-Proben sowie alle sechs Fälle in `AudioEnvironmentTests` bestanden (`TestResults/steps39/wood-final.trx`). Auf Terras Vorschlag prüft ein Canvas-Klick in einer isolierten Werkstatt mit zwei Browsern die hörerseitige Zuordnung, wechselnde Varianten, Schrittabstände und Stummschaltung. Sol prüfte Instrument und Regressionstest ohne technischen Befund. Keine erneute Vollsuite für diese Klangänderung. Beide aktualisierten Dateien auf Port 53820 bytegleich per HTTP geprüft. Hörprobe in `.scratch/adventure-chat/evidence/39/wood-final.wav`. Nutzerfeedback „naja etwas besser. kann ich mit leben“. Die gehörte Fassung bleibt bestehen.
 
 ## Acceptance criteria
 - [x] Geprüftes MIT-Release 0.2.0 über feste GitHub-URL mit Lockfile, Restore ohne Skripte und Clientbuild für ES-Module, Import Map, Worklet, Lizenz und Musik. Nach Nutzerkorrektur vom 20.12. kein Archiv im Repository.

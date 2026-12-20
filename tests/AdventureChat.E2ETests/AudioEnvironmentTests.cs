@@ -143,16 +143,20 @@ public class AudioEnvironmentTests
         Assert.That(await page.EvaluateAsync<string[]>("sounds('clock-')"), Is.Empty);
     }
 
-    [Test]
-    public async Task OnlyLocalWalkingProducesSpacedAlternatingStepsAndStoppingEndsThem()
+    [TestCase("lounge")]
+    [TestCase("workshop")]
+    public async Task OnlyLocalWalkingProducesSpacedAlternatingStepsAndStoppingEndsThem(string room)
     {
         await using var server = CreateReferenceCopy();
+        var manifest = Path.Combine(server.TempRoot, "world/world.yaml");
+        File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("startRoom: lounge", $"startRoom: {room}"));
         await server.StartAsync();
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
         var page = await Listen(browser, server.BaseUrl);
         var peer = await Listen(browser, server.BaseUrl);
-        await Walk(page, 535, 330);
+        await DynamicNavigationTests.ClickCanvas(page, 535, 330);
+        await Arrive(page, 535, 330);
         var steps = await page.EvaluateAsync<string[]>("sounds('step-')");
         Assert.That(steps.Length, Is.InRange(4, 12));
         Assert.That(steps, Is.EqualTo(Enumerable.Range(0, steps.Length)
