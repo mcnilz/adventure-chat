@@ -142,7 +142,7 @@ public class GameAudioTests
         await page.WaitForFunctionAsync("players[0].state.status === 'playing'");
         await page.ClickAsync("#audio-controls summary");
         await Verb(page, "Drücken", (203, 240));
-        await page.WaitForFunctionAsync("players[0].state.activeSfx > 0 && players[0].state.status === 'playing'",
+        await page.WaitForFunctionAsync("events.some(e => e[1] === 'The lounge counter bell') && players[0].state.activeSfx > 0 && players[0].state.status === 'playing'",
             options: new() { Timeout = 8000 });
         var oldSession = await page.EvaluateAsync<string>("window.__ADVENTURE_GAME__.sessionId");
         proxy.Interrupt();
@@ -151,8 +151,9 @@ public class GameAudioTests
                 && window.__ADVENTURE_GAME__.sessionId !== old
                 && window.__ADVENTURE_GAME__.state.objectStates.get('bell') === 'rung'
             """, oldSession);
-        Assert.That(await page.EvaluateAsync<string[]>("events.filter(e => e[0] === 'playSfx').map(e => e[1])"),
+        Assert.That(await page.EvaluateAsync<string[]>("events.filter(e => e[0] === 'playSfx' && !e[1].startsWith('step-')).map(e => e[1])"),
             Is.EqualTo(new[] { "The lounge counter bell" }));
+        Assert.That(await page.EvaluateAsync<bool>("events.some(e => e[1] === 'The lounge counter bell' && e[3] === undefined)"), Is.True);
         Assert.That(await page.EvaluateAsync<int>("events.filter(e => e[0] === 'setScene').length"), Is.EqualTo(1));
     }
 
@@ -184,15 +185,21 @@ public class GameAudioTests
                 import { createPlayer as original } from './index.js?original';
                 window.players = [];
                 window.events = [];
+                window.diagnostics = [];
                 export function createPlayer(options) {
-                    const player = original(options);
+                    const player = original({...options, onDiagnostic(d) {
+                        diagnostics.push(d.code);
+                        options.onDiagnostic?.(d);
+                    }});
                     window.players.push(player);
                     return new Proxy(player, {
                         get(target, key) {
                             if (!['setScene', 'playCue', 'playSfx', 'setMusicGain', 'setSfxGain'].includes(key))
                                 return target[key];
                             return (...args) => {
-                                window.events.push([key, key === 'playSfx' ? args[0].title : args[0]]);
+                                window.events.push(key === 'playSfx'
+                                    ? [key, args[0].title, processor.context.currentTime, args[1]?.tailSeconds, player.state.activeSfx]
+                                    : [key, args[0]]);
                                 return target[key](...args);
                             };
                         }
@@ -268,6 +275,6 @@ public class GameAudioTests
                 if (!worklet.ok || !license.ok || !(await license.text()).includes('MIT License')) return 'assets missing';
                 return [LIBRARY_VERSION, FORMAT_VERSION, typeof createPlayer].join('/');
             }
-            """), Is.EqualTo("0.2.0/1.1.0/function"));
+            """), Is.EqualTo("0.3.0/1.1.0/function"));
     }
 }

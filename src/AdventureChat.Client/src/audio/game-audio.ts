@@ -1,9 +1,11 @@
-import type { ResolvedSong } from 'chipcadence';
+import type { ResolvedSong, SfxOptions } from 'chipcadence';
 import type { BrowserPlayer } from 'chipcadence/browser';
 import type { ConfirmedAction } from '../input/object-action-flow.js';
 import { bindAudioControls } from '../ui/audio-controls.js';
 import type { Point } from '../types.js';
-import { WalkingSounds, walkingEffects, type Soundscape } from './walking-sounds.js';
+import { WalkingSounds, type Soundscape } from './walking-sounds.js';
+
+const shortEffect = { tailSeconds: 0.1 } as const;
 
 export interface Soundtrack {
   readonly assets: string;
@@ -29,7 +31,6 @@ export class GameAudio {
   private player?: BrowserPlayer;
   private activate?: () => BrowserPlayer;
   private context?: AudioContext;
-  private environmentGain?: GainNode;
   private scene?: string;
   private started = false;
   private playing = false;
@@ -37,9 +38,15 @@ export class GameAudio {
   private levels = { music: 0, effects: 0 };
   private readonly effects = new Map<string, ResolvedSong>();
   private readonly walking?: WalkingSounds;
+  private shortEffectsAvailable = 0;
 
   public constructor(private readonly score: Soundtrack) {
-    if (score.environment) this.walking = new WalkingSounds(score.environment);
+    if (score.environment) this.walking = new WalkingSounds(score.environment, name => {
+      if (this.shortEffectsAvailable > 0) {
+        this.shortEffectsAvailable--;
+        this.sound(name, shortEffect);
+      }
+    });
     window.addEventListener('pagehide', () => this.dispose(), { signal: this.lifetime.signal });
     void this.prepare().catch(this.fail);
   }
@@ -50,11 +57,7 @@ export class GameAudio {
       readSong(this.score.assets + 'rooms.txt', this.lifetime.signal),
       Promise.all(this.score.effects.map(async name => {
         try {
-          const effect = await readSong(this.score.assets + name + '.txt', this.lifetime.signal);
-          if (this.walking && walkingEffects.includes(name)) {
-            const { renderSong } = await import('chipcadence');
-            this.walking.add(name, renderSong(effect, { tailSeconds: 0.1, maxVoices: 8 }));
-          } else this.effects.set(name, effect);
+          this.effects.set(name, await readSong(this.score.assets + name + '.txt', this.lifetime.signal));
         } catch (error) {
           if (!this.lifetime.signal.aborted) console.warn('Geräusch fehlt', name, error);
         }
@@ -65,10 +68,6 @@ export class GameAudio {
     this.activate = () => {
       const context = new AudioContext();
       this.context = context;
-      if (this.walking) {
-        this.environmentGain = context.createGain();
-        this.environmentGain.connect(context.destination);
-      }
       const player = createPlayer({
         context,
         onDiagnostic: diagnostic => console.warn('Audio', diagnostic.message),
@@ -99,12 +98,16 @@ export class GameAudio {
   }
 
   public advance(foot: Point, moved: boolean, seconds: number): void {
-    if (!this.walking || !this.environmentGain || !this.scene || !this.playing || this.lifetime.signal.aborted) return;
+    if (!this.walking || !this.player || !this.scene || !this.playing || this.lifetime.signal.aborted) return;
+    // playSfx would otherwise resume a suspended context on the next step.
     if (!this.levels.effects || document.hidden || !seconds || this.context?.state !== 'running') {
       this.walking.reset();
       return;
     }
-    this.walking.advance(this.scene, foot, moved, seconds, this.environmentGain);
+    // Both sounds can fall on one frame, before the next worklet update.
+    // Count their starts together and leave a slot for a confirmed action.
+    this.shortEffectsAvailable = 3 - this.player.state.activeSfx;
+    this.walking.advance(this.scene, foot, moved, seconds);
   }
 
   public action(action: ConfirmedAction): void {
@@ -125,12 +128,11 @@ export class GameAudio {
     this.sound(this.score.ui);
   }
 
-  private sound(name: string): void {
+  private sound(name: string, options?: SfxOptions): void {
     const effect = this.effects.get(name);
     if (!effect || !this.player || !this.playing || !this.levels.effects || this.lifetime.signal.aborted) return;
-    // Keep room for game actions when the four one-shot slots are busy.
     if (this.player.state.activeSfx >= (name === this.score.ui ? 1 : 4)) return;
-    try { void this.player.playSfx(effect).catch(error => console.warn('Geräusch', error)); }
+    try { void this.player.playSfx(effect, options).catch(error => console.warn('Geräusch', error)); }
     catch (error) { console.warn('Geräusch', error); }
   }
 
@@ -140,7 +142,6 @@ export class GameAudio {
       this.levels = { music, effects };
       if (!this.player && !music && !effects) return;
       this.player ??= this.activate();
-      if (this.environmentGain) this.environmentGain.gain.value = effects;
       this.player.setMusicGain(music);
       this.player.setSfxGain(effects);
       if (!this.started && (music || effects)) {

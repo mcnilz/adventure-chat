@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { inspectSong, loadSong, renderSong } from "chipcadence";
+import { createAudioMixer, inspectSong, loadSong, renderSong } from "chipcadence";
 
-async function checkEffect(id, { minimumPeak = 0.22, maximumPeak = 0.65, maximumDuration = 1.2,
-    title } = {}) {
+async function loadEffect(id) {
     const url = new URL(`../audio/reference/sfx/${id}.yaml`, import.meta.url);
     const song = await loadSong(
         await readFile(url, "utf8"),
@@ -12,14 +11,19 @@ async function checkEffect(id, { minimumPeak = 0.22, maximumPeak = 0.65, maximum
         `${id}.yaml`,
     );
     assert.ok(song.ok, JSON.stringify(song.diagnostics));
+    return song.value;
+}
 
-    const inspection = inspectSong(song.value);
+async function checkEffect(id, { minimumPeak = 0.22, maximumPeak = 0.65, maximumDuration = 1.2,
+    title } = {}) {
+    const song = await loadEffect(id);
+    const inspection = inspectSong(song);
     assert.equal(inspection.formatVersion, "1.1.0");
-    assert.equal(song.value.loop, undefined);
-    if (title) assert.equal(song.value.title, title);
+    assert.equal(song.loop, undefined);
+    if (title) assert.equal(song.title, title);
     assert.ok(inspection.durationSeconds <= maximumDuration, `${id} exceeds ${maximumDuration}s`);
 
-    const audio = renderSong(song.value, { maxVoices: 8, tailSeconds: 0.75 });
+    const audio = renderSong(song, { maxVoices: 8, tailSeconds: 0.75 });
     assert.equal(audio.nonFiniteSamples, 0);
     assert.equal(audio.clippedSamples, 0);
     assert.equal(audio.stolenVoices, 0);
@@ -87,3 +91,33 @@ async function checkFootstepTones(material, lowestHz) {
 
 test("stone footsteps stay quiet without a ringing midrange note", () => checkFootstepTones("stone", 200));
 test("wood footsteps avoid a strong drum note", () => checkFootstepTones("wood", 10));
+
+test("short SFX tails leave room for repeated footsteps and a clock while the bell rings", async () => {
+    const [bell, firstStep, secondStep, tick, tock] = await Promise.all(
+        ["bell", "step-wood-a", "step-wood-b", "clock-tick", "clock-tock"].map(loadEffect),
+    );
+    for (const sampleRate of [44_100, 48_000]) {
+        const mixer = createAudioMixer({ sampleRate });
+        const render = seconds => {
+            const frames = Math.round(sampleRate * seconds);
+            mixer.render(new Float32Array(frames), new Float32Array(frames));
+        };
+        const playShort = song => mixer.playSfx(song, { tailSeconds: 0.1 });
+        try {
+            mixer.playSfx(bell);
+            for (const [step, clock] of [[firstStep, tick], [secondStep], [firstStep, tock], [secondStep], [firstStep]]) {
+                playShort(step);
+                if (clock) playShort(clock);
+                assert.equal(mixer.state.activeSfx, clock ? 3 : 2, `events started at ${sampleRate} Hz`);
+                render(0.25);
+                assert.equal(mixer.state.activeSfx, 1, `only the bell remains at ${sampleRate} Hz`);
+                render(0.23);
+            }
+            render(0.12);
+            assert.equal(mixer.state.activeSfx, 0, `the bell eventually releases its slot at ${sampleRate} Hz`);
+            assert.equal(mixer.state.stolenVoices, 0);
+        } finally {
+            mixer.dispose();
+        }
+    }
+});

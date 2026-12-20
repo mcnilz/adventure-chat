@@ -15,28 +15,10 @@ public class AudioEnvironmentTests
         await page.CheckAsync("#audio-effects");
         await page.ClickAsync("#audio-controls summary");
         await page.WaitForFunctionAsync("players[0].state.status === 'playing'");
-        // Identify the sound that actually starts by comparing its PCM with
-        // ChipCadence renders of the published files. No game hooks required.
         await page.EvaluateAsync("""
-            async () => {
-                const {loadSong, renderSong} = await import('chipcadence');
-                const names = ['clock-tick', 'clock-tock', ...['wood','stone','grass','earth']
-                    .flatMap(m => ['a','b'].map(v => 'step-'+m+'-'+v))];
-                const signature = data => [250, 500, 800, 1000, 1500].map(i => data[i]).join('/');
-                const clips = new Map();
-                for (const name of names) {
-                    const file = await fetch('/js/audio-assets/reference/'+name+'.txt');
-                    const song = await loadSong(await file.text());
-                    clips.set(signature(renderSong(song.value, {tailSeconds:0.1}).left), name);
-                }
-                const start = AudioBufferSourceNode.prototype.start;
-                AudioBufferSourceNode.prototype.start = function(...args) {
-                    const name = clips.get(signature(this.buffer.getChannelData(0)));
-                    start.apply(this, args);
-                    events.push(['clip', name, this.context.currentTime, this.context === processor.context]);
-                };
+            () => {
                 window.sounds = prefix => events.filter(([key, name]) =>
-                    key === 'clip' && name?.startsWith(prefix)).map(e => e[1]);
+                    key === 'playSfx' && name.startsWith(prefix)).map(e => e[1]);
             }
             """);
         return page;
@@ -61,7 +43,44 @@ public class AudioEnvironmentTests
     }
 
     [Test]
-    public async Task BrokenClipDoesNotInterruptWalkingOrTheWorklet()
+    public async Task SuspendedAudioDoesNotQueueFootstepsOrResumeItself()
+    {
+        await using var server = CreateReferenceCopy();
+        await server.StartAsync();
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+        var page = await Listen(browser, server.BaseUrl);
+        await page.EvaluateAsync("processor.context.suspend()");
+        await Walk(page, 535, 330);
+        Assert.That(await page.EvaluateAsync<string[]>("sounds('step-')"), Is.Empty);
+        Assert.That(await page.EvaluateAsync<string>("processor.context.state"), Is.EqualTo("suspended"));
+        await page.EvaluateAsync("processor.context.resume()");
+        await Walk(page, 180, 320);
+        Assert.That(await page.EvaluateAsync<string[]>("sounds('step-')"), Is.Not.Empty);
+        await CheckShortEffects(page);
+    }
+
+    [Test]
+    public async Task ClockAndFootstepsShareTheWorkletWithAnAction()
+    {
+        await using var server = CreateReferenceCopy();
+        await server.StartAsync();
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+        var page = await Listen(browser, server.BaseUrl);
+        await Verb(page, "Drücken", (203, 240));
+        await page.WaitForFunctionAsync("sounds('The lounge counter bell').length === 1");
+        await Walk(page, 210, 234);
+        await page.EvaluateAsync("events.length = 0");
+        await Walk(page, 435, 234);
+        Assert.That(await page.EvaluateAsync<string[]>("sounds('step-')"), Has.Length.GreaterThanOrEqualTo(3));
+        Assert.That(await page.EvaluateAsync<string[]>("sounds('clock-')"), Has.Length.EqualTo(1));
+        Assert.That(await page.EvaluateAsync<bool>("events.some(e => e[0] === 'playSfx' && e[4] >= 1)"), Is.True);
+        await CheckShortEffects(page);
+    }
+
+    [Test]
+    public async Task RejectedFootstepDoesNotInterruptWalkingOrTheWorklet()
     {
         await using var server = CreateReferenceCopy();
         await server.StartAsync();
@@ -73,14 +92,15 @@ public class AudioEnvironmentTests
         await page.EvaluateAsync("""
             () => {
                 window.attempts = 0;
-                AudioBufferSourceNode.prototype.start = function() {
-                    attempts++;
-                    throw new DOMException('Unavailable source', 'InvalidStateError');
+                const play = players[0].playSfx.bind(players[0]);
+                players[0].playSfx = (...args) => {
+                    if (++attempts === 1) return Promise.reject(new Error('Unavailable step'));
+                    return play(...args);
                 };
             }
             """);
         await DynamicNavigationTests.ClickCanvas(page, 535, 330);
-        await page.WaitForFunctionAsync("attempts > 0", options: new() { Timeout = 4000 });
+        await page.WaitForFunctionAsync("attempts > 1 && peak() > 0.001", options: new() { Timeout = 4000 });
         await page.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.position.x > 520",
             options: new() { Timeout = 6000 });
         Assert.That(errors, Is.Empty);
@@ -101,7 +121,7 @@ public class AudioEnvironmentTests
             Is.EqualTo(new[] { "clock-tick", "clock-tock" }));
         Assert.That(await page.EvaluateAsync<double>("""
             () => {
-                const times = events.filter(e => e[0] === 'clip' && e[1]?.startsWith('clock-')).map(e => e[2]);
+                const times = events.filter(e => e[0] === 'playSfx' && e[1].startsWith('clock-')).map(e => e[2]);
                 return times[1]-times[0];
             }
             """), Is.InRange(0.8, 1.2));
@@ -119,6 +139,17 @@ public class AudioEnvironmentTests
         await Walk(page, 435, 234);
         await Walk(page, 195, 234);
         Assert.That(await page.EvaluateAsync<string[]>("sounds('clock-')"), Has.Length.EqualTo(1));
+        await CheckShortEffects(page);
+    }
+
+    private static async Task CheckShortEffects(IPage page)
+    {
+        await page.WaitForFunctionAsync("players[0].state.activeSfx === 0", options: new() { Timeout = 1200 });
+        Assert.That(await page.EvaluateAsync<bool>("""
+            () => players.length === 1 && processors.length === 1
+                && events.filter(e => e[0] === 'playSfx').every(e => e[3] === 0.1)
+            """), Is.True);
+        Assert.That(await page.EvaluateAsync<string[]>("diagnostics"), Does.Not.Contain("WORKLET_COMMAND_FAILED"));
     }
 
     [TestCase("tour-map", 1068, 175, 1068, 80, "stone", "grass")]
@@ -141,6 +172,7 @@ public class AudioEnvironmentTests
         Assert.That(steps.FirstOrDefault(), Does.StartWith($"step-{from}-"));
         Assert.That(steps.LastOrDefault(), Does.StartWith($"step-{to}-"));
         Assert.That(await page.EvaluateAsync<string[]>("sounds('clock-')"), Is.Empty);
+        await CheckShortEffects(page);
     }
 
     [TestCase("lounge")]
@@ -156,15 +188,17 @@ public class AudioEnvironmentTests
         var page = await Listen(browser, server.BaseUrl);
         var peer = await Listen(browser, server.BaseUrl);
         await DynamicNavigationTests.ClickCanvas(page, 535, 330);
+        await page.WaitForFunctionAsync("peak() > 0.001", options: new() { Timeout = 4000 });
         await Arrive(page, 535, 330);
         var steps = await page.EvaluateAsync<string[]>("sounds('step-')");
         Assert.That(steps.Length, Is.InRange(4, 12));
         Assert.That(steps, Is.EqualTo(Enumerable.Range(0, steps.Length)
             .Select(i => i % 2 == 0 ? "step-wood-a" : "step-wood-b")));
         Assert.That(await page.EvaluateAsync<bool>("""
-            () => events.filter(e => e[0] === 'clip').every((e, i, clips) =>
-                e[3] && (!i || (e[2]-clips[i-1][2] > 0.25 && e[2]-clips[i-1][2] < 0.75)))
+            () => events.filter(e => e[0] === 'playSfx').every((e, i, steps) =>
+                !i || (e[2]-steps[i-1][2] > 0.25 && e[2]-steps[i-1][2] < 0.75))
             """), Is.True);
+        await CheckShortEffects(page);
         Assert.That(await peer.EvaluateAsync<string[]>("sounds('step-')"), Is.Empty);
         await Walk(peer, 360, 330);
         Assert.That(await page.EvaluateAsync<string[]>("sounds('step-')"), Is.EqualTo(steps));

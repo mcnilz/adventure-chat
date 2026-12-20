@@ -1,5 +1,7 @@
 # Handoff für ChipCadence · Kurze, wiederkehrende Soundeffekte
 
+**Erledigt mit ChipCadence 0.3.0.** Adventure Chat verwendet die vorgeschlagene Option im Spiel und in der Hörprobe. Der getrennte Wiedergabeweg wurde entfernt. Die folgende Reproduktion dokumentiert den Ausgangspunkt und das weiterhin gültige Standardverhalten ohne Option. Die aktuelle Integration steht in der [Audioanleitung](audio.md).
+
 20.12.2026 · Adventure Chat, Ticket 39 · Geprüft mit `chipcadence@0.2.0`, Songformat 1.1.0, 48 kHz
 
 ## Gewünschte Änderung
@@ -92,8 +94,6 @@ Als kleine, abwärtskompatible Erweiterung bietet sich `playSfx(song, { tailSeco
 - In einer zweiten Probe 30 Sekunden lang Schritte alle 480 ms, Pendel jede Sekunde und eine längere Glocke mit Standardausklang überlagern. Im Mixer und im Browser alle Einsätze prüfen. Keine Übersteuerung, keine Aussetzer, kein fünfter gleichzeitiger Effektplatz. Den Test bei 44,1 und 48 kHz ausführen.
 - Vier wirklich gleichzeitige lange Effekte belegen weiterhin vier Plätze. Den bisherigen Überlastfall sowie den unveränderten Ausklang eines Songs mit Delay separat prüfen.
 
-## Übergangslösung in Adventure Chat
+## Historische Übergangslösung mit ChipCadence 0.2.0
 
-Der Client rendert die zehn YAML-Klänge einmal über `renderSong` mit 100 ms Ausklang. `WalkingSounds` verwendet kurze `AudioBufferSourceNode`-Instanzen über einen eigenen GainNode im selben Audiokontext wie das Worklet. Der Effekteregler steuert beide Wege. Musik und Aktionsgeräusche bleiben im ChipCadence-Player.
-
-Nach einem geprüften Release kann Adventure Chat die zehn Klänge über die neue Option spielen und den zusätzlichen PCM-Wiedergabeweg entfernen. Vor dem Umstieg die Tests für Zeitabstand, Varianten, Materialwechsel, Stummschaltung, Audiofehler und gemeinsamen Kontext an der neuen Ausgabegrenze wiederholen. Die Spielregeln für Untergrund und Hörweite bleiben im Spiel.
+Der Client renderte die zehn YAML-Klänge einmal über `renderSong` mit 100 ms Ausklang. `WalkingSounds` verwendete kurze `AudioBufferSourceNode`-Instanzen über einen eigenen GainNode im selben Audiokontext wie das Worklet. Seit 0.3.0 bestimmt das Spiel weiterhin Untergrund und Hörweite. ChipCadence übernimmt die komplette Wiedergabe.

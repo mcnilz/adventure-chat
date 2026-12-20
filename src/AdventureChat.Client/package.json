@@ -15,6 +15,6 @@
   },
   "dependencies": {
     "@microsoft/signalr": "9.0.6",
-    "chipcadence": "https://github.com/mcnilz/ChipCadence/releases/download/v0.2.0/chipcadence-0.2.0.tgz"
+    "chipcadence": "https://github.com/mcnilz/ChipCadence/releases/download/v0.3.0/chipcadence-0.3.0.tgz"
   }
 }
