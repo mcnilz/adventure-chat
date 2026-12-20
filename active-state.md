@@ -1,5 +1,5 @@
 # Aktueller Stand
-Revision 101 · 20.12.2026.
+Revision 102 · 20.12.2026.
 
 ## Vorhanden
 - [x] Gespräch in Spezifikation, Architektur, Autorenformat und Tickets überführt.
@@ -32,6 +32,7 @@ Revision 101 · 20.12.2026.
 - [ ] Git-Repository und endgültiger Projektname festgelegt.
 
 ## Aktive Tickets
+- **[Ticket 39 – Adaptive Musik und Geräusche](.scratch/adventure-chat/issues/39-chipcadence.md) ist ready-for-human.** Commit `d94b3b7`. ChipCadence 0.2.0 über feste GitHub-Release-URL mit npm-Integrität, ohne Archiv im Repository. YAML 1.1.0, sieben Raumvarianten und 13 Effekte. Unverändertes Weltformat 1.16.0, Referenzinhalt 6.0.1. Restore, Typcheck, Client- und Serverbuild, 18 Audiotests und beide Reviews bestanden. Release-Gesamtlauf 273 Server- und 180 Browserfälle, abschließender Nachtest 20 Browserfälle einschließlich vier zusätzlicher Fälle. [Lokale Spielkopie](http://127.0.0.1:53819/) in Chromium mit messbarer Audioausgabe geprüft. Keine akustische Beurteilung. Die menschliche Hörabnahme steht aus.
 - **[Ticket 38 – Gehflächen und Randausgänge](.scratch/adventure-chat/issues/38-reference-walkable-areas.md) ist nach dem Feedback vom 20.12. ready-for-human.** Mit Sol und Terra 36 Ausgänge in 18 Räumen geprüft, 21 Übergänge in zwölf Räumen korrigiert. Commit `005abea`. Referenzwelt 6.0.1, Karten- und Scrollwelt 1.1.1 bei unveränderten Formaten. Typcheck, Clientbuild, 273 Serverprüfungen und alle elf gezielten Chromium-Tests bestanden. Im Debug-Gesamtlauf bestanden 164 von 167 Browserfällen. Die drei Editorfehler traten auch mit dem vorherigen Stand auf und bestanden im Release-Nachtest. [Lokale Prüfkopie mit Einstieg am Hügelpfad](http://127.0.0.1:53816/). Nächster Schritt ist die menschliche Sichtabnahme nach den Schritten im Ticket.
 - **[Ticket 36 – Nachtregatta und Hafenwege](.scratch/adventure-chat/issues/36-gull-mail.md) und [Ticket 35 – Der Schatz des Kapitäns](.scratch/adventure-chat/issues/35-captains-treasure.md) sind ready-for-human.** Nacharbeit zum Nutzerfeedback vom 19.12. mit Sol und Terra, lokaler Commit `2a0ab4d`. Die Regatta verbindet den Wanderpokal in der Truhe mit Idas Brief und dem Startsignal am Kai. Die Rohrpost entfällt. Der Außenweg über den Talblick und die Abkürzung durch die Werkstatt führen in beide Richtungen zum Hafen. Tür und Tor reagieren auf beiden Seiten. Inhalt 6.0.0 bei unverändertem Format 1.16.0. Typcheck, Clientbuild und alle 440 Tests des Abschlusslaufs bestanden (273 Server, 167 Chromium). [Neue lokale Spielkopie](http://127.0.0.1:53814/) mit eigenem Weltzustand. Menschliche Abnahme ausstehend.
 - **[Ticket 37 – TypeScript 7.1.2](.scratch/adventure-chat/issues/37-typescript-7-1.md) ist ready-for-human.** Client-Compiler fest auf 7.1.2 aktualisiert. Lockfile-Restore, Typcheck, Clientbuild und sechs Prüfungen für Spiel und Raumeditor bestanden. Alle 74 JavaScript-Dateien sind bytegleich mit den Ausgaben von 5.8.2. Ein zusätzlicher Werkstatt-Test lief beim Warten auf die Speicherbestätigung zweimal ins Zeitlimit. Im Nachtrag wurde das transitive `ws` auf 7.5.14 aktualisiert. Restore, Typcheck und Build bestanden erneut. `npm audit` meldet null Schwachstellen. Kein Formatbezug. Abnahme ausstehend.
@@ -68,6 +69,8 @@ Revision 101 · 20.12.2026.
 - Ticket 10 ist `done`, ausdrücklich am 04.11.2026 abgenommen („abegnommen“), Implementierungscommit `28e3b7f`. Tickets 01–09 bleiben `done`; dokumentierte Reviewpunkte von Ticket 09 bleiben offen.
 
 ## Nächste Aktion
+In der [Spielkopie mit Audio](http://127.0.0.1:53819/) rechts oben **Ton** öffnen und die [Hör- und Spielschritte aus Ticket 39](.scratch/adventure-chat/issues/39-chipcadence.md#manuelle-abnahme) durchführen. Lokale Rundreise in `.scratch/adventure-chat/evidence/39/audio/tour.wav`. Die [Anleitung](docs/audio.md) beschreibt Versionswechsel und neue Szenen. Bei Feedback zurück zu in-progress, erst nach ausdrücklicher Abnahme auf done.
+
 Die [Nachtregatta](http://127.0.0.1:53814/) mit den aktuellen Schritten zur [Truhe](.scratch/adventure-chat/issues/35-captains-treasure.md#manuelle-abnahme) und zu [Brief, Signal und Hafenwegen](.scratch/adventure-chat/issues/36-gull-mail.md#manuelle-abnahme) prüfen. Die Hafenwege in dieser Kopie ersetzen die ursprüngliche Rückkehr vom Panorama zum Kartenweg aus Ticket 38.
 
 Gehflächen und Raumübergänge in der [Nachtestkopie für Ticket 38](http://127.0.0.1:53812/) anhand der [Prüfschritte](.scratch/adventure-chat/issues/38-reference-walkable-areas.md#manuelle-abnahme) testen und abnehmen.

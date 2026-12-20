@@ -7,14 +7,14 @@ Freigegeben am 20.12.2026 nach dem Abschluss der Randausgänge (Basis db019ef). 
 Keine. Der vorausgehende Chat hat seine Änderungen committed.
 
 ## Status
-in-progress
+ready-for-human · 20.12.2026 · Umsetzung `d94b3b7`. Menschliche Abnahme ausstehend.
 
 ## Acceptance criteria
 - [x] Geprüftes MIT-Release 0.2.0 über feste GitHub-URL mit Lockfile, Restore ohne Skripte und Clientbuild für ES-Module, Import Map, Worklet, Lizenz und Musik. Nach Nutzerkorrektur vom 20.12. kein Archiv im Repository.
 - [x] Eigene Instrumente und Varianten im YAML-Format 1.1.0, gemeinsamer Puls und Leitmotiv, Layer, Marker, Überleitungen, taktgenaue Szenenwechsel, Einschübe und Schleifen.
 - [x] Ein Audioplayer pro Client mit Wiedergabe nach Benutzerinteraktion. Letzter bestätigter Raum gewinnt. Keine Wiederholung durch Snapshot, Wiederverbindung oder fremden Raumwechsel. Nur bestätigte Geräusche und musikalische Ereignisse.
 - [x] Tastaturbedienbare Spielleiste mit zwei Schaltern und Pegeln, lokaler Speicherung und Ressourcenfreigabe. Fehler und Welten ohne Audio lassen das Spiel benutzbar.
-- [ ] CLI, WAV-Proben, Builds, Tests, zwei Reviews, Autorenanleitung, lokaler Commit und Spielkopie mit Höranleitung.
+- [x] CLI, WAV-Proben, Builds, Tests, zwei Reviews, Autorenanleitung, lokaler Commit und Spielkopie mit Höranleitung.
 
 ## Testgrenzen
 Die freigegebenen CLI- und Inhaltsprüfungen decken Validierung, Inspektion, Bundle und Rendern ab. Browser, öffentliche ChipCadence-API und echte Spielkommandos prüfen Spielereignisse, Raumfolge, AudioWorklet, Fehler und Einstellungen. Keine privaten Testzugriffe. Klang, Balance und Langzeiteindruck bleiben Hörabnahme.
@@ -34,6 +34,8 @@ Typcheck, Clientbuild und Release-Serverbuild nach der Umstellung auf GitHub bes
 Der vollständige Release-Lauf bestand mit 273 Server- und 180 Chromium-Fällen (`TestResults/audio39/audio39_*.trx`). Er startete vor Abschluss der Reviewkorrekturen. Der separate Release-Nachtest enthält vier weitere Fälle. Über beide Läufe sind 457 verschiedene Fälle grün. Die Änderungen an drei von der Suite erzeugten älteren Belegbildern wurden zurückgenommen. Diffprüfung ohne Befund. Keine Änderungen unter `schemas`, `worlds` oder `tests/Fixtures`.
 
 ## Manuelle Abnahme
+
+[Die lokale Spielkopie öffnen](http://127.0.0.1:53819/). Die Kopie liegt unter `.scratch/adventure-chat/evidence/39/game`, beim Start PID 100964. Nur auf Loopback, Spielmodus mit eigener Referenzwelt. Alle 121 HTML-, CSS-, JavaScript- und Textdateien stimmen bytegenau mit dem Clientbuild überein. Chromium hat die Lounge betreten und nach Aktivierung ein Worklet und ein messbares Signal nachgewiesen. Keine externen Seitenanfragen oder Seitenfehler beobachtet. Die Prüfsitzung hat die Welt ohne Rätseländerungen wieder verlassen. Lokale Hörprobe in `.scratch/adventure-chat/evidence/39/audio/tour.wav`.
 
 1. In die Referenzwelt eintreten. Unter **Ton** mit geringer Musiklautstärke beginnen. Effekte separat aktivieren und die Lounge-Klingel drücken. Zum Vergleich Musik ausschalten, dann wieder einblenden. Bei Neuladen bleiben beide Pegel gespeichert. Erst nach erneutem Aktivieren darf Ton beginnen.
 2. An der geschlossenen Kapitänstruhe **Ziehen → Drücken → Ziehen → Öffnen** wählen. Nach dem Riegel soll ein kurzer musikalischer Fund folgen. Im zweiten Fenster bleibt die Änderung sichtbar, die Fanfare lokal.
