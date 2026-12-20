@@ -37,6 +37,7 @@ export class AdventureGame implements InteractionEvents {
   public onConnectionStatusChanged?: (status: 'connected' | 'connecting' | 'disconnected') => void;
   public onRoomChanged?: (room: RoomDefinition) => void;
   public onStopped?: () => void;
+  public onLocalMotion?: (foot: Point, moved: boolean, seconds: number) => void;
   public onActionChanged?: (actionText: string) => void;
   public onActionFeedback?: (text: string) => void;
   public onWorldUnavailable?: (message: string) => void;
@@ -297,7 +298,11 @@ export class AdventureGame implements InteractionEvents {
   public update(deltaSeconds: number): void {
     if (deltaSeconds <= 0) return;
 
+    const before = this.character.position;
     updateCharacterMovement(this.character, deltaSeconds);
+    const foot = this.character.position;
+    this.onLocalMotion?.(foot, before.x !== foot.x || before.y !== foot.y,
+      this.connectionStatus === 'connected' && !this.changingRoom && !this.tour.changingRoom ? deltaSeconds : 0);
     for (const remote of this.remotePlayers.values()) updateCharacterMovement(remote, deltaSeconds);
     this.interactions.update();
     this.navigation.update();

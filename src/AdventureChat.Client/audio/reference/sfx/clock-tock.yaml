@@ -1,0 +1,20 @@
+version: "1.1.0"
+kind: song
+title: "clock-tock"
+bpm: 210
+rowsPerBeat: 12
+seed: 859
+gain: 0.12
+instruments:
+  contact: instruments/pendulum.yaml
+tracks:
+  impact:
+    instrument: contact
+patterns:
+  tap:
+    rows: 3
+    tracks:
+      impact:
+        - "0 C5 1 0.72"
+sequence:
+  - tap

@@ -60,6 +60,8 @@ Der Weltkatalog liefert zusätzlich die Inhaltsversion aus dem Manifest. `main.t
 
 `GameAudio` übernimmt den letzten bestätigten Raum aus `RoomState.applySnapshot` einschließlich Führung und Wiederverbindung. Der Player bleibt über Raumwechsel erhalten. `ObjectActionFlow` meldet die Zielwirkung einer eigenen Aktion nur nach endgültiger Bestätigung. Beim Hinsetzen verbindet `PlayerInteractions` den eigenen Auftrag mit dem erstmaligen Eintreffen der gehaltenen Pose in einer neuen Raumrevision. Snapshots und fremde Aktionen lösen keine Geräusche aus. Audio belegt weder ein Hub-Kommando noch einen Serverzustand.
 
+Die Simulation meldet pro Spielschritt, ob sich der eigene Fußpunkt während der Wegberechnung im Client tatsächlich bewegt hat. `WalkingSounds` wählt beim Auftritt das Material in Raumkoordinaten und führt den Sekundentakt der Uhr unabhängig von der Gehbewegung. Die Zuordnung liegt bei `referenceAudio`. ChipCadence 0.2.0 reserviert nach jedem Echtzeiteffekt zwei weitere Sekunden für den Ausklang. Deshalb rendert der Client die kurzen wiederkehrenden Klänge einmalig mit ChipCadence als PCM. Sie laufen über einen eigenen GainNode im selben Audiokontext wie das Worklet. Der Client erzeugt diesen Kontext bei der Aktivierung und schließt ihn zusammen mit dem Player.
+
 ### Weitere Module
 Der Browser-Client ist nach dem Single-Responsibility-Prinzip in saubere, entkoppelte Module gegliedert (siehe auch `docs/agents/coding-standards.md`):
 - `types.ts` & `constants.ts`: Strikte Domänentypen, DTO-Verträge und Konfigurationskonstanten.

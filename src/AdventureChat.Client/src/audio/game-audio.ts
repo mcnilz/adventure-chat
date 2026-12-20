@@ -2,11 +2,14 @@ import type { ResolvedSong } from 'chipcadence';
 import type { BrowserPlayer } from 'chipcadence/browser';
 import type { ConfirmedAction } from '../input/object-action-flow.js';
 import { bindAudioControls } from '../ui/audio-controls.js';
+import type { Point } from '../types.js';
+import { WalkingSounds, walkingEffects, type Soundscape } from './walking-sounds.js';
 
 export interface Soundtrack {
   readonly assets: string;
   readonly scenes: ReadonlySet<string>;
   readonly effects: readonly string[];
+  readonly environment: Soundscape | undefined;
   readonly ui: string;
   action(room: string, action: ConfirmedAction): { sound: string; cue?: string } | undefined;
 }
@@ -24,14 +27,19 @@ export class GameAudio {
   private readonly lifetime = new AbortController();
   private readonly controls = bindAudioControls(levels => this.mix(levels));
   private player?: BrowserPlayer;
+  private activate?: () => BrowserPlayer;
+  private context?: AudioContext;
+  private environmentGain?: GainNode;
   private scene?: string;
   private started = false;
   private playing = false;
   private lastTick = -Infinity;
   private levels = { music: 0, effects: 0 };
   private readonly effects = new Map<string, ResolvedSong>();
+  private readonly walking?: WalkingSounds;
 
   public constructor(private readonly score: Soundtrack) {
+    if (score.environment) this.walking = new WalkingSounds(score.environment);
     window.addEventListener('pagehide', () => this.dispose(), { signal: this.lifetime.signal });
     void this.prepare().catch(this.fail);
   }
@@ -42,7 +50,11 @@ export class GameAudio {
       readSong(this.score.assets + 'rooms.txt', this.lifetime.signal),
       Promise.all(this.score.effects.map(async name => {
         try {
-          this.effects.set(name, await readSong(this.score.assets + name + '.txt', this.lifetime.signal));
+          const effect = await readSong(this.score.assets + name + '.txt', this.lifetime.signal);
+          if (this.walking && walkingEffects.includes(name)) {
+            const { renderSong } = await import('chipcadence');
+            this.walking.add(name, renderSong(effect, { tailSeconds: 0.1, maxVoices: 8 }));
+          } else this.effects.set(name, effect);
         } catch (error) {
           if (!this.lifetime.signal.aborted) console.warn('Geräusch fehlt', name, error);
         }
@@ -50,29 +62,49 @@ export class GameAudio {
     ]);
     if (this.lifetime.signal.aborted) return;
     if (!window.AudioContext || !window.AudioWorkletNode) throw new Error('AudioWorklet fehlt.');
-    this.player = createPlayer({
-      onDiagnostic: diagnostic => console.warn('Audio', diagnostic.message),
-      onState: state => {
-        if (state.status === 'error') this.fail(new Error('AudioWorklet'));
+    this.activate = () => {
+      const context = new AudioContext();
+      this.context = context;
+      if (this.walking) {
+        this.environmentGain = context.createGain();
+        this.environmentGain.connect(context.destination);
       }
-    });
-    this.player.load(song);
-    this.player.setLoop(true);
-    if (this.scene) {
-      this.player.setScene(this.scene);
-      this.controls.ready();
-    }
+      const player = createPlayer({
+        context,
+        onDiagnostic: diagnostic => console.warn('Audio', diagnostic.message),
+        onState: state => {
+          if (state.status === 'error') this.fail(new Error('AudioWorklet'));
+        }
+      });
+      player.load(song);
+      player.setLoop(true);
+      if (this.scene) player.setScene(this.scene);
+      return player;
+    };
+    if (this.scene) this.controls.ready();
   }
 
   public enter(scene: string): void {
+    this.walking?.reset();
     if (this.lifetime.signal.aborted || this.scene === scene) return;
     if (!this.score.scenes.has(scene)) { this.dispose(); return; }
     this.scene = scene;
-    if (!this.player) return;
+    if (!this.player) {
+      if (this.activate) this.controls.ready();
+      return;
+    }
     try {
       this.player.setScene(scene);
-      if (!this.started) this.controls.ready();
     } catch (error) { this.fail(error); }
+  }
+
+  public advance(foot: Point, moved: boolean, seconds: number): void {
+    if (!this.walking || !this.environmentGain || !this.scene || !this.playing || this.lifetime.signal.aborted) return;
+    if (!this.levels.effects || document.hidden || !seconds || this.context?.state !== 'running') {
+      this.walking.reset();
+      return;
+    }
+    this.walking.advance(this.scene, foot, moved, seconds, this.environmentGain);
   }
 
   public action(action: ConfirmedAction): void {
@@ -103,9 +135,12 @@ export class GameAudio {
   }
 
   private mix({ music, effects }: { music: number; effects: number }): void {
-    if (!this.player || this.lifetime.signal.aborted) return;
+    if (!this.activate || this.lifetime.signal.aborted) return;
     try {
       this.levels = { music, effects };
+      if (!this.player && !music && !effects) return;
+      this.player ??= this.activate();
+      if (this.environmentGain) this.environmentGain.gain.value = effects;
       this.player.setMusicGain(music);
       this.player.setSfxGain(effects);
       if (!this.started && (music || effects)) {
@@ -126,6 +161,7 @@ export class GameAudio {
     if (this.lifetime.signal.aborted) return;
     this.lifetime.abort();
     void this.player?.dispose().catch(error => console.warn('Audio', error));
+    if (this.context && this.context.state !== 'closed') void this.context.close().catch(error => console.warn('Audio', error));
   }
 
   public dispose(): void {

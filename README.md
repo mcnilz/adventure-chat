@@ -58,6 +58,8 @@ dotnet run --project src\AdventureChat.Server\AdventureChat.Server.csproj
 Browser öffnen: `http://localhost:5000` (oder angezeigte Portadresse).
 
 In der aktuellen Referenzwelt öffnet **Ton** rechts oben den Mixer. Musik und Soundeffekte sind anfangs ausgeschaltet. Beim nächsten Besuch übernimmt **Ton aktivieren** die gespeicherten Pegel und Schalter. Audio benötigt localhost oder HTTPS. Ohne Audio bleiben Laufen und Chat verfügbar.
+
+Mit **Soundeffekte** hörst du deine eigenen Schritte. Auf dem Waldweg führt kurz vor dem Wegweiser eine schmale Lücke zwischen violetten Blumen und Fels vom Pflaster ins Gras. In der Lounge hörst du die Pendeluhr, wenn du hinter dem Tisch zwischen Bar und Sofa stehst.
 Die gesamte Spieloberfläche einschließlich Chat passt sich bei kleinen Fenstern proportional an Breite und Höhe an. „Auf Fenstergröße“ oben rechts erlaubt zusätzlich das Vergrößern auf die verfügbare Browserfläche; „Normalgröße“ begrenzt wieder auf die bisherige Breite. Beide Modi passen sich bei Fenster- und Raumwechseln automatisch an; die Auswahl gilt bis zum Neuladen der Seite.
 Ohne Weltparameter startet automatisch die Referenzwelt mit Lounge, Garten, Werkstatt, Hafen und den drei Wegen über den Hügel. Das gilt auch beim Start der gebauten Anwendung. Im Projekt verwendet der Autorenmodus `worlds/reference`. Außerhalb des Projekts nutzt er die mitgelieferte Weltkopie. Explizite `World:Root`-/`World:Roots`-Angaben haben Vorrang. Ein ausdrücklich gesetztes `Content:Root` verwendet weiterhin den bisherigen Legacy-Inhaltsmodus.
 Mit URL-Parametern direkt einsteigen: `http://localhost:5000?name=Guybrush&room=lounge`
@@ -125,7 +127,7 @@ Zum Prüfen der Verdeckung hinter den großen Tisch laufen: Lounge ungefähr (33
 
 Lounge und Garten verwenden 640 × 360 Pixel und 128 Pixel hohe Figurenrahmen. Die Werkstatt zeigt die Figuren aus größerer Entfernung mit 64 Pixeln Rahmenhöhe. Alle vier spielbaren Figuren starten mit einem Schritt und stellen beim Anhalten die Füße nebeneinander. In der Kartenansicht verwenden sie eigene Bilder aus der Vogelperspektive.
 
-Die Referenzwelt hat die Inhaltsversion 6.0.1 und nutzt das Weltformat 1.16.0. Die gelieferten Figuren- und Raumoriginale bleiben erhalten. [Bildherkunft und Bearbeitungen](worlds/reference/ART-PROVENANCE.md) beschreiben die verwendeten Spielgrafiken und die Unterschiede zum ursprünglichen [Design Guide](worlds/reference/design-guide/index.html).
+Die Referenzwelt hat die Inhaltsversion 6.1.0 und nutzt das Weltformat 1.16.0. Die gelieferten Figuren- und Raumoriginale bleiben erhalten. [Bildherkunft und Bearbeitungen](worlds/reference/ART-PROVENANCE.md) beschreiben die verwendeten Spielgrafiken und die Unterschiede zum ursprünglichen [Design Guide](worlds/reference/design-guide/index.html).
 
 Bei konfigurierten Weltpaketen erscheint im Spiel und im lokalen Editor zuerst die Weltwahl, auch bei nur einer Welt. Im Spiel führt „Zur Weltwahl“ aus der Sitzung zurück; anschließend lässt sich eine andere Welt betreten. Nach einem Verbindungsabbruch erfolgt der frische Eintritt in die zuletzt gewählte Welt am Start-Spawn. Ist diese Welt nicht mehr verfügbar, erscheint die Auswahl erneut. Bei Verbindungsverlust werden in diesem Modus keine lokalen Ersatzbewegungen berechnet.
 

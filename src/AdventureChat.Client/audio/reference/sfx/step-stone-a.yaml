@@ -1,0 +1,21 @@
+version: "1.1.0"
+kind: song
+title: "step-stone-a"
+bpm: 210
+rowsPerBeat: 12
+seed: 821
+gain: 0.36
+instruments:
+  contact: instruments/stone-step.yaml
+tracks:
+  impact:
+    instrument: contact
+patterns:
+  tap:
+    rows: 6
+    tracks:
+      impact:
+        - "0 C3 2 0.72"
+        - "2 C3 2 0.24"
+sequence:
+  - tap

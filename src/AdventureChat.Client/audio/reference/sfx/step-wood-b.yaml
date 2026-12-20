@@ -1,0 +1,20 @@
+version: "1.1.0"
+kind: song
+title: "step-wood-b"
+bpm: 210
+rowsPerBeat: 12
+seed: 817
+gain: 0.23
+instruments:
+  contact: instruments/timber.yaml
+tracks:
+  impact:
+    instrument: contact
+patterns:
+  tap:
+    rows: 5
+    tracks:
+      impact:
+        - "0 D3 2 0.65"
+sequence:
+  - tap

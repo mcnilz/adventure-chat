@@ -1,0 +1,21 @@
+version: "1.1.0"
+kind: song
+title: "step-earth-a"
+bpm: 210
+rowsPerBeat: 12
+seed: 839
+gain: 0.29
+instruments:
+  contact: instruments/earth-step.yaml
+tracks:
+  impact:
+    instrument: contact
+patterns:
+  tap:
+    rows: 5
+    tracks:
+      impact:
+        - "0 D3 2 0.82"
+        - "2 D3 1 0.35"
+sequence:
+  - tap

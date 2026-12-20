@@ -1,0 +1,18 @@
+version: "1.1.0"
+kind: instrument
+name: "Clock escapement"
+oscillators:
+  - wave: triangle
+    gain: 0.54
+  - wave: noise
+    gain: 0.53
+ampEnvelope:
+  attack: 0.002
+  decay: 0.021
+  sustain: 0.02
+  release: 0.012
+filter:
+  type: bandpass
+  cutoffHz: 1580
+  q: 1.1
+gain: 0.84

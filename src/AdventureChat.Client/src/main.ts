@@ -34,6 +34,7 @@ async function initialize(): Promise<void> {
   const score = referenceAudio(worlds.find(world => world.id === worldId));
   const audio = score && new GameAudio(score);
   game.onStopped = () => audio?.dispose();
+  if (audio) game.onLocalMotion = (foot, moved, seconds) => audio.advance(foot, moved, seconds);
   game.onObjectActionConfirmed = action => audio?.action(action);
   window.__ADVENTURE_GAME__ = game;
 

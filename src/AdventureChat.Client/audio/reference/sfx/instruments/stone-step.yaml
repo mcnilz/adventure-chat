@@ -1,0 +1,22 @@
+version: "1.1.0"
+kind: instrument
+name: "Soft leather sole on paving"
+oscillators:
+  - wave: noise
+    gain: 0.96
+ampEnvelope:
+  attack: 0.008
+  decay: 0.043
+  sustain: 0.12
+  release: 0.027
+filter:
+  type: lowpass
+  cutoffHz: 470
+  q: 0.58
+filterEnvelope:
+  amount: 520
+  attack: 0.006
+  decay: 0.028
+  sustain: 0.06
+  release: 0.018
+gain: 0.9

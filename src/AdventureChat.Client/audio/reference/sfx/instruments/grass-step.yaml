@@ -1,0 +1,22 @@
+version: "1.1.0"
+kind: instrument
+name: "Grass brushing against a shoe"
+oscillators:
+  - wave: noise
+    gain: 0.93
+ampEnvelope:
+  attack: 0.015
+  decay: 0.045
+  sustain: 0.12
+  release: 0.024
+filter:
+  type: bandpass
+  cutoffHz: 1720
+  q: 0.75
+filterEnvelope:
+  amount: 1450
+  attack: 0.006
+  decay: 0.042
+  sustain: 0.04
+  release: 0.017
+gain: 0.94

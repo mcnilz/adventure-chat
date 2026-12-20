@@ -14,7 +14,7 @@ public class ReferenceTourArtTests
     {
         var world = LoadWorld();
         Assert.That(world.FormatVersion, Is.EqualTo("1.16.0"));
-        Assert.That(world.ContentVersion, Is.EqualTo("6.0.1"));
+        Assert.That(world.ContentVersion, Is.EqualTo("6.1.0"));
         Assert.That(world.Characters.Where(c => !c.NpcOnly).Select(c => c.Id),
             Is.EqualTo(new[] { "mara", "bruno", "tilda", "joris" }));
         Assert.That(world.Characters.Where(c => c.NpcOnly).Select(c => c.Id),
@@ -41,8 +41,8 @@ public class ReferenceTourArtTests
     private static IEnumerable<TestCaseData> TourRoutes()
     {
         yield return new TestCaseData("tour-map",
-            new Point2D[] { new(140, 310), new(64, 182), new(330, 220), new(650, 90), new(900, 230), new(940, 220), new(1100, 165), new(1278, 198), new(180, 358) },
-            new Point2D[] { new(195, 125), new(493, 125), new(930, 165), new(900, 175), new(630, 250), new(1155, 280), new(200, 220), new(100, 325) });
+            new Point2D[] { new(140, 310), new(64, 182), new(330, 220), new(650, 90), new(900, 230), new(940, 220), new(1068, 80), new(1068, 110), new(1068, 145), new(1100, 165), new(1278, 198), new(180, 358) },
+            new Point2D[] { new(195, 125), new(493, 125), new(930, 165), new(900, 175), new(630, 250), new(1155, 280), new(200, 220), new(100, 325), new(1020, 120), new(1040, 110), new(1125, 100), new(1200, 110) });
         yield return new TestCaseData("tour-depth",
             new Point2D[] { new(2, 267), new(100, 300), new(320, 240), new(320, 140), new(370, 140), new(570, 285), new(638, 270) },
             new Point2D[] { new(2, 288), new(638, 292), new(100, 180), new(325, 108), new(500, 180) });

@@ -5,6 +5,8 @@ MVP abgenommen. Der tatsächliche Umsetzungsstand steht in active-state.md. Tick
 
 [Ticket 39](.scratch/adventure-chat/issues/39-chipcadence.md) ergänzt im Spiel eine freiwillig aktivierte lokale Tonspur. Ein gemeinsames Stück mit sieben Raumvarianten begleitet die Referenzwelt. Bestätigte eigene Handlungen lösen Geräusche und kurze musikalische Einschübe aus. Musik und Effekte haben getrennte gespeicherte Einstellungen. Verbindungswiederherstellung, fremde Aktionen und Audioausfälle dürfen den Spielablauf nicht beeinträchtigen. Es gibt keine Sprachübertragung und keinen Musikeditor.
 
+Eigene Schritte klingen je nach Untergrund am aktuellen Fußpunkt unterschiedlich. Der Klang kann auch innerhalb eines Raums wechseln, etwa vom Pflaster auf das Gras am Waldweg. Die Pendeluhr der Lounge tickt nur aus der Nähe. Schritte und Uhr bleiben leise und folgen den Soundeffekt-Einstellungen. Fremde Figuren und NPCs lösen keine Schritte aus. Die Zuordnung gehört zum Soundtrack der Referenzwelt.
+
 ## Problem Statement
 Ein gewöhnliches Chatfenster vermittelt keinen gemeinsamen Ort. Der Benutzer möchte sich mit anderen Personen in einer Welt im Stil klassischer Lucasfilm-Adventures treffen, mit Figuren bewegen und schreiben können.
 

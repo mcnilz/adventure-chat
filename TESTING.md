@@ -19,6 +19,8 @@ Automatisierung für fachliche Regeln und Mehrbenutzerzustand; manuelle Prüfung
 
 ## Kritische Szenarien
 
+Für den bestätigten Nachtrag zu Ticket 39 prüft `AudioEnvironmentTests` die tatsächlichen Web-Audio-Starts im gemeinsamen Kontext, vergleicht Samples mit ChipCadence-Renderings der veröffentlichten Dateien und misst die Zeitabstände. Die Materialwechsel erfolgen per Canvas-Klick auf dem Waldweg und am Hügelpfad. Zwei Browser prüfen die lokale Begrenzung. `ReferenceTourArtTests` prüft den Zugang zur Wiese und ausgesparte Kulissen. Die Klangbalance erfordert weiterhin eine Hörprobe.
+
 Ticket 39 verwendet die freigegebenen öffentlichen ChipCadence- und Browsergrenzen. `npm --prefix src/AdventureChat.Client run test:audio` prüft YAML, PCM, Szenenwechsel, Marker, Takt, Einschübe und Schleifen im öffentlichen Mixer. `GameAudioTests` und `AudioControlsTests` prüfen das ausgelieferte Spiel mit echten Serverkommandos, zwei Browsern, Wiederverbindung, schneller Folge von Raumsnapshots und Fehlerfällen. Die Testseite beobachtet den öffentlichen Player und das Signal über einen Web-Audio-Analyser. Der Anwendungscode braucht keine Testzugriffe. Klangfarbe, Lautheitsempfinden, Übergänge auf Lautsprechern und der Eindruck nach vielen Schleifen erfordern eine Hörprobe.
 
 Für Ticket 18 am 09.11.2026 mit „ja genau“ bestätigt: bestehende öffentliche Browser-/Canvasgrenze für Gesamtoberfläche bei 1280×480, 640×360, 800×900 und 1920×1080. Sichtbare Außenkanten, proportionaler Maßstab, Standardbegrenzung, Umschalten und Resize in beiden Modi, reale Klickbewegung, Chat und Raumwechsel; bestehende Scrolltests als Regression. Lesbarkeit und Pixelartwirkung bleiben menschliche Sichtabnahme. Keine zusätzliche Test-API und keine Änderung der Formatgrenzen.

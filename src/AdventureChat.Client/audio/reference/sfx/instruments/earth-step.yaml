@@ -1,0 +1,18 @@
+version: "1.1.0"
+kind: instrument
+name: "Packed earth under a shoe"
+oscillators:
+  - wave: sine
+    gain: 0.36
+  - wave: noise
+    gain: 0.94
+ampEnvelope:
+  attack: 0.007
+  decay: 0.048
+  sustain: 0.07
+  release: 0.022
+filter:
+  type: lowpass
+  cutoffHz: 680
+  q: 0.76
+gain: 0.9

@@ -1,0 +1,20 @@
+version: "1.1.0"
+kind: song
+title: "clock-tick"
+bpm: 210
+rowsPerBeat: 12
+seed: 857
+gain: 0.12
+instruments:
+  contact: instruments/pendulum.yaml
+tracks:
+  impact:
+    instrument: contact
+patterns:
+  tap:
+    rows: 3
+    tracks:
+      impact:
+        - "0 F5 1 0.76"
+sequence:
+  - tap

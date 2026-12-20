@@ -16,7 +16,7 @@ public class WorldPackageTests
         Assert.That(worlds, Does.Contain("reference"));
         using var catalog = System.Text.Json.JsonDocument.Parse(worlds);
         Assert.That(catalog.RootElement.EnumerateArray().Single(w => w.GetProperty("id").GetString() == "reference")
-            .GetProperty("contentVersion").GetString(), Is.EqualTo("6.0.1"));
+            .GetProperty("contentVersion").GetString(), Is.EqualTo("6.1.0"));
         var room = await client.GetStringAsync("/api/worlds/reference/rooms/lounge");
         Assert.That(room, Does.Contain("lounge-runtime.png"));
         await app.StopAsync();

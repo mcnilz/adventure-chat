@@ -1,0 +1,21 @@
+version: "1.1.0"
+kind: song
+title: "step-grass-b"
+bpm: 210
+rowsPerBeat: 12
+seed: 829
+gain: 0.38
+instruments:
+  contact: instruments/grass-step.yaml
+tracks:
+  impact:
+    instrument: contact
+patterns:
+  tap:
+    rows: 6
+    tracks:
+      impact:
+        - "0 F3 2 0.59"
+        - "2 F3 1 0.43"
+sequence:
+  - tap

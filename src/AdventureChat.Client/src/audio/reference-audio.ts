@@ -1,5 +1,24 @@
 import type { WorldSummary } from '../ui/world-picker.js';
 import type { Soundtrack } from './game-audio.js';
+import { walkingEffects, type Soundscape } from './walking-sounds.js';
+
+// Coordinates are room pixels, independent of scrolling and perspective.
+const soundscape: Soundscape = {
+  surface(room, { x, y }) {
+    switch (room) {
+      case 'lounge':
+      case 'workshop':
+      case 'harbour': return 'wood';
+      case 'tour-map':
+        return x >= 1028 && x <= 1102 && y < 150 - (x - 1028) * 0.18 ? 'grass' : 'stone';
+      case 'tour-depth':
+        return x >= 212 && x <= 390 && y < 290 ? 'stone' : 'earth';
+      default: return 'stone';
+    }
+  },
+  // The foot of the wall directly below the pendulum, behind the table.
+  nearClock: (room, { x, y }) => room === 'lounge' && (x - 288) ** 2 + (y - 222) ** 2 <= 72 ** 2
+};
 
 const effects = ['door-open', 'door-close', 'gate-open', 'gate-close', 'wood', 'switch',
   'bell', 'paper', 'success', 'horn-short', 'signal', 'ui', 'sit'] as const;
@@ -37,11 +56,13 @@ const actions: Record<string, Record<string, Accent>> = {
 };
 
 export function referenceAudio(world?: WorldSummary): Soundtrack | undefined {
-  if (world?.id !== 'reference' || world.contentVersion !== '6.0.1') return undefined;
+  if (world?.id !== 'reference' || (world.contentVersion !== '6.0.1' && world.contentVersion !== '6.1.0')) return undefined;
+  const environment = world.contentVersion === '6.1.0' ? soundscape : undefined;
   return {
     assets: '/js/audio-assets/reference/',
     scenes: new Set(['lounge', 'garden', 'workshop', 'harbour', 'tour-map', 'tour-depth', 'tour-combined']),
-    effects,
+    effects: environment ? [...effects, ...walkingEffects] : effects,
+    environment,
     ui: 'ui',
     action: (room, { objectId, actionId, targetState }): Accent | undefined => {
       if (room === 'workshop' && objectId === 'chair' && actionId === 'sit') return { sound: 'sit' };

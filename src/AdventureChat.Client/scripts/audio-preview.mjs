@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
-import { createAudioMixer, encodeWav16, inspectSong, loadSong } from 'chipcadence';
+import { createAudioMixer, encodeWav16, inspectSong, loadSong, renderSong } from 'chipcadence';
 
 // The CLI renders the base arrangement. Select scenes through the public mixer for room previews.
 const output = resolve(process.argv[2] ?? '../../.scratch/adventure-chat/evidence/39/audio');
@@ -28,6 +28,25 @@ for (const name of ['rooms.yaml', ...effects.map(file => 'sfx/' + file)]) {
 const score = await loadSong(await readFile(join(output, 'rooms.yaml'), 'utf8'));
 if (!score.ok) throw new Error(JSON.stringify(score.diagnostics));
 const sampleRate = 48000;
+
+// Audition the quiet details in isolation, at their relative in-game levels.
+const walk = new Float32Array(12 * sampleRate);
+const walkRight = new Float32Array(walk.length);
+async function clip(seconds, name) {
+  const song = await loadSong(await readFile(join(output, name + '.yaml'), 'utf8'));
+  if (!song.ok) throw new Error(JSON.stringify(song.diagnostics));
+  const audio = renderSong(song.value, { sampleRate, tailSeconds: 0.1, maxVoices: 8 });
+  walk.set(audio.left, Math.round(seconds * sampleRate));
+  walkRight.set(audio.right, Math.round(seconds * sampleRate));
+}
+for (const [index, surface] of ['wood', 'stone', 'grass', 'earth'].entries()) {
+  for (let i = 0; i < 4; i++) {
+    await clip(0.25 + 0.48 * (index * 4 + i), `step-${surface}-${i % 2 ? 'b' : 'a'}`);
+  }
+}
+for (let i = 0; i < 4; i++) await clip(8.25 + i, i % 2 ? 'clock-tock' : 'clock-tick');
+await writeFile(join(output, 'footsteps.wav'), encodeWav16(sampleRate, walk, walkRight));
+
 async function save(name, mixer, left, right) {
   let peak = 0;
   for (let i = 0; i < left.length; i++) peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
