@@ -6,14 +6,15 @@ size: { width: 640, height: 360 }
 actorHeight: 128
 spawns:
   - { id: entry, position: { x: 86, y: 297 } }
-  - { id: from-panorama, position: { x: 74, y: 335 } }
+  - { id: from-panorama, position: { x: 58, y: 335 } }
 walkable:
   - id: pier
-    points: [{ x: 25, y: 269 }, { x: 615, y: 269 }, { x: 615, y: 349 }, { x: 25, y: 349 }]
+    points: [{ x: 0, y: 269 }, { x: 615, y: 269 }, { x: 615, y: 349 }, { x: 0, y: 349 }]
 exits:
   - id: to-panorama
-    position: { x: 42, y: 328 }
-    radius: 18
+    position: { x: 16, y: 328 }
+    radius: 14
+    bounds: { x: 0, y: 310, width: 32, height: 36 }
     label: Talblick
     target: { room: tour-combined, spawn: right }
   - id: to-workshop

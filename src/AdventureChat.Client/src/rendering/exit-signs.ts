@@ -57,7 +57,9 @@ export function drawExitSigns(ctx: CanvasRenderingContext2D, room: RoomDefinitio
     ctx.save();
     if (highlighted) drawLabel(ctx, exit.label?.trim() || exit.targetRoomId, x, y, left, right, !exit.bounds && y + 34 <= room.height);
     ctx.translate(x, y);
-    drawArrow(ctx, anchor.x < room.width / 2, highlighted);
+    const bottomExit = exit.bounds && exit.bounds.y + exit.bounds.height === room.height;
+    if (bottomExit) ctx.rotate(Math.PI / 2);
+    drawArrow(ctx, !bottomExit && anchor.x < room.width / 2, highlighted);
     ctx.restore();
   }
 }

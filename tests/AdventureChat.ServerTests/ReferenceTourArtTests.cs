@@ -14,7 +14,7 @@ public class ReferenceTourArtTests
     {
         var world = LoadWorld();
         Assert.That(world.FormatVersion, Is.EqualTo("1.16.0"));
-        Assert.That(world.ContentVersion, Is.EqualTo("6.0.0"));
+        Assert.That(world.ContentVersion, Is.EqualTo("6.0.1"));
         Assert.That(world.Characters.Where(c => !c.NpcOnly).Select(c => c.Id),
             Is.EqualTo(new[] { "mara", "bruno", "tilda", "joris" }));
         Assert.That(world.Characters.Where(c => c.NpcOnly).Select(c => c.Id),
@@ -41,11 +41,11 @@ public class ReferenceTourArtTests
     private static IEnumerable<TestCaseData> TourRoutes()
     {
         yield return new TestCaseData("tour-map",
-            new Point2D[] { new(140, 310), new(64, 182), new(330, 220), new(650, 90), new(900, 230), new(940, 220), new(1100, 165), new(1220, 180) },
+            new Point2D[] { new(140, 310), new(64, 182), new(330, 220), new(650, 90), new(900, 230), new(940, 220), new(1100, 165), new(1278, 198), new(180, 358) },
             new Point2D[] { new(195, 125), new(493, 125), new(930, 165), new(900, 175), new(630, 250), new(1155, 280), new(200, 220), new(100, 325) });
         yield return new TestCaseData("tour-depth",
-            new Point2D[] { new(100, 300), new(320, 240), new(320, 140), new(370, 140), new(570, 285) },
-            new Point2D[] { new(100, 180), new(325, 108), new(500, 180) });
+            new Point2D[] { new(2, 267), new(100, 300), new(320, 240), new(320, 140), new(370, 140), new(570, 285), new(638, 270) },
+            new Point2D[] { new(2, 288), new(638, 292), new(100, 180), new(325, 108), new(500, 180) });
         yield return new TestCaseData("tour-combined",
             new Point2D[] { new(245, 298), new(237, 248), new(165, 227), new(215, 140), new(319, 70), new(600, 325), new(1060, 222), new(1000, 117), new(922, 73), new(1090, 300) },
             new Point2D[] { new(170, 290), new(225, 224), new(225, 300), new(245, 309), new(393, 69), new(600, 200), new(400, 180), new(850, 160), new(960, 209), new(1009, 231), new(1105, 302), new(1130, 300) });
@@ -53,13 +53,13 @@ public class ReferenceTourArtTests
             new Point2D[] { new(203, 289), new(330, 258), new(572, 244) },
             new Point2D[] { new(202, 269) });
         yield return new TestCaseData("garden",
-            new Point2D[] { new(65, 289), new(472, 289), new(540, 330) },
+            new Point2D[] { new(65, 289), new(472, 289), new(540, 330), new(638, 330) },
             new Point2D[] { new(137, 267), new(330, 303) });
         yield return new TestCaseData("workshop",
             new Point2D[] { new(49, 118), new(370, 108), new(590, 322) },
             new Point2D[] { new(25, 343), new(622, 313) });
         yield return new TestCaseData("harbour",
-            new Point2D[] { new(66, 284), new(320, 300), new(610, 318) },
+            new Point2D[] { new(2, 328), new(66, 284), new(320, 300), new(610, 318) },
             new Point2D[] { new(320, 253), new(546, 260) });
     }
 

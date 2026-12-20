@@ -13,8 +13,8 @@
     {
       "id": "entry",
       "position": {
-        "x": 100,
-        "y": 300
+        "x": 56,
+        "y": 282
       }
     },
     {
@@ -30,8 +30,12 @@
       "id": "path",
       "points": [
         {
+          "x": 0,
+          "y": 255
+        },
+        {
           "x": 40,
-          "y": 267
+          "y": 264
         },
         {
           "x": 97,
@@ -166,7 +170,15 @@
           "y": 263
         },
         {
-          "x": 625,
+          "x": 640,
+          "y": 260
+        },
+        {
+          "x": 640,
+          "y": 278
+        },
+        {
+          "x": 607,
           "y": 291
         },
         {
@@ -198,8 +210,16 @@
           "y": 313
         },
         {
-          "x": 40,
-          "y": 307
+          "x": 64,
+          "y": 298
+        },
+        {
+          "x": 28,
+          "y": 281
+        },
+        {
+          "x": 0,
+          "y": 273
         }
       ]
     }
@@ -208,10 +228,16 @@
     {
       "id": "back",
       "position": {
-        "x": 100,
-        "y": 300
+        "x": 16,
+        "y": 268
       },
-      "radius": 25,
+      "radius": 14,
+      "bounds": {
+        "x": 0,
+        "y": 253,
+        "width": 32,
+        "height": 30
+      },
       "label": "Waldweg",
       "target": {
         "room": "tour-map",
@@ -221,10 +247,16 @@
     {
       "id": "next",
       "position": {
-        "x": 570,
-        "y": 285
+        "x": 624,
+        "y": 272
       },
-      "radius": 25,
+      "radius": 14,
+      "bounds": {
+        "x": 608,
+        "y": 257,
+        "width": 32,
+        "height": 30
+      },
       "label": "Talblick",
       "target": {
         "room": "tour-combined",
@@ -243,5 +275,5 @@
     }
   },
   "obstacles": [],
-  "notes": "Unterer Steinpfad und Treppe bis zum oberen Absatz. Anschlüsse bei (100,300) und (570,285). Geländer, Lampenpfosten und Böschung bleiben ausgespart."
+  "notes": "Unterer Steinpfad und Treppe bis zum oberen Absatz. Am linken Bildrand geht es zum Waldweg, am rechten zum Talblick. Geländer, Lampenpfosten und Böschung bleiben ausgespart."
 }

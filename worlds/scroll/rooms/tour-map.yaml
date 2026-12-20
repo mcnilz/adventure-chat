@@ -39,6 +39,22 @@
         },
         {
           "x": 1260,
+          "y": 235
+        },
+        {
+          "x": 1280,
+          "y": 235
+        },
+        {
+          "x": 1280,
+          "y": 330
+        },
+        {
+          "x": 1260,
+          "y": 330
+        },
+        {
+          "x": 1260,
           "y": 340
         },
         {
@@ -52,10 +68,16 @@
     {
       "id": "back",
       "position": {
-        "x": 100,
+        "x": 36,
         "y": 325
       },
-      "radius": 25,
+      "radius": 14,
+      "bounds": {
+        "x": 20,
+        "y": 310,
+        "width": 32,
+        "height": 30
+      },
       "label": "Zurück",
       "target": {
         "room": "gallery",
@@ -65,10 +87,16 @@
     {
       "id": "next",
       "position": {
-        "x": 1180,
-        "y": 325
+        "x": 1264,
+        "y": 315
       },
-      "radius": 25,
+      "radius": 14,
+      "bounds": {
+        "x": 1248,
+        "y": 300,
+        "width": 32,
+        "height": 30
+      },
       "label": "Hügelpfad",
       "target": {
         "room": "tour-depth",

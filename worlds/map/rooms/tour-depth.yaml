@@ -30,8 +30,16 @@
       "id": "path",
       "points": [
         {
-          "x": 40,
+          "x": 20,
           "y": 340
+        },
+        {
+          "x": 20,
+          "y": 310
+        },
+        {
+          "x": 75,
+          "y": 310
         },
         {
           "x": 285,
@@ -42,7 +50,15 @@
           "y": 130
         },
         {
-          "x": 600,
+          "x": 565,
+          "y": 310
+        },
+        {
+          "x": 620,
+          "y": 310
+        },
+        {
+          "x": 620,
           "y": 340
         }
       ]
@@ -52,10 +68,16 @@
     {
       "id": "back",
       "position": {
-        "x": 100,
+        "x": 36,
         "y": 325
       },
-      "radius": 25,
+      "radius": 14,
+      "bounds": {
+        "x": 20,
+        "y": 310,
+        "width": 32,
+        "height": 30
+      },
       "label": "Zurück",
       "target": {
         "room": "tour-map",
@@ -65,10 +87,16 @@
     {
       "id": "next",
       "position": {
-        "x": 540,
+        "x": 604,
         "y": 325
       },
-      "radius": 25,
+      "radius": 14,
+      "bounds": {
+        "x": 588,
+        "y": 310,
+        "width": 32,
+        "height": 30
+      },
       "label": "Weiter",
       "target": {
         "room": "tour-combined",

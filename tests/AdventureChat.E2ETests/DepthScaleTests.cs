@@ -110,18 +110,48 @@ public class DepthScaleTests
         Assert.That(await a.EvaluateAsync<double>(measure, false), Is.EqualTo(32));
         Assert.That(await b.EvaluateAsync<double>(measure, true), Is.EqualTo(32));
         await a.ScreenshotAsync(new() { Path = Path.Combine(TestContext.CurrentContext.WorkDirectory, "depth-combined-back.png") });
-        await Walk(a, 1180, 325);
+        await Walk(a, 1244, 325);
         Assert.That(await a.EvaluateAsync<double>(measure, false), Is.EqualTo(64));
         await a.FillAsync("#chat-input", "Auf dem Hügel"); await a.PressAsync("#chat-input", "Enter");
         await b.WaitForFunctionAsync("window.__ADVENTURE_GAME__.chatMessages.some(m=>m.text==='Auf dem Hügel')");
         await a.ScreenshotAsync(new() { Path = Path.Combine(TestContext.CurrentContext.WorkDirectory, "depth-combined-front.png") });
-        Assert.That(await a.EvaluateAsync<bool>("window.__ADVENTURE_GAME__.changeRoom('next')"), Is.True);
+        await DynamicNavigationTests.ClickCanvas(a, 618, 325);
         await a.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.id==='tour-map'");
-        await Walk(a, 1180, 325);
-        Assert.That(await a.EvaluateAsync<bool>("window.__ADVENTURE_GAME__.changeRoom('next')"), Is.True);
+        await Walk(a, 1264, 315);
+        await DynamicNavigationTests.ClickCanvas(a, 638, 315);
         await a.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.id==='tour-depth'");
         await Walk(a, 320, 140); await Walk(a, 540, 325);
         await a.ScreenshotAsync(new() { Path = Path.Combine(TestContext.CurrentContext.WorkDirectory, "depth-room.png") });
+        await DynamicNavigationTests.ClickCanvas(a, 618, 325);
+        await a.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.id==='tour-combined'");
+        await DynamicNavigationTests.ClickCanvas(a, 22, 325);
+        await a.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.id==='tour-depth'");
+    }
+
+    [Test]
+    public async Task CurrentMapWorld_ConnectsPaintedDoorsAndPathEnds()
+    {
+        await using var server = CreateDemoServer("map");
+        await server.StartAsync();
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
+        var page = await browser.NewPageAsync();
+        await page.GotoAsync(server.BaseUrl);
+        await page.ClickAsync("#world-enter");
+        await page.WaitForFunctionAsync("window.__ADVENTURE_GAME__?.connectionStatus==='connected'");
+
+        async Task Follow(int x, int y, string room)
+        {
+            await DynamicNavigationTests.ClickCanvas(page, x, y);
+            await page.WaitForFunctionAsync("id => window.__ADVENTURE_GAME__.room.id === id", room);
+        }
+
+        await Follow(65, 300, "lounge");
+        await Follow(570, 130, "map");
+        await Follow(570, 300, "garden");
+        await Follow(420, 358, "tour-map");
+        await Follow(22, 325, "garden");
+        await Follow(60, 130, "map");
     }
 
     [Test]

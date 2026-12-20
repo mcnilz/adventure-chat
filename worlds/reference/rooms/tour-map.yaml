@@ -174,11 +174,11 @@
           "y": 177
         },
         {
-          "x": 1274,
+          "x": 1280,
           "y": 181
         },
         {
-          "x": 1274,
+          "x": 1280,
           "y": 216
         },
         {
@@ -307,11 +307,11 @@
         },
         {
           "x": 236,
-          "y": 351
+          "y": 360
         },
         {
           "x": 137,
-          "y": 351
+          "y": 360
         },
         {
           "x": 122,
@@ -344,10 +344,16 @@
     {
       "id": "back",
       "position": {
-        "x": 140,
-        "y": 310
+        "x": 180,
+        "y": 344
       },
-      "radius": 25,
+      "radius": 14,
+      "bounds": {
+        "x": 156,
+        "y": 328,
+        "width": 48,
+        "height": 32
+      },
       "label": "Tavernen-Garten",
       "target": {
         "room": "garden",
@@ -357,10 +363,16 @@
     {
       "id": "next",
       "position": {
-        "x": 1220,
-        "y": 180
+        "x": 1264,
+        "y": 198
       },
-      "radius": 25,
+      "radius": 14,
+      "bounds": {
+        "x": 1248,
+        "y": 182,
+        "width": 32,
+        "height": 32
+      },
       "label": "Hügelpfad",
       "target": {
         "room": "tour-depth",
@@ -397,5 +409,5 @@
       ]
     }
   ],
-  "notes": "Hof mit begehbarer Türschwelle und gewundener Steinweg mit Anschlüssen bei (140,310) und (1220,180). Der Weg führt unterhalb der Laternen über (650,90) und (940,220). Hoftisch und Beet bleiben ausgespart."
+  "notes": "Der Hof öffnet sich unten zum Tavernen-Garten. Der Weg zum Hügelpfad führt unterhalb der Laternen über (650,90) und (940,220) zum rechten Bildrand. Hoftisch und Beet bleiben ausgespart."
 }

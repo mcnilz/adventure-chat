@@ -49,28 +49,32 @@ public class ExitSignTests
         await ExpectArrow(page, 573, 82, 13, Highlighted);
         await ClickCanvas(page, 573, 82);
         await ExpectRoom(page, "Tavernen-Garten");
-        await ExpectArrow(page, 540, 330, 20, Resting);
-        await ClickCanvas(page, 540, 330);
+        await ExpectArrow(page, 624, 330, 8, Resting);
+        await ClickCanvas(page, 638, 330);
         await ExpectRoom(page, "Waldweg");
-        await ExpectArrow(page, 140, 322, 8, Resting);
+        await ExpectArrow(page, 180, 344, 8, Resting);
+        // The garden path continues down through the bottom of the courtyard.
+        var tip = await canvas.EvaluateAsync<int[]>(
+            "c => Array.from(c.getContext('2d').getImageData(180, 350, 1, 1).data.slice(0, 3))");
+        Assert.That(tip, Is.EqualTo(Resting));
 
         Assert.That(await TryWalk(page, 1100, 165), Is.True);
-        await ExpectArrow(page, 580, 180, 20, Resting);
-        await HoverCanvas(page, 580, 180);
+        await ExpectArrow(page, 624, 198, 8, Resting);
+        await HoverCanvas(page, 638, 198);
         await Assertions.Expect(page.Locator("#action-text")).ToHaveTextAsync("Gehe zu Hügelpfad");
-        await ExpectArrow(page, 580, 180, 20, Highlighted);
+        await ExpectArrow(page, 624, 198, 8, Highlighted);
         await page.ScreenshotAsync(new()
         {
             Path = Path.Combine(TestContext.CurrentContext.WorkDirectory, "reference-exit-sign-scrolled.png")
         });
 
         Assert.That(await TryWalk(page, 180, 310), Is.True);
-        await ExpectArrow(page, 140, 322, 8, Resting);
-        await HoverCanvas(page, 140, 322);
+        await ExpectArrow(page, 180, 344, 8, Resting);
+        await HoverCanvas(page, 180, 358);
         await Assertions.Expect(page.Locator("#action-text")).ToHaveTextAsync("Gehe zu Tavernen-Garten");
-        await ClickCanvas(page, 140, 322);
+        await ClickCanvas(page, 180, 358);
         await ExpectRoom(page, "Tavernen-Garten");
-        await ExpectArrow(page, 540, 330, 20, Resting);
+        await ExpectArrow(page, 624, 330, 8, Resting);
     }
 
     [Test]
@@ -99,6 +103,17 @@ public class ExitSignTests
         await ExpectArrow(page, 370, 22, 13, Highlighted);
         await ClickCanvas(page, 370, 22);
         await ExpectRoom(page, "Hafen");
+    }
+
+    internal static async Task ExpectHillPathSigns(IPage page)
+    {
+        await HoverCanvas(page, 2, 267);
+        await Assertions.Expect(page.Locator("#action-text")).ToHaveTextAsync("Gehe zu Waldweg");
+        await ExpectArrow(page, 16, 268, 8, Highlighted);
+        await ExpectArrow(page, 624, 272, 8, Resting);
+        await HoverCanvas(page, 638, 270);
+        await Assertions.Expect(page.Locator("#action-text")).ToHaveTextAsync("Gehe zu Talblick");
+        await ExpectArrow(page, 624, 272, 8, Highlighted);
     }
 
     private static Task ExpectArrow(IPage page, int x, int y, int radius, int[] color) =>

@@ -35,13 +35,13 @@ npcs:
       - { id: workshop, text: Wo ist die Werkstatt?, reply: 'Hinter der Tür rechts vom Tisch. Mit dem Schalter neben dem Gitter öffnest du den kurzen Weg zum Hafen.' }
       - { id: treasure, text: Wie öffne ich die Kapitänstruhe?, reply: 'Wie beim Rudern. Zieh den Griff zu dir, drück ihn wieder vor und mach noch einen Schlag.' }
 spawns:
-  - { id: from-depth-demos, position: { x: 540, y: 330 } }
+  - { id: from-depth-demos, position: { x: 566, y: 330 } }
   - { id: entry, position: { x: 112, y: 320 } }
   - { id: from-lounge, position: { x: 84, y: 304 } }
   - { id: from-workshop, position: { x: 471, y: 328 } }
 walkable:
   - id: floor
-    points: [{ x: 26, y: 304 }, { x: 41, y: 298 }, { x: 43, y: 284 }, { x: 86, y: 281 }, { x: 98, y: 288 }, { x: 112, y: 280 }, { x: 244, y: 276 }, { x: 393, y: 276 }, { x: 409, y: 294 }, { x: 435, y: 294 }, { x: 442, y: 286 }, { x: 494, y: 286 }, { x: 503, y: 294 }, { x: 527, y: 294 }, { x: 553, y: 286 }, { x: 616, y: 290 }, { x: 616, y: 348 }, { x: 26, y: 348 }]
+    points: [{ x: 26, y: 304 }, { x: 41, y: 298 }, { x: 43, y: 284 }, { x: 86, y: 281 }, { x: 98, y: 288 }, { x: 112, y: 280 }, { x: 244, y: 276 }, { x: 393, y: 276 }, { x: 409, y: 294 }, { x: 435, y: 294 }, { x: 442, y: 286 }, { x: 494, y: 286 }, { x: 503, y: 294 }, { x: 527, y: 294 }, { x: 553, y: 286 }, { x: 640, y: 290 }, { x: 640, y: 348 }, { x: 26, y: 348 }]
 obstacles:
   - id: table
     points: [{ x: 252, y: 294 }, { x: 408, y: 294 }, { x: 408, y: 310 }, { x: 252, y: 310 }]
@@ -103,8 +103,9 @@ objects:
         - { id: reset, name: Drücken, from: free, to: parcel }
 exits:
   - id: to-depth-demos
-    position: { x: 540, y: 330 }
-    radius: 25
+    position: { x: 624, y: 330 }
+    radius: 14
+    bounds: { x: 608, y: 312, width: 32, height: 36 }
     label: Waldweg
     target: { room: tour-map, spawn: entry }
   - id: to-lounge

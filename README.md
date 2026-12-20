@@ -121,7 +121,7 @@ Zum Prüfen der Verdeckung hinter den großen Tisch laufen: Lounge ungefähr (33
 
 Lounge und Garten verwenden 640 × 360 Pixel und 128 Pixel hohe Figurenrahmen. Die Werkstatt zeigt die Figuren aus größerer Entfernung mit 64 Pixeln Rahmenhöhe. Alle vier spielbaren Figuren starten mit einem Schritt und stellen beim Anhalten die Füße nebeneinander. In der Kartenansicht verwenden sie eigene Bilder aus der Vogelperspektive.
 
-Die Referenzwelt hat die Inhaltsversion 5.10.0 und nutzt das Weltformat 1.16.0. Die gelieferten Figuren- und Raumoriginale bleiben erhalten. [Bildherkunft und Bearbeitungen](worlds/reference/ART-PROVENANCE.md) beschreiben die verwendeten Spielgrafiken und die Unterschiede zum ursprünglichen [Design Guide](worlds/reference/design-guide/index.html).
+Die Referenzwelt hat die Inhaltsversion 6.0.1 und nutzt das Weltformat 1.16.0. Die gelieferten Figuren- und Raumoriginale bleiben erhalten. [Bildherkunft und Bearbeitungen](worlds/reference/ART-PROVENANCE.md) beschreiben die verwendeten Spielgrafiken und die Unterschiede zum ursprünglichen [Design Guide](worlds/reference/design-guide/index.html).
 
 Bei konfigurierten Weltpaketen erscheint im Spiel und im lokalen Editor zuerst die Weltwahl, auch bei nur einer Welt. Im Spiel führt „Zur Weltwahl“ aus der Sitzung zurück; anschließend lässt sich eine andere Welt betreten. Nach einem Verbindungsabbruch erfolgt der frische Eintritt in die zuletzt gewählte Welt am Start-Spawn. Ist diese Welt nicht mehr verfügbar, erscheint die Auswahl erneut. Bei Verbindungsverlust werden in diesem Modus keine lokalen Ersatzbewegungen berechnet.
 
@@ -182,19 +182,19 @@ Für einen neuen breiten Raum ein passendes PNG importieren und die bearbeitbare
 
 ## Scrollen und Tiefe ausprobieren (Ticket 13)
 
-In der Referenzwelt führt der Weg von der Lounge durch die rechte Tür in den Garten und über den Waldweg bei (540,330) bis zum Hafen. Die Koordinaten stehen [weiter unten](#wege-zum-hafen-in-der-referenzwelt).
+In der Referenzwelt führt der Weg von der Lounge durch die rechte Tür in den Garten und über den Waldweg am rechten Gartenrand bei (624,330) bis zum Hafen. Die Koordinaten stehen [weiter unten](#wege-zum-hafen-in-der-referenzwelt).
 
 In den beiden schematischen Welten erreichst du die Demo-Runde so.
-- map: Karte → Garten → Demo-Ausgang bei (520,330).
+- map: Karte → Garten → Demo-Ausgang unten auf dem Pflaster bei (420,344).
 - scroll: Galerie → Demo-Ausgang bei (600,325).
 
-1. **Kartenweg (tour-map):** 1280 × 360, Ausschnitt 640 × 360, feste Figurengröße. Von (100,325) nach (1180,325) und zurück laufen. Bei verschobenem Ausschnitt klicken; am rechten Schild geht es zum Hügelpfad, am linken zurück zur Ausgangswelt.
-2. **Hügelpfad (tour-depth):** 640 × 360 ohne Scrollen. Von unten nach (320,140) und zurück laufen: oben halbe Größe, unten volle Größe. Weg und Bäume verengen/verkleinern sich nach hinten. Rechtes Schild führt zum Panorama-Hügelweg.
-3. **Panorama-Hügelweg (tour-combined):** 1280 × 360 mit Scrollen und Tiefe. (320,140) → (600,325) → (960,140) → (1180,325) laufen. Vorne/hinten und links/rechts vergleichen; zweiter Browser kann am anderen Ende bleiben. Rechts zurück zum Kartenweg, links zum Hügelpfad.
+1. **Kartenweg (tour-map):** 1280 × 360, Ausschnitt 640 × 360, feste Figurengröße. Von (36,325) nach (1264,315) und zurück laufen. Bei verschobenem Ausschnitt klicken; am rechten Schild geht es zum Hügelpfad, am linken zurück zur Ausgangswelt.
+2. **Hügelpfad (tour-depth):** 640 × 360 ohne Scrollen. Von unten nach (320,140) und zurück laufen: oben halbe Größe, unten volle Größe. Weg und Bäume verengen/verkleinern sich nach hinten. Der rechte Pfeil bei (604,325) führt zum Panorama-Hügelweg.
+3. **Panorama-Hügelweg (tour-combined):** 1280 × 360 mit Scrollen und Tiefe. (320,140) → (600,325) → (960,140) → (1244,325) laufen. Vorne/hinten und links/rechts vergleichen; zweiter Browser kann am anderen Ende bleiben. Rechts zurück zum Kartenweg, links zum Hügelpfad.
 
 Im Editor dieselben Räume wählen, Tiefenwerte ändern, speichern/neuladen und Vorschau starten. Figurenfußpunkt, Namen, Chatblasen und ruhigen Größenverlauf beobachten. Menschliche Sichtabnahme bleibt separat.
 
-Die obigen Wegkoordinaten gelten für die unveränderten schematischen Welten map/scroll. Deren Demo-Hintergründe sind originale geometrische Pixelzeichnungen aus scripts/generate-depth-art.js, ohne externe Bildquellen. Erneut erzeugen: `node scripts/generate-depth-art.js`. Das Werkzeug schreibt ausschließlich in map/scroll und erzeugt keine Referenzgrafiken mehr. Kein zusätzlicher npm-Baustein.
+Die obigen Wegkoordinaten gelten für die schematischen Welten map/scroll ab Inhaltsversion 1.1.1. Deren Demo-Hintergründe sind originale geometrische Pixelzeichnungen aus scripts/generate-depth-art.js, ohne externe Bildquellen. Erneut erzeugen: `node scripts/generate-depth-art.js`. Das Werkzeug schreibt ausschließlich in map/scroll und erzeugt keine Referenzgrafiken mehr. Kein zusätzlicher npm-Baustein.
 
 
 ### Wege zum Hafen in der Referenzwelt
@@ -203,13 +203,13 @@ Die Referenzwelt enthält die nächtlichen Stein- und Waldwege und eigene Draufs
 
 | Raum | Erreichbare Prüfroute | Ausgang rechts |
 | --- | --- | --- |
-| Waldweg | (140,310) → (330,220) → (650,90) → (940,220) | (1220,180) zum Hügelpfad |
-| Hügelpfad | (100,300) → (320,140) → (320,240) | (570,285) zum Talblick |
+| Waldweg | (180,344) → (330,220) → (650,90) → (940,220) | (1264,198) zum Hügelpfad |
+| Hügelpfad | (16,268) → (320,140) → (320,240) | (624,272) zum Talblick |
 | Talblick | (245,298) → (165,227) → (600,325) → (1060,222) | (1090,300) zum Hafen |
 
 Mit zwei Fenstern Mara und Bruno vergleichen, anhalten, in vier Richtungen laufen, bei verschiedenen Ausschnitten chatten und nach dem Scrollen ein sichtbares Wegziel anklicken. D schaltet die Geometrie ein. Im Editor dieselben Wege in einer separaten Weltkopie prüfen, speichern/neuladen und Vorschau starten. Die Karte verwendet 32px-Rahmen mit 30 sichtbaren Körperpixeln; die Hügel behalten Adventure-Figuren und den bestehenden Tiefenverlauf.
 
-Die Referenzwelt verwendet Format 1.16.0. Inhaltsversion 6.0.0 ändert die Anschlüsse am Hafen und die Rätsel der Vorgängerversion. Originalquellen, fertige PNGs und Lieferbelege liegen unter `worlds/reference/design-guide/assets/tour-v3`. Wiederherstellen ohne Bilderzeugung: `pwsh scripts/build-reference-art.ps1`. Herkunft und Prüfgrenzen: [ART-PROVENANCE.md](worlds/reference/ART-PROVENANCE.md). Die endgültige gestalterische Sichtabnahme erfolgt am Spiel.
+Die Referenzwelt verwendet Format 1.16.0. Inhaltsversion 6.0.1 legt die Wegweiser und Klickflächen an die sichtbaren Wegenden. Vom Hafen führt der linke Rand des Kais bei (16,328) zurück zum Talblick. Im Hof des Waldwegs führt der Pfeil unten zurück in den Garten. Originalquellen, fertige PNGs und Lieferbelege liegen unter `worlds/reference/design-guide/assets/tour-v3`. Wiederherstellen ohne Bilderzeugung: `pwsh scripts/build-reference-art.ps1`. Herkunft und Prüfgrenzen: [ART-PROVENANCE.md](worlds/reference/ART-PROVENANCE.md). Die endgültige gestalterische Sichtabnahme erfolgt am Spiel.
 
 ## Werkstatt mit zwei Spielern ausprobieren (Ticket 23)
 

@@ -121,7 +121,9 @@ export class OverlayRenderer {
         ctx.textAlign = 'center';
         const labelText = `Door: ${exit.label || exit.targetRoomId}`;
         const labelY = exit.bounds ? exit.bounds.y - 4 : exit.position.y - (exit.radius || 30) - 4;
-        ctx.fillText(labelText, exit.bounds ? exit.bounds.x + exit.bounds.width / 2 : exit.position.x, labelY);
+        const center = exit.bounds ? exit.bounds.x + exit.bounds.width / 2 : exit.position.x;
+        const inset = Math.ceil(ctx.measureText(labelText).width / 2) + 2;
+        ctx.fillText(labelText, Math.max(inset, Math.min(center, room.width - inset)), labelY);
       }
     }
 

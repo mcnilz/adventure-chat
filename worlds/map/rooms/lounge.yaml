@@ -7,7 +7,7 @@ size:
   height: 360
 spawns:
   - id: from-map
-    position: { x: 100, y: 300 }
+    position: { x: 540, y: 280 }
   - id: entry
     position:
       x: 120
@@ -42,8 +42,9 @@ obstacles:
         y: 310
 exits:
   - id: to-map
-    position: { x: 100, y: 300 }
-    radius: 35
+    position: { x: 570, y: 250 }
+    radius: 16
+    bounds: { x: 545, y: 92, width: 50, height: 144 }
     label: Karte
     target: { room: map, spawn: entry }
 
