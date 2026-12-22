@@ -7,7 +7,19 @@ Freigegeben am 20.12.2026 nach dem Abschluss der Randausgänge (Basis db019ef). 
 Keine. Der vorausgehende Chat hat seine Änderungen committed.
 
 ## Status
-ready-for-human · ChipCadence 0.3.0 integriert, separaten PCM-Wiedergabeweg entfernt. Hör- und Gesamtabnahme ausstehend.
+ready-for-human · ChipCadence 0.3.1 integriert. Hör- und Gesamtabnahme ausstehend.
+
+## ChipCadence 0.3.1 vom 22.12.2026
+
+Auf Benutzerwunsch die [Release-Datei](../../../docs/audio.md#chipcadence-aktualisieren) in Manifest und Lockfile festgeschrieben und die Versionsprüfung in Chromium aktualisiert. Der Patch optimiert Synthese, Mixer und die Übermittlung von Effekten an das laufende Worklet. Die öffentliche Schnittstelle und das Musikformat 1.1.0 bleiben kompatibel. Keine Änderung an der Spielsteuerung, den Klangquellen, am Weltformat 1.16.0 oder am Referenzinhalt 6.1.0. Die Paketprüfung bestätigt die MIT-Lizenz, unveränderte Node-Anforderungen und keine zusätzlichen Abhängigkeiten oder Installationsskripte.
+
+Die SHA-256-Summe des Downloads stimmt mit den Release-Metadaten überein, SHA-512 mit dem Lockfile. Nach einem Verbindungsabbruch beim npm-Download das geprüfte Archiv dem npm-Cache hinzugefügt. Offline-Restore mit deaktivierten Installationsskripten, Typcheck, Clientbuild, alle 31 Node-Audiotests und CLI-Prüfungen bestanden. Alle 33 WAV-Dateien in `.scratch/adventure-chat/evidence/39/chip031/` sind bytegleich mit den Proben von 0.3.0 in `chip03/`.
+
+Ein frischer Restore in einer separaten Kopie scheiterte zunächst ebenfalls mit `ECONNRESET`. Mit Windows-Stammzertifikaten, IPv4-Vorrang und seriellen Downloads gelang er. Der abschließende Versuch mit leerem Cache und unveränderten npm-Netzwerkeinstellungen bestand ebenfalls. Keine Änderung der npm-Konfiguration.
+
+Die separate Spielkopie enthält alle 20 JavaScript-Module und die Lizenz bytegleich zum installierten Paket. Chromium bestätigte Version 0.3.1, einen Audiokontext und Signale für Schritte, Pendel und Musik beim Gang von der Lounge über den Garten zum Waldweg. Im Worklet-Test bei 44,1 und 48 kHz starteten je 63 Schritte, 30 Pendelschläge und eine Klingel. Maximal drei gleichzeitige Effekte, am Ende keiner. Keine Diagnosefehler.
+
+Lokaler Commit `b3677e4`. Im Release-Lauf bestanden alle 273 Serverfälle und die 24 gezielten Chromium-Audiofälle (`TestResults/chip031/*.trx`). Die übrigen Browserfälle wurden für dieses Update nicht ausgeführt. Eigenprüfung von Paket, Funktion und Diff ohne offenen Befund. Die Hörabnahme bleibt offen.
 
 ## ChipCadence 0.3.0 vom 20.12.2026
 
@@ -73,7 +85,7 @@ Der vollständige Release-Lauf bestand mit 273 Server- und 180 Chromium-Fällen 
 
 ## Manuelle Abnahme
 
-[Die lokale Spielkopie öffnen](http://127.0.0.1:53820/). Die Kopie liegt unter `.scratch/adventure-chat/evidence/39/steps-game`, beim Start PID 258824. Nur auf Loopback, Spielmodus mit eigener Referenzwelt. Die alten Prüfserver auf 53816 und 53819 sind beendet.
+[Die lokale Spielkopie mit 0.3.1 öffnen](http://127.0.0.1:53821/). Die Kopie liegt unter `.scratch/adventure-chat/evidence/39/chip031-game`, beim Start PID 88416. Nur auf Loopback, Spielmodus mit eigener Referenzwelt. Die ältere Kopie auf Port 53820 wurde nicht geändert.
 
 ### Schritte und Uhr
 
