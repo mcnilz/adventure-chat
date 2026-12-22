@@ -40,6 +40,8 @@ public sealed partial class RoomValidator : IRoomValidator
     private readonly bool _supportsNpcWaypoints;
     private readonly bool _supportsNpcTours;
     private readonly bool _supportsNpcReactions;
+    private readonly bool _supportsInventory;
+    private readonly bool _supportsDetails;
     private readonly IPathfindingService _pathfinder;
 
     public RoomValidator(string? schemaPath = null, IPathfindingService? pathfinder = null)
@@ -65,6 +67,8 @@ public sealed partial class RoomValidator : IRoomValidator
             _supportsNpcTours = schema?["$defs"]?["npcTour"] is not null;
             _supportsNpcReactions = schema?["$defs"]?["npcReaction"] is not null;
             _supportsStateNavigation = interaction?["states"]?["items"]?["properties"]?["obstacles"] is not null;
+            _supportsInventory = interaction?["states"]?["items"]?["properties"]?["inventoryItem"] is not null;
+            _supportsDetails = room?["details"] is not null;
             _supportsViewport = room?["viewport"] is not null;
             _supportsDisplay = room?["perspective"] is not null;
         }
@@ -202,7 +206,8 @@ public sealed partial class RoomValidator : IRoomValidator
         }
 
         if (dto.Spawns is null || dto.Spawns.Count == 0) errors.Add("Room must define at least one spawn point.");
-        if (errors.Count == 0) ObjectInteractionValidation.ValidateRoom(dto, _supportsInteractions, _supportsUsePoints, _supportsTransitions, errors);
+        RoomDetailValidation.Validate(dto, _supportsDetails, errors);
+        if (errors.Count == 0) ObjectInteractionValidation.ValidateRoom(dto, _supportsInteractions, _supportsUsePoints, _supportsTransitions, _supportsInventory, errors);
         if (errors.Count == 0) ObjectActorAnimationValidation.Validate(dto, _supportsActorAnimations, errors);
         if (errors.Count == 0) ObjectNavigationValidation.Validate(dto, _supportsStateNavigation, _pathfinder, errors);
 

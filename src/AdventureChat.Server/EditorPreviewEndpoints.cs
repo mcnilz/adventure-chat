@@ -24,7 +24,7 @@ internal static class EditorPreviewEndpoints
                 request.CharacterId, request.Patrols);
             return Run(editor, paths, command, (manager, activeRoom) =>
             {
-                var action = new ObjectActionRequestDto(activeRoom, request.ObjectId, request.ActionId, 0);
+                var action = new ObjectActionRequestDto(activeRoom, request.ObjectId, request.ActionId, 0, UseItem: request.UseItem);
                 var result = request.CompleteGesture ? manager.CompletePreviewObjectAction("preview", action) :
                     manager.RequestObjectAction("preview", action);
                 return (result.Success, result.Error, result.ErrorCode);
@@ -96,7 +96,7 @@ internal static class EditorPreviewEndpoints
         IReadOnlyList<ObjectStateDto>? States = null, string? TargetFormat = null);
     internal sealed record PreviewActionRequest(RoomYamlDto Room, PointDto Position, string ObjectId, string ActionId,
         IReadOnlyList<PreviewObjectStates>? States = null, string? RoomId = null, string? TargetFormat = null,
-        string? CharacterId = null, bool CompleteGesture = false, PreviewNpcPatrols? Patrols = null);
+        string? CharacterId = null, bool CompleteGesture = false, PreviewNpcPatrols? Patrols = null, string? UseItem = null);
     internal sealed record PreviewExitRequest(RoomYamlDto Room, PointDto Position, string ExitId,
         IReadOnlyList<PreviewObjectStates>? States = null, string? RoomId = null, string? TargetFormat = null,
         string? CharacterId = null, PreviewNpcPatrols? Patrols = null);

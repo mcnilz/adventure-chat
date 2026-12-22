@@ -5,6 +5,9 @@ namespace AdventureChat.Server.Services;
 // The owning session manager serializes all calls with its session/movement lock.
 internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider clock)
 {
+    internal sealed record Outcome(long Revision, IReadOnlyList<string> AffectedRoomIds,
+        string? Error = null, string? ErrorCode = null, ObjectNpcReaction? NpcReaction = null);
+
     private sealed record Assignment(string Room, string Object, ObjectInteraction Interaction, string State);
     private sealed record ActiveTransition(string From, long StartedAtMs, int DurationMs)
     {
@@ -26,6 +29,24 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
     {
         var current = State(roomId, obj);
         return obj.Interaction!.Actions.Find(action => action.Id == actionId && action.From == current);
+    }
+
+    public IReadOnlyList<InventoryItem> Inventory() => ActiveItems().OrderBy(item => item.Id, StringComparer.Ordinal).ToList();
+
+    public bool CanUseItem(ObjectAction action, string? requested) =>
+        string.Equals(action.UseItem, requested, StringComparison.Ordinal) &&
+        (requested is null || ActiveItems().Any(item => item.Id == requested));
+
+    private IEnumerable<InventoryItem> ActiveItems()
+    {
+        foreach (var room in rooms.GetAllRooms())
+        foreach (var obj in room.Objects ?? [])
+        {
+            if (obj.Interaction is not { } interaction) continue;
+            var current = State(room.Id, obj);
+            if (interaction.States.Find(state => state.Id == current)?.InventoryItem is { } item)
+                yield return item;
+        }
     }
 
     public static IReadOnlyList<Point2D> UsePoints(RoomObject obj) =>
@@ -77,10 +98,10 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
         foreach (var room in rooms.GetAllRooms()) _revisions[room.Id] = revision;
     }
 
-    public ObjectActionResult Execute(PlayerSession session, ObjectActionRequestDto request,
+    public Outcome Execute(PlayerSession session, ObjectActionRequestDto request,
         Func<ObjectNavigation, IReadOnlyList<string>, string?>? validate = null)
     {
-        ObjectActionResult Reject(string message, string? code = null) => new(false, message, [], code);
+        Outcome Reject(string message, string? code = null) => new(0, [], message, code);
         if (!string.Equals(request.RoomId, session.RoomId, StringComparison.OrdinalIgnoreCase))
             return Reject("Der Raum hat sich geändert. Bitte erneut versuchen.");
         var room = rooms.GetRoom(session.RoomId);
@@ -88,7 +109,18 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
         if (room is null || obj?.Interaction is not { } interaction) return Reject("Objekt nicht verfügbar.");
         if (request.ExpectedRevision != Revision(room.Id)) return Reject("Der Objektzustand hat sich geändert. Bitte erneut versuchen.");
         var action = FindAction(room.Id, obj, request.ActionId);
-        if (action?.ActorAnimation is { } animation)
+        if (action?.GiveToNpc is { } recipient)
+        {
+            var npc = room.Npcs?.FirstOrDefault(candidate => candidate.Id == recipient);
+            if (npc is null) return Reject("Diese Figur ist nicht im Raum.");
+            if (session.State == "walk" || session.Position.DistanceTo(npc.TalkPoint) > NpcValidation.TalkPointTolerance)
+                return Reject("Zu weit entfernt. Bitte zum Gesprächspunkt gehen.", "too_far");
+            var geometry = new ObjectNavigation(rooms, States).Geometry(room);
+            if (!geometry.HasLineOfSight(npc.TalkPoint, npc.Position, clearance: 0) ||
+                !geometry.HasLineOfSight(session.Position, npc.Position, clearance: 0))
+                return Reject("Der Weg zur Figur ist versperrt.");
+        }
+        else if (action?.ActorAnimation is { } animation)
         {
             var point = AnimationPoint(obj, animation);
             if (!new ObjectNavigation(rooms, States).Geometry(room).IsWalkable(point))
@@ -98,6 +130,7 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
         else if (!UsePoints(obj).Any(point => session.Position.DistanceTo(point) <= interaction.UseRadius))
             return Reject("Zu weit entfernt. Bitte näher herangehen.", "too_far");
         if (action is null) return Reject("Diese Aktion ist derzeit nicht möglich.");
+        if (!CanUseItem(action, request.UseItem)) return Reject("Dieser Gegenstand ist für die Aktion nicht verfügbar.");
         var assignments = new List<Assignment> { new(room.Id, obj.Id, interaction, action.To) };
         foreach (var effect in action.Effects ?? [])
         {
@@ -120,24 +153,22 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
             .Select(s => new ObjectStateDto(s.ObjectId, proposedStates.GetValueOrDefault((r.Id, s.ObjectId), s.StateId))).ToList());
         if (validate?.Invoke(proposed, affectedIds) is { } error) return Reject(error);
         var startedAt = Now();
+        var inventoryChanged = false;
         foreach (var assignment in assignments)
         {
             var key = (assignment.Room, assignment.Object);
             var previous = _states.GetValueOrDefault(key, assignment.Interaction.InitialState);
             if (previous == assignment.State) continue;
+            inventoryChanged |= assignment.Interaction.States.Any(state => state.InventoryItem is not null &&
+                (state.Id == previous || state.Id == assignment.State));
             _states[key] = assignment.State;
             if (Duration(assignment.Interaction, previous, assignment.State) is int duration)
                 _transitions[key] = new(previous, startedAt, duration);
         }
+        if (inventoryChanged) affectedIds = rooms.GetAllRooms().Select(affected => affected.Id).ToList();
         var revision = ++_revision;
-        var changes = new List<ObjectStatesChangedDto>();
-        foreach (var roomId in affectedIds)
-        {
-            _revisions[roomId] = revision;
-            var affected = rooms.GetRoom(roomId)!;
-            changes.Add(new ObjectStatesChangedDto(affected.Id, revision, States(affected)));
-        }
-        return new ObjectActionResult(true, null, changes) { NpcReaction = action.NpcReaction };
+        foreach (var roomId in affectedIds) SetRevision(roomId, revision);
+        return new Outcome(revision, affectedIds, NpcReaction: action.NpcReaction);
     }
 
     private long Now() => clock.GetUtcNow().ToUnixTimeMilliseconds();

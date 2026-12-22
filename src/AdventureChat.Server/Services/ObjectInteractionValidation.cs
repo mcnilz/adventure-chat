@@ -15,11 +15,16 @@ internal static class ObjectInteractionValidation
         }
     }
 
-    public static void ValidateRoom(RoomYamlDto room, bool supported, bool supportsUsePoints, bool supportsTransitions, List<string> errors)
+    public static void ValidateRoom(RoomYamlDto room, bool supported, bool supportsUsePoints, bool supportsTransitions,
+        bool supportsInventory, List<string> errors)
     {
         var geometry = new RoomGeometry(
             new Polygon(room.Walkable[0].Points.Select(p => new Point2D(p.X, p.Y)).ToList()),
             (room.Obstacles ?? []).Select(o => new Polygon(o.Points.Select(p => new Point2D(p.X, p.Y)).ToList())).ToList());
+        var giveTargets = new Dictionary<(string Npc, string Item), string>();
+        var giveActions = new HashSet<(string Npc, string Item, string From)>();
+        var movingNpcs = (room.Objects ?? []).SelectMany(obj => obj?.Interaction?.Actions ?? [])
+            .Select(action => action?.NpcReaction?.Npc).OfType<string>().ToHashSet(StringComparer.Ordinal);
         foreach (var obj in room.Objects ?? [])
         {
             if (obj is null) continue;
@@ -46,6 +51,10 @@ internal static class ObjectInteractionValidation
             {
                 if (state is null || string.IsNullOrWhiteSpace(state.Id) || !states.Add(state.Id))
                 { errors.Add($"Object '{obj.Id}': state IDs must be unique and nonempty."); continue; }
+                if (!supportsInventory && state.InventoryItem is not null)
+                    errors.Add($"Object '{obj.Id}', state '{state.Id}': inventoryItem requires format 1.17.0.");
+                if (!supportsInventory && state.TargetName is not null)
+                    errors.Add($"Object '{obj.Id}', state '{state.Id}': targetName requires format 1.17.0.");
                 if (state.Position is null || state.Size is null || state.Size.Width < 1 || state.Size.Height < 1 ||
                     !double.IsFinite(state.Position.X) || !double.IsFinite(state.Position.Y) ||
                     state.Position.X != Math.Truncate(state.Position.X) || state.Position.Y != Math.Truncate(state.Position.Y) ||
@@ -56,12 +65,34 @@ internal static class ObjectInteractionValidation
             }
             if (!states.Contains(interaction.InitialState)) errors.Add($"Object '{obj.Id}': initial state does not exist.");
             var actions = new HashSet<(string, string)>();
+            var itemTargets = new HashSet<(string, string)>();
             foreach (var action in interaction.Actions)
             {
                 if (action is null || string.IsNullOrWhiteSpace(action.Id) || !actions.Add((action.Id, action.From)))
                 { errors.Add($"Object '{obj.Id}': action and source state must be unique."); continue; }
                 if (!states.Contains(action.From) || !states.Contains(action.To))
                     errors.Add($"Object '{obj.Id}', action '{action.Id}': unknown source or target state.");
+                if (!supportsInventory && action.UseItem is not null)
+                    errors.Add($"Object '{obj.Id}', action '{action.Id}': useItem requires format 1.17.0.");
+                if (action.GiveToNpc is { } recipient)
+                {
+                    if (!supportsInventory)
+                        errors.Add($"Object '{obj.Id}', action '{action.Id}': giveToNpc requires format 1.17.0.");
+                    if (action.UseItem is not { } gift || action.ActorAnimation is not null)
+                    {
+                        errors.Add($"Object '{obj.Id}', action '{action.Id}': giveToNpc requires useItem and forbids actorAnimation.");
+                        continue;
+                    }
+                    var npc = room.Npcs?.Find(candidate => candidate?.Id == recipient);
+                    if (npc is null || npc.Waypoints is not null || npc.Tour is not null || movingNpcs.Contains(recipient))
+                        errors.Add($"Object '{obj.Id}', action '{action.Id}': giveToNpc requires a stationary NPC in the same room.");
+                    if (giveTargets.GetValueOrDefault((recipient, gift), obj.Id) != obj.Id ||
+                        !giveActions.Add((recipient, gift, action.From)))
+                        errors.Add($"Object '{obj.Id}', action '{action.Id}': ambiguous gift '{gift}' for NPC '{recipient}'.");
+                    giveTargets.TryAdd((recipient, gift), obj.Id);
+                }
+                else if (action.UseItem is { } item && !itemTargets.Add((action.From, item)))
+                    errors.Add($"Object '{obj.Id}', state '{action.From}': ambiguous action for inventory item '{item}'.");
             }
             if (!double.IsFinite(interaction.UseRadius) || interaction.UseRadius <= 0 || interaction.UseRadius > 200)
                 errors.Add($"Object '{obj.Id}': use radius must be within 0–200.");
@@ -100,10 +131,21 @@ internal static class ObjectInteractionValidation
 
     public static void ValidateWorld(IReadOnlyList<RoomYamlDto> rooms, List<string> errors)
     {
+        var itemIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var room in rooms)
+        foreach (var obj in room.Objects ?? [])
+        foreach (var state in obj.Interaction?.States ?? [])
+        {
+            if (state.InventoryItem is { } item && !itemIds.Add(item.Id))
+                errors.Add($"Room '{room.Id}', object '{obj.Id}', state '{state.Id}': duplicate inventory item '{item.Id}'.");
+        }
+
         foreach (var room in rooms)
         foreach (var obj in room.Objects ?? [])
         foreach (var action in obj.Interaction?.Actions ?? [])
         {
+            if (action.UseItem is { } item && !itemIds.Contains(item))
+                errors.Add($"Room '{room.Id}', object '{obj.Id}', action '{action.Id}': unknown inventory item '{item}'.");
             var assigned = new HashSet<(string, string)> { (room.Id, obj.Id) };
             foreach (var effect in action.Effects ?? [])
             {

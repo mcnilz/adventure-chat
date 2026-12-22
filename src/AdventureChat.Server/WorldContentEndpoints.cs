@@ -19,7 +19,7 @@ internal static class WorldContentEndpoints
             }
             catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException) { return Results.NotFound(); }
         });
-        app.MapGet("/api/worlds", () => Results.Ok(worlds.Select(w => new { w.Id, w.Name, w.ContentVersion })));
+        app.MapGet("/api/worlds", () => Results.Ok(worlds.Select(w => new { w.Id, w.Name, w.ContentVersion, w.FormatVersion })));
         app.MapGet("/api/worlds/{id}/characters", (string id) =>
         {
             var world = worlds.Find(w => string.Equals(w.Id, id, StringComparison.OrdinalIgnoreCase));
@@ -76,7 +76,7 @@ internal static class WorldContentEndpoints
                 label = e.Label,
                 target = new { room = e.TargetRoomId, spawn = e.TargetSpawnId }
             }),
-            room.DepthScale, room.Objects, room.Perspective, room.ActorHeight, room.WalkSpeed, room.Viewport,
+            room.DepthScale, room.Objects, room.Perspective, room.ActorHeight, room.WalkSpeed, room.Viewport, room.Details,
             notes = room.Notes
         });
     }

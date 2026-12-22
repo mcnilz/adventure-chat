@@ -180,9 +180,9 @@ export class RoomNetworkClient {
   }
 
   public async requestObjectAction(roomId: string, objectId: string, actionId: string, expectedRevision: number,
-    approach: boolean): Promise<ObjectActionResultDto> {
+    approach: boolean, useItem?: string): Promise<ObjectActionResultDto> {
     if (!this.hubConnection || this.connectionStatus !== 'connected') return { success: false, error: 'Nicht verbunden.' };
-    try { return await this.hubConnection.invoke('RequestObjectAction', { roomId, objectId, actionId, expectedRevision, approach }) as ObjectActionResultDto; }
+    try { return await this.hubConnection.invoke('RequestObjectAction', { roomId, objectId, actionId, expectedRevision, approach, useItem }) as ObjectActionResultDto; }
     catch (error) { return { success: false, error: String(error) }; }
   }
 

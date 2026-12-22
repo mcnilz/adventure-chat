@@ -13,18 +13,21 @@ public partial class RoomSessionManager
             return new(false, "Der Raum hat sich geändert. Bitte erneut versuchen.", []);
         var room = _roomService.GetRoom(actor.RoomId);
         var obj = room?.Objects?.FirstOrDefault(item => item.Id == request.ObjectId && item.Interaction is not null);
+        var action = obj is null ? null : _interactions.FindAction(actor.RoomId, obj, request.ActionId);
+        if (action?.ActorAnimation is not null && !_interactions.CanUseItem(action, request.UseItem))
+            return new(false, "Dieser Gegenstand ist für die Aktion nicht verfügbar.", []);
         if (actor.AnimationApproach is { } approach && approach.ObjectId == request.ObjectId && approach.ActionId == request.ActionId &&
+            approach.UseItem == request.UseItem &&
             obj is not null && _interactions.State(actor.RoomId, obj) == approach.RequiredState)
             return new(true, null, [], Pending: true);
         actor.AnimationApproach = null;
         if (actor.ObjectAnimation is { } active)
         {
-            if (active.ObjectId == request.ObjectId && active.ActionId == request.ActionId)
+            if (active.ObjectId == request.ObjectId && active.ActionId == request.ActionId && active.UseItem == request.UseItem)
                 return new(true, null, [], Pending: active.DurationMs is not null);
             if (!request.Approach) return new(false, "Beende zuerst die aktuelle Benutzung.", []);
         }
 
-        var action = obj is null ? null : _interactions.FindAction(actor.RoomId, obj, request.ActionId);
         if (room is null || obj is null || action?.ActorAnimation is not { } animation)
         {
             if (actor.ObjectAnimation is not null) return new(false, "Beende zuerst die aktuelle Benutzung.", []);
@@ -45,7 +48,7 @@ public partial class RoomSessionManager
                 var move = MovePlayer(actor, room, point, now);
                 if (!move.Success)
                     return new(false, "Der Weg zum Objekt ist nicht erreichbar.", move.AnimationChange is { } change ? [change] : []);
-                actor.AnimationApproach = new(obj.Id, action.Id, action.From, ArrivalAt(actor, room), ++_approachSequence);
+                actor.AnimationApproach = new(obj.Id, action.Id, action.From, ArrivalAt(actor, room), ++_approachSequence, request.UseItem);
                 return new(true, null, [], Pending: true, Move: move);
             }
             return new(false, "Zu weit entfernt. Bitte zum Bedienpunkt gehen.", [], "too_far");
@@ -61,7 +64,7 @@ public partial class RoomSessionManager
         {
             actor.Position = point;
             actor.Direction = animation.Direction;
-            actor.ObjectAnimation = new(obj.Id, action.Id, requiredState, image, now, animation.DurationMs);
+            actor.ObjectAnimation = new(obj.Id, action.Id, requiredState, image, now, animation.DurationMs, request.UseItem);
             actor.MovementRevision++;
         }
 
@@ -121,14 +124,14 @@ public partial class RoomSessionManager
         var obj = room?.Objects?.FirstOrDefault(item => item.Id == approach.ObjectId && item.Interaction is not null);
         if (room is null || obj is null || _interactions.State(room.Id, obj) != approach.RequiredState)
             return new(false, "Der Objektzustand hat sich geändert. Bitte erneut versuchen.", []);
-        return StartObjectAction(player, new(room.Id, obj.Id, approach.ActionId, _interactions.Revision(room.Id)));
+        return StartObjectAction(player, new(room.Id, obj.Id, approach.ActionId, _interactions.Revision(room.Id), UseItem: approach.UseItem));
     }
 
     private ObjectActionResult CompleteGesture(PlayerSession player, ActiveObjectAnimation active)
     {
         EndObjectAnimation(player);
         var result = ExecuteObjectAction(player, new(player.RoomId, active.ObjectId, active.ActionId,
-            _interactions.Revision(player.RoomId)));
+            _interactions.Revision(player.RoomId), UseItem: active.UseItem));
         return result.Success ? result : result with { Changes = [PublishAnimationView(player.RoomId)] };
     }
 

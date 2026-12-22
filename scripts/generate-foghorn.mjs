@@ -149,13 +149,41 @@ function sound(sprite) {
   dot(4, 7, brass[6]);
 }
 
+function leakingSeam({ line, dot }) {
+  line(78, 56, 71, 66, ink, 2);
+  line(79, 57, 75, 62, '#5e4545');
+  line(77, 57, 82, 50, '#d6f1e7', 2);
+  line(82, 50, 81, 46, '#b9dbd9', 2);
+  line(81, 46, 86, 40, '#dbefe3', 2);
+  line(80, 57, 87, 52, '#a7cccc');
+  line(87, 52, 92, 51, '#d6f1e7');
+  line(76, 52, 75, 46, '#abd2d1');
+  dot(88, 39, '#eefcf0');
+  dot(95, 49, '#cceae5');
+}
+
+function waxPatch({ ellipse, line, dot }) {
+  ellipse(76, 61, 8, 7, (nx, ny) => {
+    const distance = nx * nx + ny * ny;
+    if (distance > .83) return '#572d29';
+    if (ny > .43) return '#bb7130';
+    if (ny < -.39) return '#fff3a7';
+    return nx + ny < .22 ? '#ffdb69' : '#f2b741';
+  });
+  line(72, 59, 76, 57, '#fff3a7');
+  line(78, 64, 81, 63, '#a85b29');
+  dot(71, 61, '#fff0a0');
+}
+
 const states = {
   idle: { corked: true },
   uncorked: {},
   pumped: { corked: true, pumped: true },
   hiss: { corked: true, hiss: true },
   ready: { pumped: true },
-  sounded: { sounded: true }
+  leak: { seam: 'leak' },
+  patched: { seam: 'wax' },
+  sounded: { seam: 'wax', sounded: true }
 };
 
 for (const [name, state] of Object.entries(states)) {
@@ -163,8 +191,10 @@ for (const [name, state] of Object.entries(states)) {
   base(sprite);
   bellows(sprite, state.pumped);
   trumpet(sprite, state.corked);
-  if (!state.corked) looseCork(sprite);
+  if (!state.corked && !state.seam) looseCork(sprite);
   if (state.hiss) steam(sprite);
+  if (state.seam === 'leak') leakingSeam(sprite);
+  if (state.seam === 'wax') waxPatch(sprite);
   if (state.sounded) sound(sprite);
 
   writeFileSync(new URL(`../worlds/reference/assets/images/foghorn-${name}.png`, import.meta.url), sprite.png());

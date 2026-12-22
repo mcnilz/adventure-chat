@@ -5,11 +5,12 @@ import type { RoomState } from '../state/room-state.js';
 import type { DialogueOption, InteractionVerb, NpcPresence } from '../types.js';
 import { InputHandler } from './input-handler.js';
 import { NpcDialogueFlow, type ChooseDialogueOption } from './npc-dialogue-flow.js';
-import { npcAt } from './npc-hit.js';
-import { actionForVerb } from './object-action.js';
+import { targetsAt } from './interaction-hit.js';
+import { actionForVerb, giftTarget } from './object-action.js';
 import { ObjectActionFlow, type ConfirmedAction } from './object-action-flow.js';
 import { nearestUsePoints, objectUsePoints } from './object-use-points.js';
 import { describeObservation } from './observation.js';
+import { detailReply } from './room-detail.js';
 import type { PlayerNavigation } from './player-navigation.js';
 
 export interface InteractionEvents {
@@ -17,6 +18,7 @@ export interface InteractionEvents {
   onActionChanged?: (actionText: string) => void;
   onActionFeedback?: (text: string) => void;
   onVerbSelected?: (verb: InteractionVerb) => void;
+  onInventorySelectionChanged?: () => void;
   onDialogueOpened?: (npc: NpcPresence, options: readonly DialogueOption[], choose: ChooseDialogueOption) => void;
   onDialogueClosed?: () => void;
 }
@@ -28,12 +30,14 @@ interface InteractionContext {
   navigation: PlayerNavigation;
   tourActive: () => boolean;
   changingRoom: () => boolean;
+  legacyActionFallback: boolean;
 }
 
 /** Coordinates the selected verb, pending approach and conversation for one player. */
 export class PlayerInteractions {
   public readonly inputHandler: InputHandler;
   private verb: InteractionVerb = 'walk';
+  private selectedItem: string | undefined;
   private approach: { verb: InteractionVerb; objectId: string; actionId: string; state: string | undefined } | null = null;
   private readonly objectActionFlow: ObjectActionFlow;
   private readonly dialogueFlow: NpcDialogueFlow;
@@ -49,9 +53,9 @@ export class PlayerInteractions {
       () => ({ roomId: state.room.id, position: state.character.position, idle: state.character.state === 'idle',
         revision: state.objectRevision, stateOf: id => state.objectStates.get(id) }),
       point => navigation.setTarget(point),
-      (room, object, action, revision, approach) => {
+      (room, object, action, revision, approach, useItem) => {
         this.approach = approach ? { verb: this.verb, objectId: object, actionId: action, state: state.objectStates.get(object) } : null;
-        return network.requestObjectAction(room, object, action, revision, approach);
+        return network.requestObjectAction(room, object, action, revision, approach, useItem);
       },
       (error, pending, resultName, confirmed) => {
         if (confirmed) this.events.onObjectActionConfirmed?.(confirmed);
@@ -102,10 +106,10 @@ export class PlayerInteractions {
         },
         onObjectAction: async object => {
           const roomId = state.room.id, expectedState = state.objectStates.get(object.id);
-          const actionId = actionForVerb(object, expectedState, this.verb);
+          const actionId = actionForVerb(object, expectedState, this.verb, this.selectedItem, context.legacyActionFallback);
           state.pendingExit = null;
           if (this.approach && (this.approach.actionId !== actionId || this.approach.state !== expectedState)) this.cancelObjectApproach();
-          await this.objectActionFlow.start(roomId, object, actionId, expectedState);
+          await this.objectActionFlow.start(roomId, object, actionId, expectedState, this.selectedItem);
         },
         onUnavailableTarget: () => {
           this.cancelObjectApproach();
@@ -127,9 +131,27 @@ export class PlayerInteractions {
           this.selectVerb('walk');
           return this.dialogueFlow.start(npc);
         },
+        onGive: async npc => {
+          const item = this.selectedItem;
+          const gift = item && giftTarget(state.room.objects ?? [], id => state.objectStates.get(id), npc, item);
+          if (!item || !gift) {
+            this.selectVerb('walk');
+            this.objectFeedback(item ? `${npc.name} braucht das nicht.` : 'Wähle zuerst einen Gegenstand aus.');
+            return;
+          }
+          state.pendingExit = null;
+          const object = gift.object;
+          await this.objectActionFlow.start(state.room.id, object, gift.actionId, state.objectStates.get(object.id), item);
+        },
         onLook: target => {
           this.speakLocally(describeObservation(target, id => state.objectStates.get(id)), true);
           this.selectVerb('walk');
+        },
+        onDetail: (detail, verb) => {
+          const message = detailReply(detail, verb, this.selectedItem);
+          this.selectVerb('walk');
+          this.speakLocally(message);
+          this.events.onActionFeedback?.(message);
         },
       },
       {
@@ -137,27 +159,59 @@ export class PlayerInteractions {
         playerPosition: () => state.character.position,
         cameraOffset: () => renderer.camera.offset,
         verb: () => this.verb,
-        objectAt: point => renderer.objectAt(point),
+        selectedItem: () => this.selectedItem,
+        selectedItemName: () => this.selectedItem && state.inventory.find(item => item.id === this.selectedItem)?.name,
+        legacyActionFallback: () => context.legacyActionFallback,
+        targetsAt: point => targetsAt(state.room, state.npcCast, point, renderer.objectAt(point)),
         objectState: id => state.objectStates.get(id),
-        npcAt: point => npcAt(state.npcCast, state.room, point, renderer.objectAt(point)?.depthY ?? -Infinity)
       }
     );
   }
 
-  public selectVerb(verb: InteractionVerb): void {
+  public selectVerb(verb: InteractionVerb, item?: string): void {
     this.objectWalkToken++;
     this.objectActionFlow.cancel();
+    const selectionChanged = item !== this.selectedItem;
+    this.selectedItem = item;
     this.verb = verb;
     this.events.onActionFeedback?.('');
     this.events.onVerbSelected?.(verb);
+    if (selectionChanged) this.events.onInventorySelectionChanged?.();
     this.inputHandler.updateVerb();
+  }
+
+  public chooseItem(id: string, inspect = false): void {
+    if (this.context.tourActive()) return;
+    const item = this.context.state.inventory.find(candidate => candidate.id === id);
+    if (!item) return;
+    this.cancelObjectApproach();
+    this.cancelDialogue();
+    if (inspect || this.verb === 'look') {
+      this.selectVerb('walk');
+      this.speakLocally(item.description, true);
+      this.events.onActionFeedback?.(item.description);
+      return;
+    }
+    this.selectVerb(this.verb === 'give' ? 'give' : 'use', id);
+  }
+
+  public get selectedInventoryItem(): string | undefined { return this.selectedItem; }
+
+  public reconcileInventory(): void {
+    if (this.selectedItem && !this.objectActionFlow.awaitingResult &&
+      !this.context.state.inventory.some(item => item.id === this.selectedItem)) {
+      this.selectVerb('walk');
+      this.events.onActionFeedback?.('Der Gegenstand ist nicht mehr im Inventar.');
+    }
   }
 
   public chooseVerb(verb: InteractionVerb): void {
     if (this.context.tourActive()) return;
+    if (!this.context.legacyActionFallback && verb === this.verb && !this.approach && !this.objectActionFlow.hasPending) verb = 'walk';
+    const selected = verb === 'give' ? this.selectedItem : undefined;
     const interruptedDialogue = this.cancelDialogue();
     if (this.approach && this.approach.verb !== verb) this.cancelObjectApproach();
-    this.selectVerb(verb);
+    this.selectVerb(verb, selected);
     if (interruptedDialogue) this.events.onActionFeedback?.('Gespräch abgebrochen.');
   }
 
@@ -188,6 +242,7 @@ export class PlayerInteractions {
   }
 
   public roomChanged(): void {
+    if (this.selectedItem) this.selectVerb('walk');
     this.approach = null;
     this.objectWalkToken++;
     this.objectActionFlow.cancel();

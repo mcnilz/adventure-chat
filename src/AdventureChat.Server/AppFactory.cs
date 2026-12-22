@@ -183,8 +183,9 @@ public static class AppFactory
             });
         });
 
-        editorGroup.MapGet("/rooms", (IEditorService editorService) =>
+        editorGroup.MapGet("/rooms", (IEditorService editorService, bool? includeDetails) =>
         {
+            if (includeDetails == true) return Results.Ok(editorService.ReadRooms());
             return Results.Ok(editorService.ListRooms());
         });
 

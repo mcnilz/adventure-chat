@@ -11,7 +11,7 @@ public class CaptainsTreasureTests
     private static readonly (int X, int Y) Nela = (112, 234);
 
     [Test]
-    public async Task IdasRowingLessonAndTheLockDrawingBothRevealTheSequence()
+    public async Task IdaDescribesTheLossAndHerDrawingHintsAtTheRepair()
     {
         await using var server = CreateReferenceCopy();
         await server.StartAsync();
@@ -20,7 +20,7 @@ public class CaptainsTreasureTests
         var page = await NpcDialogueTests.JoinWorld(browser, server.BaseUrl, "tilda");
         await ClickCanvas(page, 572, 215);
         await page.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.id === 'garden'");
-        await Button(page, "Spreche mit").ClickAsync();
+        await Button(page, "Rede").ClickAsync();
         var ida = await page.EvaluateAsync<double[]>("""
             () => {
               const { position } = window.__ADVENTURE_GAME__.room.npcs.find(npc => npc.id === 'ida');
@@ -30,28 +30,28 @@ public class CaptainsTreasureTests
         await ClickCanvas(page, ida[0], ida[1]);
         await Button(page, "Wie öffne ich die Kapitänstruhe?").ClickAsync();
         await page.Keyboard.PressAsync(".");
-        await Assertions.Expect(page.Locator("#npc-reply")).ToContainTextAsync("Wie beim Rudern.");
+        await Assertions.Expect(page.Locator("#npc-reply")).ToContainTextAsync("Schlüssel am Kai");
         await page.Keyboard.PressAsync(".");
-        await Assertions.Expect(page.Locator("#npc-reply")).ToContainTextAsync("Zieh den Griff zu dir, drück ihn wieder vor");
+        await Assertions.Expect(page.Locator("#npc-reply")).ToContainTextAsync("Korken");
         await page.Keyboard.PressAsync("Escape");
         await ClickCanvas(page, WorkshopEntrance.X, WorkshopEntrance.Y);
         await page.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.id === 'workshop'");
-        await Verb(page, "Ansehen", (141, 154));
+        await Verb(page, "Schau an", (141, 154));
         await page.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.speechBubble?.text.includes('Bauplan')");
-        await Verb(page, "Benutzen", (141, 154));
+        await Verb(page, "Benutze", (141, 154));
         Assert.That(await page.EvaluateAsync<bool>("window.__ADVENTURE_GAME__.character.speechBubble == null"),
             Is.True, "Using the plan clears the private remark so the drawing stays visible.");
         await page.WaitForFunctionAsync("""
             window.__ADVENTURE_GAME__.room.objects.find(object => object.id === 'board').image.endsWith('board-written.png')
             """);
-        await Verb(page, "Ansehen", (132, 52));
+        await Verb(page, "Schau an", (132, 52));
         await page.WaitForFunctionAsync("""
-            window.__ADVENTURE_GAME__.character.speechBubble?.text.includes('ziehen, drücken, ziehen')
+            window.__ADVENTURE_GAME__.character.speechBubble?.text.includes('Rohrnaht')
             """);
     }
 
     [Test]
-    public async Task TwoPlayers_ResetAndSolveTheCaptainsTreasureTogether()
+    public async Task TwoPlayers_ExchangeTheKeyAndWaxWithoutLosingThePrize()
     {
         await using var server = CreateReferenceCopy();
         await server.StartAsync();
@@ -64,30 +64,28 @@ public class CaptainsTreasureTests
 
         await ExpectChestForBoth(mara, bruno, "locked");
         Assert.That(await TryWalk(mara, 477, 282), Is.False, "The chest occupies its footprint.");
-        await AskNela(mara, "Ida");
+        await AskNela(mara, "Die Goldene Ente");
+        await Verb(mara, "Schau an", ChestLatch);
+        await mara.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.speechBubble?.text.includes('Schloss')");
+        await Verb(mara, "Öffne", ChestLatch);
+        await mara.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.speechBubble?.text.includes('verschlossen')");
+        await ExpectChestForBoth(mara, bruno, "locked");
 
-        await Verb(mara, "Ziehen", ChestLatch);
-        await ExpectChestForBoth(mara, bruno, "one");
-        await Verb(bruno, "Ansehen", ChestLatch);
-        await bruno.WaitForFunctionAsync("""
-            window.__ADVENTURE_GAME__.character.speechBubble?.text.includes('Ein Licht brennt')
-            """);
-        await ExpectChestForBoth(mara, bruno, "one");
-        await Verb(bruno, "Ziehen", ChestLatch);
-        await ExpectChestForBoth(mara, bruno, "miss");
-        await Verb(mara, "Ansehen", ChestLatch);
-        await mara.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.speechBubble?.text.includes('von vorn')");
-
-        await Verb(mara, "Ziehen", ChestLatch);
-        await ExpectChestForBoth(mara, bruno, "one");
-        await Verb(bruno, "Drücken", ChestLatch);
-        await ExpectChestForBoth(mara, bruno, "two");
-        await Verb(mara, "Ziehen", ChestLatch);
-        await ExpectChestForBoth(mara, bruno, "ready");
-        await Verb(bruno, "Öffnen", ChestLatch);
+        await NightRegattaTests.FindKey(bruno);
+        await Assertions.Expect(NightRegattaTests.Item(mara, "key")).ToBeVisibleAsync();
+        await NightRegattaTests.Use(mara, "key", ChestLatch);
+        await ExpectChest(mara, "wax");
+        await Assertions.Expect(NightRegattaTests.Item(bruno, "key")).ToHaveCountAsync(0);
+        await NightRegattaTests.Travel(bruno, (65, 228), "lounge");
+        await ExpectChestForBoth(mara, bruno, "wax");
+        await Verb(bruno, "Schließe", ChestLatch);
+        await ExpectChestForBoth(mara, bruno, "locked");
+        await Verb(mara, "Öffne", ChestLatch);
+        await ExpectChestForBoth(mara, bruno, "wax");
+        await Verb(bruno, "Nimm", (497, 249));
         await ExpectChestForBoth(mara, bruno, "open");
+        await Assertions.Expect(NightRegattaTests.Item(mara, "wax")).ToBeVisibleAsync();
         Assert.That(await TryWalk(bruno, 477, 282), Is.False, "Opening the lid keeps the footprint blocked.");
-
         await AskNela(mara, "Die Goldene Ente");
         await ClickCanvas(bruno, 565, 330);
         await bruno.WaitForFunctionAsync("""
@@ -109,10 +107,8 @@ public class CaptainsTreasureTests
             Path = Path.Combine(TestContext.CurrentContext.WorkDirectory, "captains-treasure.png")
         });
 
-        await Verb(bruno, "Schließen", ChestLatch);
-        await ExpectChestForBoth(mara, bruno, "locked");
-        await Verb(mara, "Ziehen", ChestLatch);
-        await ExpectChestForBoth(mara, bruno, "one");
+        await Verb(bruno, "Schau an", ChestLatch);
+        await Assertions.Expect(NightRegattaTests.Item(bruno, "wax")).ToBeVisibleAsync();
     }
 
     private static Task ExpectChestForBoth(IPage mara, IPage bruno, string state) =>
@@ -125,7 +121,7 @@ public class CaptainsTreasureTests
 
     private static async Task AskNela(IPage page, string expectedReply)
     {
-        await Verb(page, "Spreche mit", Nela);
+        await Verb(page, "Rede", Nela);
         await Button(page, "Was steckt in der Truhe?").ClickAsync();
         await page.Keyboard.PressAsync(".");
         await Assertions.Expect(page.Locator("#npc-reply")).ToContainTextAsync(expectedReply);

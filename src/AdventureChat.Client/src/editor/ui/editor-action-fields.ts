@@ -4,11 +4,17 @@ import type { RoomView } from '../core/editor-types.js';
 import { InteractionFields } from './interaction-fields.js';
 
 export function editObjectAction(fields: InteractionFields, action: ObjectAction, interaction: ObjectInteraction,
-  roomId: string, objectId: string, rooms: readonly RoomView[], update: (next: ObjectAction) => void,
+  roomId: string, objectId: string, rooms: readonly RoomView[], supportsInventory: boolean,
+  update: (next: ObjectAction) => void,
   error: (message: string, field: string) => void): void {
+  const verbs = ACTION_VERBS.filter(([verb]) => supportsInventory || verb !== 'take');
+  const recognized = (value: string) => {
+    const verb = verbForActionName(value);
+    return !supportsInventory && verb === 'take' ? '' : verb;
+  };
   const conflicts = (id: string, name: string) => {
-    const idVerb = verbForActionName(id);
-    const namedVerb = verbForActionName(name);
+    const idVerb = recognized(id);
+    const namedVerb = recognized(name);
     return Boolean(idVerb && idVerb !== 'use' && namedVerb && idVerb !== namedVerb);
   };
   const reportConflict = (field: string) => {
@@ -20,8 +26,8 @@ export function editObjectAction(fields: InteractionFields, action: ObjectAction
     update({ ...action, id });
     return true;
   });
-  fields.select('Verb', verbForActionName(action.name), [['', 'Eigener Aktionsname'], ...ACTION_VERBS], verb => {
-    const name = ACTION_VERBS.find(([key]) => key === verb)?.[1];
+  fields.select('Verb', recognized(action.name), [['', 'Eigener Aktionsname'], ...verbs], verb => {
+    const name = verbs.find(([key]) => key === verb)?.[1];
     if (name && conflicts(action.id, name)) return reportConflict('Aktions-ID');
     if (name) update({ ...action, name });
     return true;
@@ -34,6 +40,20 @@ export function editObjectAction(fields: InteractionFields, action: ObjectAction
   const states = interaction.states.map(s => [s.id, s.name] as const);
   fields.select('Ausgangszustand', action.from, states, from => update({ ...action, from }));
   fields.select('Zielzustand', action.to, states, to => update({ ...action, to }));
+
+  const items = rooms.flatMap(room => (room.objects ?? []).flatMap(object =>
+    (object.interaction?.states ?? []).flatMap(state => state.inventoryItem ? [state.inventoryItem] : [])));
+  const choices: [string, string][] = items.map(item => [item.id, `${item.name} (${item.id})`]);
+  if (action.useItem && !items.some(item => item.id === action.useItem))
+    choices.push([action.useItem, `${action.useItem} (fehlt)`]);
+  if (supportsInventory) fields.select('Benötigter Gegenstand', action.useItem ?? '', [['', 'Keiner'], ...choices],
+    value => update({ ...action, useItem: value || null, giveToNpc: value ? action.giveToNpc ?? null : null }));
+  if (supportsInventory && action.useItem) {
+    const npcs = rooms.find(room => room.id === roomId)?.npcs ?? [];
+    const recipients = npcs.filter(npc => !npc.waypoints?.length && !npc.tour?.length).map(npc => [npc.id, npc.name] as const);
+    fields.select('Übergabe an', action.giveToNpc ?? '', [['', 'Direkt am Objekt benutzen'], ...recipients],
+      id => update({ ...action, giveToNpc: id || null }));
+  }
 
   const effects = action.effects ?? [];
   const candidates = rooms.flatMap(room => (room.objects ?? []).flatMap(object => {

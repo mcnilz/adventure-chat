@@ -6,14 +6,16 @@ import { RoomRenderer } from '../../rendering/renderer.js';
 import { applyActorAnimation, assignPathToCharacter, updateCharacterMovement } from '../../simulation/movement.js';
 import type { Character, Point, PreviewObjectStates, RoomDefinition, RoomExit } from '../../types.js';
 import { applyObjectAppearances } from '../../state/object-appearance.js';
-import { actionForVerb } from '../../input/object-action.js';
+import { actionForVerb, giftTarget } from '../../input/object-action.js';
+import { detailReply } from '../../input/room-detail.js';
+import { describeObservation } from '../../input/observation.js';
 import { ObjectActionFlow } from '../../input/object-action-flow.js';
-import { exitAt, withinExitReach } from '../../input/exit-hit.js';
+import { withinExitReach } from '../../input/exit-hit.js';
 import { objectUsePoints, nearestUsePoints } from '../../input/object-use-points.js';
 import { EditorPreviewControls } from '../ui/editor-preview-controls.js';
 import { NpcDialogueFlow } from '../../input/npc-dialogue-flow.js';
 import { NpcCast, npcActorId } from '../../state/npc-cast.js';
-import { npcAt } from '../../input/npc-hit.js';
+import { targetsAt } from '../../input/interaction-hit.js';
 import { NpcDialoguePanel } from '../../ui/npc-dialogue-panel.js';
 import { PreviewNpcPlayback } from './preview-npc-playback.js';
 
@@ -35,11 +37,12 @@ export class EditorPreview {
   private objectStates: ReadonlyArray<PreviewObjectStates> = [];
   private room: RoomView | null = null;
   private draft: RoomView | null = null;
+  private supportsInventory = false;
   private targetFormat: string | undefined;
   private pendingExit: RoomExit | null = null;
   private exits: readonly RoomExit[] = [];
   private initialSnapshot: Promise<void> | null = null;
-  private activeAnimation: { objectId: string; actionId: string } | null = null;
+  private activeAnimation: { objectId: string; actionId: string; useItem?: string } | null = null;
 
   public constructor(private readonly canvas: HTMLCanvasElement) {
     this.actionFlow = new ObjectActionFlow(
@@ -51,7 +54,7 @@ export class EditorPreview {
         stateOf: id => this.currentStates().find(state => state.objectId === id)?.stateId
       }),
       point => this.walk(point),
-      (_, objectId, actionId) => this.executeAction(objectId, actionId),
+      (_, objectId, actionId, _revision, _approach, item) => this.executeAction(objectId, actionId, item),
       (error, pending) => { if (!pending) this.tell(error ?? 'Aktion ausgeführt.'); },
       async animation => this.previewRenderer?.prepareActorAnimation(animation, this.previewCharacter?.appearance?.id)
     );
@@ -76,11 +79,12 @@ export class EditorPreview {
     return this.isRunning;
   }
 
-  public start(roomDef: RoomDefinition, draft: RoomView, targetFormat?: string): void {
+  public start(roomDef: RoomDefinition, draft: RoomView, targetFormat?: string, supportsInventory = false): void {
     this.isRunning = true;
     this.room = this.draft = structuredClone(draft);
     this.targetFormat = targetFormat;
-    this.controls.open(draft.name);
+    this.supportsInventory = supportsInventory;
+    this.controls.open(draft.name, supportsInventory);
     const blockedExitIds = new Set(roomDef.objects?.flatMap(object => {
       const interaction = object.interaction;
       return interaction?.states.find(state => state.id === interaction.initialState)?.blockedExits?.map(id => id.toLowerCase()) ?? [];
@@ -152,19 +156,36 @@ export class EditorPreview {
     await this.initialSnapshot;
     if (revision !== this.requestRevision) return;
     const point = { x: logicalX, y: logicalY };
+    if (!this.definition) return;
     const verb = this.controls.selectedVerb();
+    const item = this.controls.selectedItem();
+    const hit = targetsAt(this.definition, this.cast, point, this.previewRenderer?.objectAt(point), this.exits);
+    const target = hit.forVerb(verb || 'use');
+    const stateOf = (id: string) => this.currentStates().find(state => state.objectId === id)?.stateId;
+    if (verb === 'look') {
+      this.tell(describeObservation(target, stateOf));
+      return;
+    }
+    if (target?.kind === 'detail' && verb !== 'walk') {
+      this.tell(detailReply(target.detail, verb || 'look', item));
+      return;
+    }
+    if (verb === 'give') {
+      const gift = target?.kind === 'npc' && item && giftTarget(this.definition.objects ?? [], stateOf, target.npc, item);
+      if (!gift) this.tell('Das kann ich hier nicht übergeben.');
+      else await this.actionFlow.start(this.room.id, gift.object, gift.actionId, stateOf(gift.object.id), item);
+      return;
+    }
     if (verb === 'talk') {
-      const npc = this.definition && npcAt(this.cast, this.definition, point,
-        this.previewRenderer?.objectAt(point)?.depthY ?? -Infinity);
-      if (npc) await this.dialogueFlow.start(npc);
+      if (target?.kind === 'npc') await this.dialogueFlow.start(target.npc);
       else this.tell('Wähle eine Figur zum Ansprechen.');
       return;
     }
-    const exit = exitAt(this.exits, point);
-    const object = this.previewRenderer?.objectAt(point);
+    const { exit, object } = hit;
     if (object && verb !== 'walk' && (verb || object.interaction)) {
-      const state = this.currentStates().find(item => item.objectId === object.id)?.stateId;
-      await this.actionFlow.start(this.room.id, object, actionForVerb(object, state, verb || 'use'), state);
+      const state = stateOf(object.id);
+      const actionId = actionForVerb(object, state, verb || 'use', item, !this.supportsInventory);
+      await this.actionFlow.start(this.room.id, object, actionId, state, item);
       return;
     }
     if (verb && verb !== 'walk') { this.tell('Das geht nicht.'); return; }
@@ -235,7 +256,7 @@ export class EditorPreview {
     };
   }
 
-  private async executeAction(objectId: string, actionId: string) {
+  private async executeAction(objectId: string, actionId: string, useItem?: string) {
     if (this.activeAnimation) {
       const same = this.activeAnimation.objectId === objectId && this.activeAnimation.actionId === actionId;
       const pending = same && this.previewCharacter?.actorAnimation?.durationMs != null;
@@ -243,11 +264,11 @@ export class EditorPreview {
     }
     const revision = this.requestRevision;
     try {
-      const result = await EditorApi.previewAction(this.location(), objectId, actionId);
+      const result = await EditorApi.previewAction(this.location(), objectId, actionId, false, useItem);
       if (revision !== this.requestRevision) return result;
       this.renderSnapshot(result);
       if (result.success && this.previewCharacter?.actorAnimation) {
-        const command = { objectId, actionId };
+        const command = { objectId, actionId, ...(useItem ? { useItem } : {}) };
         this.activeAnimation = command;
         const { durationMs, elapsedMs } = this.previewCharacter.actorAnimation;
         if (durationMs !== null) void this.finishGesture(command, durationMs - elapsedMs);
@@ -258,11 +279,11 @@ export class EditorPreview {
     }
   }
 
-  private async finishGesture(command: { objectId: string; actionId: string }, wait: number): Promise<void> {
+  private async finishGesture(command: { objectId: string; actionId: string; useItem?: string }, wait: number): Promise<void> {
     await new Promise(resolve => setTimeout(resolve, Math.max(0, wait)));
     if (this.activeAnimation !== command) return;
     try {
-      const result = await EditorApi.previewAction(this.location(), command.objectId, command.actionId, true);
+      const result = await EditorApi.previewAction(this.location(), command.objectId, command.actionId, true, command.useItem);
       if (this.activeAnimation !== command) return;
       this.clearAnimation();
       this.renderSnapshot(result);
@@ -298,6 +319,7 @@ export class EditorPreview {
 
   private renderSnapshot(result: PreviewResult, crossedExit = false): void {
     this.objectStates = result.states;
+    this.controls.inventory(result.snapshot.inventory ?? []);
     const definition = result.snapshot.room;
     const character = this.previewCharacter;
     if (!definition || !character) return;

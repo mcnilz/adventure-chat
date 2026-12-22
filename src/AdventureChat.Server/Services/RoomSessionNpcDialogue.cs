@@ -38,7 +38,7 @@ public partial class RoomSessionManager
             }
             if (!geometry.HasLineOfSight(talkPoint, position, clearance: 0))
                 return new("Der Weg zur Figur ist versperrt.");
-            if (session.State == "walk" || session.Position.DistanceTo(talkPoint) > 2)
+            if (session.State == "walk" || session.Position.DistanceTo(talkPoint) > NpcValidation.TalkPointTolerance)
                 return new("Du bist noch nicht in Gesprächsreichweite.", TooFar: true);
             if (!geometry.HasLineOfSight(session.Position, position, clearance: 0))
                 return new("Du kannst die Figur von hier nicht ansprechen.");

@@ -1,14 +1,14 @@
 import { EditorApi } from '../core/editor-api.js';
 
-const UPGRADE_FORMATS = ['1.8.0', '1.9.0', '1.10.0', '1.11.0', '1.12.0', '1.13.0', '1.14.0', '1.15.0', '1.16.0'];
+const UPGRADE_FORMATS = ['1.8.0', '1.9.0', '1.10.0', '1.11.0', '1.12.0', '1.13.0', '1.14.0', '1.15.0', '1.16.0', '1.17.0'];
 
 export class EditorFormat {
   private readonly selector = document.querySelector<HTMLSelectElement>('#world-format')!;
   private readonly hint = document.querySelector('#world-format-change')!;
   private version: string | null = null;
 
-  public constructor() {
-    this.selector.onchange = () => this.showChange();
+  public constructor(onChange: () => void) {
+    this.selector.onchange = () => { this.showChange(); onChange(); };
   }
 
   public async init(): Promise<void> {
@@ -28,6 +28,8 @@ export class EditorFormat {
   public upgradeFrom(): string | undefined {
     return this.version && this.version !== this.selector.value ? this.version : undefined;
   }
+
+  public supportsInventory(): boolean { return this.selector.value === '1.17.0'; }
 
   public targetVersion(): string | undefined {
     return this.upgradeFrom() ? this.selector.value : undefined;

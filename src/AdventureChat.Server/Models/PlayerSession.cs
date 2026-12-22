@@ -51,9 +51,9 @@ public record PlayerDto(
 );
 
 internal sealed record ActiveObjectAnimation(string ObjectId, string ActionId, string RequiredState,
-    string? Image, DateTimeOffset StartedAt, int? DurationMs);
+    string? Image, DateTimeOffset StartedAt, int? DurationMs, string? UseItem);
 internal sealed record ObjectAnimationApproach(string ObjectId, string ActionId, string RequiredState,
-    DateTimeOffset ArrivesAt, long Sequence);
+    DateTimeOffset ArrivesAt, long Sequence, string? UseItem);
 public record ActorAnimationDto(string? Image, int? DurationMs, int ElapsedMs);
 
 public record RoomSpawnDto(
@@ -95,7 +95,8 @@ public record RoomDefinitionDto(
     IReadOnlyList<RoomObject>? Objects = null,
     RoomDepthScale? DepthScale = null,
     IReadOnlyList<NpcPresence>? Npcs = null,
-    long NpcSample = 0
+    long NpcSample = 0,
+    IReadOnlyList<RoomDetail>? Details = null
 );
 
 public record RoomSnapshotDto(
@@ -105,16 +106,22 @@ public record RoomSnapshotDto(
     IReadOnlyList<ChatMessageDto> RecentMessages,
     RoomDefinitionDto? Room = null,
     long ObjectRevision = 0,
-    IReadOnlyList<ObjectStateDto>? ObjectStates = null
-);
+    IReadOnlyList<ObjectStateDto>? ObjectStates = null)
+{
+    public IReadOnlyList<InventoryItem> Inventory { get; init; } = [];
+}
 
 public record ObjectTransitionDto(string From, long StartedAtMs, int DurationMs, int ElapsedMs);
 public record ObjectStateDto(string ObjectId, string StateId, ObjectTransitionDto? Transition = null);
 public record ObjectStatesChangedDto(string RoomId, long Revision, IReadOnlyList<ObjectStateDto> States,
     RoomGeometryDto? Geometry = null, IReadOnlyList<RoomExitDto>? Exits = null,
     IReadOnlyList<PlayerDto>? Players = null, IReadOnlyList<string>? StoppedSessions = null,
-    NpcMovementDto? NpcMovement = null);
-public record ObjectActionRequestDto(string RoomId, string ObjectId, string ActionId, long ExpectedRevision, bool Approach = false);
+    NpcMovementDto? NpcMovement = null)
+{
+    public IReadOnlyList<InventoryItem> Inventory { get; init; } = [];
+}
+public record ObjectActionRequestDto(string RoomId, string ObjectId, string ActionId, long ExpectedRevision,
+    bool Approach = false, string? UseItem = null);
 public record ObjectActionResultDto(bool Success, string? Error, string? ErrorCode = null, bool Pending = false);
 public record ObjectActionFeedbackDto(string RoomId, string Message);
 
@@ -214,7 +221,8 @@ public static class RoomDtoExtensions
                 e.Label
             )).ToList(),
             room.Perspective, room.ActorHeight, room.WalkSpeed, room.Viewport, room.Objects, room.DepthScale,
-            room.Npcs?.Select(npc => new NpcPresence(npc.Id, npc.Name, npc.CharacterId, npc.Position, npc.TalkPoint)).ToList()
+            room.Npcs?.Select(npc => new NpcPresence(npc.Id, npc.Name, npc.CharacterId, npc.Position, npc.TalkPoint)).ToList(),
+            Details: room.Details
         );
     }
 }

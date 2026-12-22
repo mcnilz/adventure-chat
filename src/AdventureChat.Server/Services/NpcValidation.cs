@@ -6,6 +6,7 @@ namespace AdventureChat.Server.Services;
 internal static partial class NpcValidation
 {
     internal const double TalkDistance = 48;
+    internal const double TalkPointTolerance = 2;
 
     internal static void Validate(RoomDefinition room, bool supported, bool supportsConditions,
         bool supportsWaypoints, IPathfindingService pathfinder, List<string> errors)

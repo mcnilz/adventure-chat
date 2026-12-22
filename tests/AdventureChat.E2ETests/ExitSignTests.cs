@@ -96,7 +96,7 @@ public class ExitSignTests
             new { x = 370, y = 22, radius = 13, color = Highlighted }), Is.False);
         await page.Keyboard.UpAsync("Space");
 
-        await Verb(page, "Benutzen", SwitchPanel);
+        await Verb(page, "Benutze", SwitchPanel);
         await ExpectArrow(page, 370, 22, 13, Resting);
         await HoverCanvas(page, 370, 22);
         await Assertions.Expect(page.Locator("#action-text")).ToHaveTextAsync("Gehe zu Hafen");
@@ -114,6 +114,14 @@ public class ExitSignTests
         await HoverCanvas(page, 638, 270);
         await Assertions.Expect(page.Locator("#action-text")).ToHaveTextAsync("Gehe zu Talblick");
         await ExpectArrow(page, 624, 272, 8, Highlighted);
+    }
+
+    internal static async Task ExpectPanoramaSign(IPage page, bool left)
+    {
+        await HoverCanvas(page, left ? 2 : 638, 348);
+        var label = left ? "Hügelpfad" : "Küstentreppe";
+        await Assertions.Expect(page.Locator("#action-text")).ToHaveTextAsync($"Gehe zu {label}");
+        await ExpectArrow(page, left ? 16 : 624, 344, 8, Highlighted);
     }
 
     private static Task ExpectArrow(IPage page, int x, int y, int radius, int[] color) =>

@@ -58,12 +58,11 @@ public class GameAudioTests
         await player.ClickAsync("#audio-controls summary");
         await peer.CheckAsync("#audio-effects");
         await peer.ClickAsync("#audio-controls summary");
-        foreach (var (verb, state) in new[] { ("Ziehen", "one"), ("Drücken", "two"), ("Ziehen", "ready"), ("Öffnen", "open") })
-        {
-            await Verb(player, verb, (477, 266));
-            await peer.WaitForFunctionAsync("s => window.__ADVENTURE_GAME__.state.objectStates.get('captains-chest') === s", state);
-            await Assertions.Expect(player.Locator("#verb-bar [data-verb=walk]")).ToHaveAttributeAsync("aria-pressed", "true");
-        }
+        await NightRegattaTests.FindKey(peer);
+        await NightRegattaTests.Travel(peer, (65, 228), "lounge");
+        await peer.WaitForFunctionAsync("players[0].state.scene === 'lounge' && !players[0].state.bridge && !players[0].state.cue");
+        await peer.EvaluateAsync("events.length = 0");
+        await NightRegattaTests.Use(player, "key", (477, 265));
         await player.WaitForFunctionAsync("players[0].state.cue === 'treasure'");
         await player.WaitForFunctionAsync("!players[0].state.cue && players[0].state.scene === 'lounge'");
         Assert.That(await player.EvaluateAsync<int>("events.filter(e => e[0] === 'playSfx').length"), Is.Zero);
@@ -141,7 +140,7 @@ public class GameAudioTests
         await page.CheckAsync("#audio-effects");
         await page.WaitForFunctionAsync("players[0].state.status === 'playing'");
         await page.ClickAsync("#audio-controls summary");
-        await Verb(page, "Drücken", (203, 240));
+        await Verb(page, "Drücke", (203, 240));
         await page.WaitForFunctionAsync("events.some(e => e[1] === 'The lounge counter bell') && players[0].state.activeSfx > 0 && players[0].state.status === 'playing'",
             options: new() { Timeout = 8000 });
         var oldSession = await page.EvaluateAsync<string>("window.__ADVENTURE_GAME__.sessionId");

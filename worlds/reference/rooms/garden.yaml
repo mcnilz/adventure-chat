@@ -4,6 +4,13 @@ name: Tavernen-Garten
 background: assets/images/garden-runtime.png
 size: { width: 640, height: 360 }
 actorHeight: 128
+details:
+  - name: Gartenlaterne
+    x: 91
+    y: 63
+    width: 28
+    height: 43
+    description: In der Scheibe spiegelt sich der Garten auf dem Kopf.
 npcs:
   - id: ida
     name: Ida
@@ -15,25 +22,17 @@ npcs:
       - { x: 184, y: 328 }
       - { x: 126, y: 310 }
     options:
-      - id: mail
-        text: Kennst du das Startsignal?
-        reply: 'Meine Schwester Liv hat heute Turmwache. Ihr Brief liegt auf dem Futterkasten, direkt unter Friedas Hintern.'
-        replies:
-          - { when: { object: post-gull, state: gulp }, reply: 'Sie hat den Fisch erwischt, ohne aufzustehen? Drück den roten Knopf für den nächsten Hering. Diesmal muss sie ein Stück laufen.' }
-          - { when: { object: post-gull, state: extended }, reply: 'So weit reicht ihr Schnabel nicht. Jetzt kannst du die Haube öffnen.' }
-          - { when: { object: post-gull, state: free }, reply: 'Da ist er ja. Mach ihn ruhig auf.' }
-          - { when: { object: post-gull, state: letter }, reply: 'Erst kurz, dann lang. Knut zeigt dir am Kai, wie du die beiden Töne hinbekommst.' }
-      - id: gull
-        text: Wie locke ich die Möwe weg?
-        reply: 'Frieda rührt sich bloß fürs Fressen. Solange der Fisch direkt vor ihrer Nase liegt, bleibt sie sitzen.'
-        replies:
-          - { when: { object: post-gull, state: free }, reply: 'Jetzt lass sie in Ruhe fressen. Der Brief liegt rechts auf dem Kasten.' }
-          - { when: { object: post-gull, state: letter }, reply: 'Die liest sonst immer mit. Diesmal hat sie nur Augen für den Hering.' }
+      - id: regatta
+        text: Warum starten die Boote nicht?
+        reply: 'Meine Schwester Liv wartet oben im Turm, bis sie das Horn hört. Gestern klang es wie ein Teekessel mit Heimweh.'
+      - id: repair
+        text: Kannst du das Horn reparieren?
+        reply: 'Wenn es wieder die Naht ist, reicht ein kleiner Flicken. Ich hab die Stelle auf dem Bauplan in der Werkstatt markiert.'
       - id: harbour
         text: Wie geht es zum Hafen?
-        reply: 'Rechts auf den Waldweg, am Hügelpfad geradeaus und beim Talblick runter zum Kai. Oder du nimmst das Gitter in meiner Werkstatt.'
+        reply: 'Rechts auf den Waldweg, am Hügelpfad geradeaus und vom Talblick die Küstentreppe runter. Oder du nimmst das Gitter in meiner Werkstatt.'
       - { id: workshop, text: Wo ist die Werkstatt?, reply: 'Hinter der Tür rechts vom Tisch. Mit dem Schalter neben dem Gitter öffnest du den kurzen Weg zum Hafen.' }
-      - { id: treasure, text: Wie öffne ich die Kapitänstruhe?, reply: 'Wie beim Rudern. Zieh den Griff zu dir, drück ihn wieder vor und mach noch einen Schlag.' }
+      - { id: treasure, text: Wie öffne ich die Kapitänstruhe?, reply: 'Knut hat den Schlüssel am Kai ins Wasser fallen lassen. Mit dem Korken dran schwimmt er bestimmt noch.' }
 spawns:
   - { id: from-depth-demos, position: { x: 566, y: 330 } }
   - { id: entry, position: { x: 112, y: 320 } }
@@ -72,35 +71,6 @@ objects:
       actions:
         - { id: open, name: Öffnen, from: closed, to: open, effects: [{ room: workshop, object: door, state: open }] }
         - { id: close, name: Schließen, from: open, to: closed, effects: [{ room: workshop, object: door, state: closed }] }
-  - id: post-gull
-    image: assets/images/post-gull-parcel.png
-    position: { x: 528, y: 177 }
-    size: { width: 104, height: 108 }
-    depthY: 285
-    interaction:
-      name: Futterkasten
-      initialState: parcel
-      usePoint: { x: 501, y: 345 }
-      useRadius: 12
-      states:
-        - { id: parcel, name: 'Die Möwe sitzt auf einem Brief. Unter der Glashaube liegt ein Hering auf einer Schublade.', image: assets/images/post-gull-parcel.png, position: { x: 528, y: 177 }, size: { width: 104, height: 108 }, depthY: 285 }
-        - { id: gulp, name: 'Weg ist der Fisch. Sie sitzt immer noch auf dem Brief. Der rote Knopf gibt Nachschub.', image: assets/images/post-gull-gulp.png, position: { x: 528, y: 177 }, size: { width: 104, height: 108 }, depthY: 285 }
-        - { id: extended, name: 'Der Fisch ist jetzt außer Reichweite. Nur die Haube ist noch zu.', image: assets/images/post-gull-extended.png, position: { x: 528, y: 177 }, size: { width: 104, height: 108 }, depthY: 285 }
-        - { id: free, name: 'Frieda ist rübergehüpft. Jetzt kann ich den Brief an Ida öffnen.', image: assets/images/post-gull-free.png, position: { x: 528, y: 177 }, size: { width: 104, height: 108 }, depthY: 285 }
-        - { id: letter, name: '»Ida, erst einen kurzen Ton, dann einen langen. Wenn mein Licht angeht, dürfen sie los. Deine Liv«', image: assets/images/post-gull-letter.png, position: { x: 528, y: 177 }, size: { width: 104, height: 108 }, depthY: 285 }
-      actions:
-        - { id: open, name: Öffnen, from: parcel, to: gulp }
-        - { id: feed, name: Benutzen, from: parcel, to: gulp }
-        - { id: pull, name: Ziehen, from: parcel, to: extended }
-        - { id: push, name: Drücken, from: gulp, to: parcel }
-        - { id: refill, name: Benutzen, from: gulp, to: parcel }
-        - { id: push, name: Drücken, from: extended, to: parcel }
-        - { id: open, name: Öffnen, from: extended, to: free }
-        - { id: feed, name: Benutzen, from: extended, to: free }
-        - { id: open, name: Öffnen, from: free, to: letter }
-        - { id: read, name: Benutzen, from: free, to: letter }
-        - { id: close, name: Schließen, from: letter, to: free }
-        - { id: reset, name: Drücken, from: free, to: parcel }
 exits:
   - id: to-depth-demos
     position: { x: 624, y: 330 }

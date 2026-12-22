@@ -97,8 +97,8 @@ export class EditorApi {
     return response.json();
   }
 
-  public static previewAction(location: PreviewLocation, objectId: string, actionId: string, completeGesture = false): Promise<PreviewResult> {
-    return this.previewCommand('action', { ...location, objectId, actionId, completeGesture });
+  public static previewAction(location: PreviewLocation, objectId: string, actionId: string, completeGesture = false, useItem?: string): Promise<PreviewResult> {
+    return this.previewCommand('action', { ...location, objectId, actionId, completeGesture, useItem });
   }
 
   public static previewExit(location: PreviewLocation, exitId: string): Promise<PreviewResult> {
@@ -133,6 +133,12 @@ export class EditorApi {
       throw new Error(`Fehler beim Laden der Raumliste: HTTP ${res.status}`);
     }
     return (await res.json()) as RoomSummaryDto[];
+  }
+
+  public static async fetchRoomDetails(): Promise<RoomYamlDto[]> {
+    const res = await this.request('/api/editor/rooms?includeDetails=true');
+    if (!res.ok) throw new Error(`Raumverknüpfungen konnten nicht geladen werden (HTTP ${res.status}).`);
+    return res.json();
   }
 
   public static async fetchRoom(id: string): Promise<RoomYamlDto> {

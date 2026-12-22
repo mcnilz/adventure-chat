@@ -23,7 +23,7 @@ public class ReferenceWorkshopTests
         var mara = await JoinWorkshop(browser, server.BaseUrl, "mara");
         var bruno = await JoinWorkshop(browser, server.BaseUrl, "bruno");
         await mara.WaitForFunctionAsync("window.__ADVENTURE_GAME__.remotePlayers.size === 1");
-        await Verb(mara, "Schließen", ReturnDoor);
+        await Verb(mara, "Schließe", ReturnDoor);
         await ExpectObjectImage(bruno, "door", "closed");
         Assert.That(await TryWalk(bruno, 49, 118), Is.False, "Closed return door blocks its sill.");
         Assert.That(await TryWalk(bruno, 168, 205), Is.False, "Chair at the table occupies its footprint.");
@@ -32,21 +32,21 @@ public class ReferenceWorkshopTests
 
         await ClickCanvas(bruno, 222, 230);
         await WaitAt(bruno, 222, 230);
-        await Verb(mara, "Ziehen", ChairAtTable);
+        await Verb(mara, "Ziehe", ChairAtTable);
         await mara.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.speechBubble?.text.includes('überdecken')");
         await ExpectObjectX(mara, "chair", 148);
         Assert.That(await bruno.EvaluateAsync<string?>("window.__ADVENTURE_GAME__.character.speechBubble?.text ?? null"), Is.Null);
         await Walk(bruno, 120, 261);
-        await Verb(mara, "Ziehen", ChairAtTable);
+        await Verb(mara, "Ziehe", ChairAtTable);
         await ExpectObjectX(bruno, "chair", 204);
         await Walk(bruno, 168, 205);
         Assert.That(await TryWalk(bruno, 222, 230), Is.False, "Pulled chair occupies its other footprint.");
         await Walk(bruno, 120, 261);
 
-        await Verb(mara, "Öffnen", ReturnDoor);
+        await Verb(mara, "Öffne", ReturnDoor);
         await ExpectObjectImage(bruno, "door", "open");
         await Capture(mara, "open-and-pulled");
-        await Verb(bruno, "Drücken", (224, 215));
+        await Verb(bruno, "Drücke", (224, 215));
         await ExpectObjectX(mara, "chair", 148);
 
         await Walk(bruno, 49, 118);
@@ -56,7 +56,7 @@ public class ReferenceWorkshopTests
         await Walk(bruno, 545, 320);
         Assert.That(await TryWalk(bruno, 49, 118), Is.True);
         await bruno.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.state === 'walk'");
-        await Verb(mara, "Schließen", ReturnDoor);
+        await Verb(mara, "Schließe", ReturnDoor);
         await ExpectObjectImage(bruno, "door", "closed");
         Assert.That(await bruno.EvaluateAsync<bool>("window.__ADVENTURE_GAME__.room.exits.some(exit => exit.id === 'to-garden')"), Is.False);
         await bruno.WaitForFunctionAsync("""
@@ -67,26 +67,26 @@ public class ReferenceWorkshopTests
             """);
         Assert.That(await TryWalk(bruno, 389, 115), Is.False, "Closed gate blocks the sill.");
 
-        await Verb(bruno, "Öffnen", ReturnDoor);
+        await Verb(bruno, "Öffne", ReturnDoor);
         await ExpectObjectImage(mara, "door", "open");
-        await Verb(mara, "Benutzen", SwitchPanel);
+        await Verb(mara, "Benutze", SwitchPanel);
         await ExpectGate(bruno, true);
         await ClickCanvas(bruno, 389, 115);
         await WaitAt(bruno, 389, 115);
         Assert.That(await bruno.EvaluateAsync<string>("window.__ADVENTURE_GAME__.room.id"), Is.EqualTo("workshop"));
-        await Verb(mara, "Benutzen", SwitchPanel);
+        await Verb(mara, "Benutze", SwitchPanel);
         await mara.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.speechBubble?.text.includes('überdecken')");
         await ExpectGate(mara, true);
         await ExpectGate(bruno, true);
         await Walk(bruno, 389, 159);
         await Capture(mara, "gate-open");
-        await Verb(mara, "Benutzen", SwitchPanel);
+        await Verb(mara, "Benutze", SwitchPanel);
         await ExpectGate(bruno, false);
-        await Verb(mara, "Benutzen", SwitchPanel);
+        await Verb(mara, "Benutze", SwitchPanel);
         await ExpectGate(bruno, true);
-        await Verb(bruno, "Schließen", GateBeam);
+        await Verb(bruno, "Schließe", GateBeam);
         await ExpectGate(mara, false);
-        await Verb(mara, "Benutzen", SwitchPanel);
+        await Verb(mara, "Benutze", SwitchPanel);
         await ExpectGate(bruno, true);
         await FollowExit(bruno, GateOpening, "harbour");
         await FollowExit(bruno, (65, 176), "workshop");
@@ -95,10 +95,10 @@ public class ReferenceWorkshopTests
         Assert.That(await TryWalk(bruno, 420, 284), Is.False, "The garden door meets the wall on its left side.");
         Assert.That(await TryWalk(bruno, 472, 284), Is.False, "The garden threshold ends at the doorway.");
         await Capture(bruno, "garden-entrance");
-        await Verb(bruno, "Schließen", WorkshopEntrance);
+        await Verb(bruno, "Schließe", WorkshopEntrance);
         await ExpectObjectImage(mara, "door", "closed");
         await ExpectGardenDoor(bruno, false);
-        await Verb(mara, "Öffnen", ReturnDoor);
+        await Verb(mara, "Öffne", ReturnDoor);
         await ExpectGardenDoor(bruno, true);
         await FollowExit(bruno, WorkshopEntrance, "workshop");
         await ExpectGate(bruno, true);
@@ -117,18 +117,18 @@ public class ReferenceWorkshopTests
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
         var mara = await JoinWorkshop(browser, server.BaseUrl, "mara");
-        await Verb(mara, "Ziehen", ChairAtTable);
+        await Verb(mara, "Ziehe", ChairAtTable);
         await ExpectObjectX(mara, "chair", 204);
-        await Verb(mara, "Schließen", ReturnDoor);
+        await Verb(mara, "Schließe", ReturnDoor);
         await ExpectObjectImage(mara, "door", "closed");
-        await Verb(mara, "Benutzen", SwitchPanel);
+        await Verb(mara, "Benutze", SwitchPanel);
         await ExpectGate(mara, true);
         await FollowExit(mara, GateOpening, "harbour");
         await mara.CloseAsync();
 
         var bruno = await NpcDialogueTests.JoinWorld(browser, proxy.BaseUrl, "bruno");
         await EnterChangedWorkshop(bruno);
-        await Verb(bruno, "Schließen", ReturnDoor);
+        await Verb(bruno, "Schließe", ReturnDoor);
         await ExpectObjectImage(bruno, "door", "closed");
         var session = await bruno.EvaluateAsync<string>("window.__ADVENTURE_GAME__.sessionId");
         proxy.Interrupt();
@@ -161,7 +161,7 @@ public class ReferenceWorkshopTests
     {
         await FollowExit(page, (572, 215), "garden");
         await ExpectGardenDoor(page, false);
-        await Verb(page, "Öffnen", WorkshopEntrance);
+        await Verb(page, "Öffne", WorkshopEntrance);
         await ExpectGardenDoor(page, true);
         await FollowExit(page, WorkshopEntrance, "workshop");
         await ExpectObjectImage(page, "door", "open");

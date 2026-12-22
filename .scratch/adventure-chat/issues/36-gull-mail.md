@@ -1,16 +1,72 @@
 # 36 – Nachtregatta und Hafenwege
 
-**What to build:** Die Nachtregatta führt über einen Brief im Garten zum Startsignal am Kai. Von der Taverne aus sind Waldweg und Werkstatt zwei eigenständige Wege zum Hafen. Ausgänge haben passende Gegenstücke und sichtbare Wegweiser.
+**What to build:** Die Nachtregatta mit einer am Kai verlorenen Schlüsselschlaufe, einem undichten Horn und zwei räumlich nachvollziehbaren Wegen zum Hafen. Die Kurzstrecke durch das Hafenhaus und der Abstieg über die Küstentreppe führen in beide Richtungen.
 
 **Blocked by:** Keine. Nutzt die abgenommenen Übergänge, Objektwirkungen und Dialogbedingungen. „Ansehen“ und die Leertaste aus Ticket 35 sind lokal verfügbar.
 
 **Status:** ready-for-human
 
+## Nacharbeit vom 22.12.2026
+
+Gemeinsamer Nachtrag mit [35](35-captains-treasure.md) nach erneuter Kritik an den Verbenfolgen. Der Nutzer bestätigte gemeinsames Inventar samt SPEC-Erweiterung und Testgrenzen. Seine weiteren Hinweise betreffen die räumlich unplausiblen Hafenwege und den Vogel auf dem Kasten. Hinzu kamen die Übergabe an Knut, das Zurückbringen des Werkzeugs und Beschreibungen an bisher unbelebten Stellen im Bild. Die folgenden Kriterien ersetzen Brief, Möwe und Tonfolge.
+
+## Acceptance criteria
+
+- [x] Verlorener Schlüssel und undichtes Horn sind von Anfang an sichtbar. Die Lösung ergibt sich aus Eigenschaften der Dinge. Hinweise und Versuche sind freiwillig, jeder Weg ist vor und nach dem Rennen frei begehbar oder lässt sich vor Ort öffnen.
+- [x] Ein Spieler kann allein lösen. Mehrere Spieler können in getrennten Räumen Werkzeug, Fund und Reparatur teilen. Eine bewusste Wiederholung ist nach erfolgreichem Signal möglich.
+- [x] Das Gitter in der Werkstatt zeigt die Hafentreppe. Der Außenzugang führt vom Talblick durch eine eigene Küstenszene zum Steg. Der Rückweg passt zum jeweiligen Eintritt. Im Talblick führen beide Seiten des unteren Wegs bis an den Bildrand.
+- [x] Die Pendeluhr der Lounge, Gartenlaterne, das Bullauge der Werkstatt, das große Segelschiff im Hafen und die Hortensien am Hügelpfad lassen sich ansehen. Eine eigene oder zum Verb passende Standardantwort bleibt privat und verändert keine Zustände.
+- [x] Übergänge, Gebietsgrenzen, Editorvorschau, Rückmeldungen, Licht und Audio sind an öffentlichen Grenzen geprüft.
+
+## Umsetzung vom 22.12.2026
+
+Die Nachtregatta verbindet Pokal, Schlüssel und Startsignal. Beim ersten Blick sind die Schlaufe im Wasser und die undichte Naht am Horn schon da. Knut erklärt den Unfall. Ein Griff nach dem Korken zeigt, wie viel Reichweite fehlt. Wer schon das Werkzeug hat, kann den Versuch überspringen. Das gilt auch für Nelas Hinweise, den Reparaturplan und die Probe am Horn. Die Anregung aus den Komplettlösungen von [Zak McKracken](https://www.stcarchiv.de/tos/1990/09/loesung-zak-mckracken) und [Monkey Island](https://www.adventurecorner.de/walkthroughs/9279/monkey-island-1-the-secret-of-monkey-island-komplettloesung) war die Zweitverwendung vertrauter Dinge. Motive, Texte und Bilder der Regatta sind eigenständig. Der Vogel auf dem Kasten, der Brief und die Folgen aus Ziehen und Drücken entfallen.
+
+Durch das Gitter in Idas Werkstatt sieht man die Treppe hinunter zum Wasser. Der Rückweg beginnt im beleuchteten Bogen am Kai. Im Talblick verlängern zwei transparente Pflasterstreifen den unteren Weg bis an beide Bildränder. Die Fußpunkte bei (16,348) und (1264,348) liegen auf diesen Streifen. Die bisherigen Austrittsstellen bleiben begehbar. Der zweite Zugang führt vom Talblick über die neue Küstentreppe bis auf die Planken. Oben setzt sich die Größe der Figur vom Talblick fort, unten entspricht sie der Größe am Kai. Die vordere Laterne verdeckt die Figur beim Vorbeigehen. Die Schritte wechseln von Stein auf Holz. [Bildherkunft](../../../worlds/reference/ART-PROVENANCE.md) und [Ton](../../../docs/audio.md) beschreiben die Änderungen.
+
+## Prüfung vom 22.12.2026
+
+**Abschließender Release-Lauf** am 22.12.2026 mit `dotnet test AdventureChat.slnx -c Release --no-restore` und TRX-Protokoll `regatta-final.trx` je Projekt. Alle 297 Serverprüfungen und 202 Browser- und SignalR-Fälle bestanden. Keine übersprungenen Tests. Beide Tickets sind bereit für die menschliche Abnahme.
+
+- Typcheck, Clientbuild und alle 31 Audioprüfungen für acht Szenen bestanden. Keine zusätzlichen Pakete. [Inventar und Format](35-captains-treasure.md#umsetzung-vom-22122026) sind gemeinsam mit Ticket 35 geprüft.
+- Bei der ersten Erprobung verdeckte der Chat eine Taste und die Truhe klemmte nach Entnahme der Dose. Beides ist korrigiert. Gegenstände und verknüpfte Räume lädt der Editor inzwischen gemeinsam über `GET /api/editor/rooms?includeDetails=true`. Der bestehende Aufruf ohne Parameter liefert weiter die Kurzliste. Beim Werkstatttest entfielen damit 24 einzelne Raumabrufe.
+- Zwischenläufe überlappten Änderungen an der Verbenleiste, am Schema und an den Raumdaten. Im separaten Lauf mit 28 Fällen fiel zusätzlich auf, dass die Inventarprüfung während einer Größenänderung maß und der Animationstest bereits beim Laden der Vorschau die Zeit stoppte. Beide warten nun auf das Layout bzw. die erste Vorschauantwort. Die sechs Nachtests für Wege, Inventar, Befehlszeile, Animation und Editor bestanden. Ein bereits laufender Gesamttest mit den früheren Koordinaten und der früheren Layoutmessung endete mit genau diesen beiden Fehlern (200 von 202 Browser- und SignalR-Fällen). Beim Test der beiden Randklicks wechselte die Figur über (2,348) und (638,348) bei unterschiedlich weit verschobener Kamera. Ein Klick auf die frühere Pfeilposition links führt jetzt nur zum angeklickten Punkt.
+- Der Nutzer ersetzte die erste Viererleiste durch acht Plätze. Der aktuelle Test verwendet neun Gegenstände, prüft die Anordnung der Bilder und der Pfeile, getrenntes Blättern und den Rücksprung, wenn der zweite Spieler den neunten Gegenstand entfernt. Die Referenzgeschichte selbst liefert höchstens zwei gleichzeitige Funde. Die fünf geänderten Zeichenskripte erzeugten in einem separaten Ordner alle 36 PNG-Dateien bytegleich. Die beiden neuen Pflasterstreifen ließen sich ebenfalls bytegleich nachzeichnen.
+- Die lokale Spielkopie auf Port 53828 meldet Inhalt 7.0.0 und Weltformat 1.17.0. Die Server-DLL, 141 Webdateien ohne Source Maps, 134 Inhaltsdateien und beide Dateien des Schemabündels stimmten bytegleich mit dem Stand des Prüflaufs überein. Chromium prüfte den Rechtsklick auf die Pendeluhr und erreichte Verben, Inventar und Chat bei 640×360, 1280×480, 1280×800 und 1920×1080.
+- Eine ergänzende Prüfung der ausgelieferten Raumdaten betrachtet die acht Räume, zehn Objekte für Rätsel und Wege, deren direkte Wirkungen und gesperrte Ausgänge. Die Prüfung erfasste 1.664 Kombinationen aus Standort und Objektzuständen und 4.516 einzelne Übergänge. Von jeder Kombination aus sind das Startsignal und der Ausgangsstand wieder erreichbar. Das Modell berücksichtigt keine Fußwege, Zeitabläufe oder anderen Figuren. Diese prüft die Browsersuite an Beispielen. Das lokale Prüfskript und die Auswertung liegen unter `.scratch/adventure-chat/evidence/36/7.0.0/`.
+
+Spiel und Editorvorschau verwenden dieselbe Zielauswahl. Beide Maustasten teilen sich beim Zeigen die Prüfung des sichtbaren Objektpixels. Die vorderste sichtbare Figur wird ohne Sortierung ermittelt. Ein Wechsel zu **Gib** behält die Auswahl ohne zwischenzeitliches Abwählen. Die Aktionszeile überspringt unveränderte Zuweisungen. Ein zusätzlicher Browserfall prüft, dass der Status bei ruhendem Zeiger unverändert bleibt. Dieser Fall bestand in Chromium schon vor der Optimierung.
+
+Nach der Architekturprüfung gab es zwei weitere Gegenproben. Mit der gemeinsamen Zielauswahl bestanden 14 Chromium-Fälle. Nach dem Entfernen vorläufiger Raumzustandsmeldungen bestanden 297 Serverfälle. Die vollständigen Nachrichten für alle betroffenen Räume entstehen im Sitzungsmanager.
+
+### Standards
+
+Terra fand in den geprüften Code-, Test-, Dokumentations- und Schemaänderungen keine belegten Standardsverstöße. YAML, Bilder und Audiodaten waren nur teilweise Gegenstand dieses Reviews. Die weiteren Sichtungen betrafen beide Inventarvarianten, Pfeile, Tooltips und Rechtsklick. Den Hinweis zur möglichen Abweichung bei Bilddetails habe ich geprüft. Beide Wege für **Schau an** verwenden dieselbe Beschreibung. Die Pendeluhr ist für beide Klickarten in Chromium abgedeckt. Die Hinweise per Maus sind auf Touchgeräten und bei reiner Tastaturbedienung nicht zuverlässig abrufbar. Die Tastaturbefehle bleiben aktiv und sind auch in der [Spielanleitung](../../../README.md) beschrieben.
+
+### Spec
+
+Sol meldete vier Punkte zur Truhe, zum Untersuchen in der Vorschau, zur Verfügbarkeit von **Nehmen** in alten Formaten und zum echten Browser-Verbindungsabbruch. Die Nachprüfung am vorgemerkten Diff bestätigte alle vier Korrekturen. Die erneute Sichtung bestätigte Bildplätze, Pfeile, Verben, beide Rückgabewege, die Übergabe, die fünf Bilddetails und den Erhalt der alten Formate. Sol prüfte die Talblick-Koordinaten samt Kameraoffset und Rückwegen. Terra betrachtete zusätzlich die neuen UI-Änderungen. Die Reviews selbst führten keine Tests aus.
+
+## Manuelle Abnahme
+
+Für einen ersten Versuch ohne Lösungsweg die [Referenzwelt](http://127.0.0.1:53828/) öffnen, Nela nach der Nachtregatta fragen und die Truhe untersuchen. Für die Orientierung die **Leertaste** halten. An der Pendeluhr auf das türkis unterstrichene Verb achten und mit der rechten Maustaste die Uhr ansehen. Danach **Schau an**, **Nimm** und **Ziehe** ausprobieren. Beim zweiten Spieler soll kein Kommentar erscheinen. Ob Hinweise, Übergänge, Perspektive und Spielspaß überzeugen, bleibt der menschlichen Abnahme vorbehalten.
+
+<details>
+<summary>Vollständiger Prüfweg mit Lösung</summary>
+
+1. Aus der Lounge in den Garten gehen. Rechts auf den Waldweg abbiegen. Über Hügelpfad und Talblick geht es zur Küstentreppe. Im Talblick links und rechts am äußersten Bildrand die Pfeile prüfen. Die beiden Treppen und ihre Absätze bleiben begehbar. Vom oberen Absatz bis zum Steg laufen. Am Kai links zurückgehen und den Anschluss prüfen.
+2. Am Kai den roten Korken zu nehmen versuchen, Knut nach dem Schlüssel fragen und das Horn ausprobieren. Auf das Leck achten. Den Schalter am Treppenfuß benutzen und durch den Bogen nach oben gehen.
+3. In der Werkstatt die Werkbank benutzen und die Tafel ansehen. Links neben der Holztür den Bootshaken nehmen. Durch das Gitter zurückgehen. Im Inventar den Haken anklicken und dann den roten Korken im Wasser. Der Haken liegt anschließend auf dem Steg. Ihn mit **Nimm** aufheben und auf die beiden Wandhalter in der Werkstatt anwenden. Der Schlüssel bleibt im Inventar.
+4. In der Lounge den Messingschlüssel mit der Truhe benutzen. Die Dose beim Pokal nehmen. Das kann auch der zweite Spieler machen, während der erste am Kai bleibt.
+5. Das Wachs auf das Horn anwenden oder **Gib**, Wachsdose und Knut anklicken. Dann das Horn benutzen. Erst jetzt gibt die Wärterin mit dem Licht den Start frei. Mit eingeschaltetem Ton auch auf die Rückmeldung achten. **Benutze** am leuchtenden Turm setzt die Geschichte für alle zurück.
+
+</details>
+
 ## Nacharbeit vom 19.12.2026
 
 Der Nutzer hat ausdrücklich erlaubt, unplausible Rätsel zu entfernen oder zu ersetzen. Die folgenden Kriterien ersetzen die früheren Vorgaben zu Rohrpost, Briefsperre, Weckruf und Orden.
 
-## Acceptance criteria
+## Historische Abnahmekriterien vom 19.12.
 
 - [x] Nela erklärt die Regatta. Der Wanderpokal in der [Kapitänstruhe](35-captains-treasure.md) gehört zur Geschichte. Ein Besuch im Hafen ist jederzeit möglich.
 - [x] Die Möwe sitzt auf dem Brief der Turmwärterin. Der Hering liegt bereits im Futterkasten. Wer die Haube zu früh öffnet, kann vor Ort nachfüllen. Die Schublade trennt Fisch und Brief räumlich. Der Brief nennt die beiden Töne. Schließen und erneutes Lesen ändern keine Wege.
@@ -33,7 +89,7 @@ Die Inhaltsversion wechselt auf **6.0.0**, weil der frühere direkte Hafenüberg
 
 - Sieben Chromium-Aufnahmen liegen lokal unter `.scratch/adventure-chat/evidence/36/nachtregatta`. Geprüft wurden unter anderem die offene Werkstatttür, das Gitter, die Truhe, der lesbare Brief, der Talblick und der Lichtkegel am Kai. Am selben Bedienpunkt können sich zwei Figuren optisch überlagern. Am Horn vermitteln Sprechblasen die Tonlänge. Die Referenzwelt spielt dafür keinen Ton ab.
 
-## Manuelle Abnahme
+## Frühere manuelle Abnahme
 
 1. In der [Spielkopie](http://127.0.0.1:53814/) Nela fragen, wer die Regatta startet. Durch die rechte Tür in den Garten gehen und mit Ida sprechen. Die Leertaste zeigt die Ziele.
 2. Am Futterkasten zuerst **Öffnen** und nach dem Fehlversuch **Drücken**. Jetzt **Ziehen**, **Öffnen** und noch einmal **Öffnen**. Den Brief mit **Ansehen** erneut lesen. Schließen darf keinen Weg entfernen.

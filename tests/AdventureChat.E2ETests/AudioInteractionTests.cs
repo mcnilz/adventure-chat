@@ -73,19 +73,19 @@ public class AudioInteractionTests
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
         var page = await AudioPage(browser);
         await Enter(page, server.BaseUrl);
-        await Verb(page, "Ziehen", ChairAtTable);
+        await Verb(page, "Ziehe", ChairAtTable);
         await page.WaitForFunctionAsync("window.__ADVENTURE_GAME__.state.objectStates.get('chair') === 'pulled'");
         await DynamicNavigationTests.ClickCanvas(page, 400, 290);
         await page.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.position.x > 380");
         await page.ClickAsync("#audio-controls summary");
         await page.CheckAsync("#audio-effects");
         await page.WaitForFunctionAsync("players[0].state.status === 'playing'");
-        await Verb(page, "Benutzen", (224, 214));
+        await Verb(page, "Benutze", (224, 214));
         await page.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.state === 'walk'");
         Assert.That(await page.EvaluateAsync<int>("events.filter(e => e[0] === 'playSfx' && !e[1].startsWith('step-')).length"), Is.Zero);
         await page.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.actorAnimation?.durationMs === null");
-        await Verb(page, "Benutzen", (224, 214));
-        await Assertions.Expect(page.Locator("#verb-bar [data-verb=walk]")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Verb(page, "Benutze", (224, 214));
+        await Assertions.Expect(page.Locator("#verb-bar")).ToHaveAttributeAsync("data-current-verb", "walk");
         Assert.That(await page.EvaluateAsync<string[]>("events.filter(e => e[0] === 'playSfx' && !e[1].startsWith('step-')).map(e => e[1])"),
             Is.EqualTo(new[] { "Seat settles" }));
     }

@@ -4,6 +4,15 @@ name: Werkstatt
 background: assets/images/v2-workshop.png
 size: { width: 640, height: 360 }
 actorHeight: 64
+details:
+  - name: Bullauge
+    x: 581
+    y: 25
+    width: 53
+    height: 55
+    description: Endlich ein Fenster, bei dem niemand die Ecken putzen muss.
+    replies:
+      open: Die Schrauben sind festgerostet.
 spawns:
   - { id: entry, position: { x: 94, y: 153 } }
   - { id: from-harbour, position: { x: 370, y: 145 } }
@@ -30,6 +39,23 @@ exits:
     label: Hafen
     target: { room: harbour, spawn: entry }
 objects:
+  - id: boat-hook
+    image: assets/images/boat-hook-wall.png
+    position: { x: 5, y: 10 }
+    size: { width: 22, height: 86 }
+    depthY: 105
+    interaction:
+      name: Bootshaken
+      initialState: hanging
+      usePoint: { x: 22, y: 133 }
+      useRadius: 16
+      states:
+        - { id: hanging, name: 'Ein langer Eschenstiel mit einem Messinghaken. Damit holt man Leinen aus dem Wasser.', image: assets/images/boat-hook-wall.png, position: { x: 5, y: 10 }, size: { width: 22, height: 86 }, depthY: 105 }
+        - { id: taken, targetName: Leere Wandhalter, name: 'Hier kann ich den Bootshaken wieder einhängen.', image: assets/images/boat-hook-wall-empty.png, position: { x: 5, y: 10 }, size: { width: 22, height: 86 }, depthY: 105, inventoryItem: { id: hook, name: Bootshaken, description: 'Mit dem gebogenen Ende kann ich vom Steg aus eine Schlaufe erwischen.', image: assets/images/item-hook.png } }
+        - { id: landed, targetName: Leere Wandhalter, name: 'Zwei leere Halter. Der Bootshaken liegt jetzt unten am Steg.', image: assets/images/boat-hook-wall-empty.png, position: { x: 5, y: 10 }, size: { width: 22, height: 86 }, depthY: 105 }
+      actions:
+        - { id: take, name: Nehmen, from: hanging, to: taken }
+        - { id: hang, name: Benutzen, from: taken, to: hanging, useItem: hook }
   - id: worktable
     image: assets/images/v2-workshop-bench.png
     position: { x: 100, y: 115 }
@@ -41,7 +67,7 @@ objects:
       usePoint: { x: 175, y: 130 }
       useRadius: 20
       states:
-        - { id: plan, name: 'Idas Bauplan für das Ruderschloss. Auf der Tafel könnte ich die feinen Linien größer nachzeichnen.', image: assets/images/v2-workshop-bench.png, position: { x: 100, y: 115 }, size: { width: 119, height: 72 }, depthY: 189 }
+        - { id: plan, name: 'Idas Bauplan für das Nebelhorn. Auf der Tafel könnte ich die feinen Linien größer nachzeichnen.', image: assets/images/v2-workshop-bench.png, position: { x: 100, y: 115 }, size: { width: 119, height: 72 }, depthY: 189 }
       actions:
         - id: trace
           name: Benutzen
@@ -105,7 +131,7 @@ objects:
       useRadius: 20
       states:
         - { id: empty, name: 'Kreide liegt bereit. Auf der Werkbank liegt Idas Bauplan.', image: assets/images/v2-workshop-board-empty.png, position: { x: 125, y: 30 }, size: { width: 82, height: 56 }, depthY: 86 }
-        - { id: written, name: 'Drei Pfeile am Riegel der Kapitänstruhe. Erst ziehen, drücken, ziehen. Dann den Deckel öffnen.', image: assets/images/v2-workshop-board-written.png, position: { x: 125, y: 30 }, size: { width: 82, height: 56 }, depthY: 86 }
+        - { id: written, name: 'Idas Skizze zeigt eine Biene. Mit dem gelben Zeug aus der Wabe ist die Rohrnaht wieder dicht.', image: assets/images/v2-workshop-board-written.png, position: { x: 125, y: 30 }, size: { width: 82, height: 56 }, depthY: 86 }
       actions:
         - id: show-plan
           name: Benutzen
@@ -167,7 +193,7 @@ objects:
           to: off
           effects: [{ room: workshop, object: gate, state: closed }, { room: harbour, object: stair-switch, state: off }]
   - id: gate-view
-    image: assets/images/workshop-gate-view.png
+    image: assets/images/workshop-quay-view.png
     position: { x: 334, y: 18 }
     size: { width: 72, height: 76 }
     depthY: 103
@@ -257,4 +283,4 @@ objects:
           from: ready
           to: ready
           effects: [{ room: workshop, object: lift-plate, state: lowered }]
-notes: Bei geöffnetem Tor kann eine Figur am unteren Rand der Schwelle (389,115) stehen. Ausschalten wird dann abgelehnt. Sichere Warteposition vor dem Tor (389,159). Die beiden Hubtasten rechts bewegen dieselbe Tischplatte. Benutzen am zurückgeschobenen Stuhl setzt die Figur hin; Benutzen an der Tafel zeigt die Skizze des Ruderschlosses.
+notes: Bei geöffnetem Tor kann eine Figur am unteren Rand der Schwelle (389,115) stehen. Ausschalten wird dann abgelehnt. Sichere Warteposition vor dem Tor (389,159). Die beiden Hubtasten rechts bewegen dieselbe Tischplatte. Benutzen am zurückgeschobenen Stuhl setzt die Figur hin; Benutzen an der Tafel zeigt die Skizze der undichten Rohrnaht.

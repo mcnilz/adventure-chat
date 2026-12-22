@@ -62,3 +62,11 @@
 **Sicherheitsanker:** Ein vor einer Zustandsänderung für eine Figur erreichbarer gültiger benannter Raumspawn oder nutzbarer Ausgang mit gültigem Zielspawn. Mindestens einer dieser bisherigen lokalen Anker muss nach der Änderung erreichbar bleiben; keine globale Lösbarkeitsgarantie.
 
 **Verbenleiste:** Die sichtbare Auswahl von Handlungen, die mit einem Raumobjekt zu einem Aktionssatz kombiniert werden.
+
+**Gemeinsames Inventar:** Menge der Gegenstände, die im aktuellen Zustand einer Welt für alle Teilnehmer verfügbar sind. Der ausgewählte Gegenstand gehört zur lokalen Bedienung.
+
+**Inventargegenstand:** Ein durch seine weltweit eindeutige ID bezeichneter Fund mit Name, Beschreibung und Bild. Genau ein Objektzustand stellt ihn bereit. Verlässt das Objekt diesen Zustand, verschwindet der Gegenstand für alle.
+
+**Übergabe** bezeichnet eine Aktion mit einem Fund am Gesprächspunkt einer feststehenden Figur. Sie wirkt auf das konfigurierte Objekt.
+
+**Bilddetail** bezeichnet einen Bereich im Hintergrund mit privater Beschreibung und optionalen Antworten auf einzelne Verben. Er hat keinen Spielzustand.

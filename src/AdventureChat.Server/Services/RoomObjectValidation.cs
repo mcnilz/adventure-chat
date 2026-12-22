@@ -35,7 +35,10 @@ internal static class RoomObjectValidation
         {
             ValidateImage(root, obj.Id, obj.Image);
             foreach (var state in obj.Interaction?.States ?? [])
+            {
                 ValidateImage(root, obj.Id, state.Image);
+                if (state.InventoryItem is { } item) ValidateImage(root, obj.Id, item.Image);
+            }
             foreach (var action in obj.Interaction?.Actions ?? [])
             {
                 if (action.ActorAnimation is not { Sprites: { } sprites } animation) continue;

@@ -19,6 +19,7 @@ public interface IEditorService
     bool IsEditorEnabled { get; }
     string? FormatVersion { get; }
     IReadOnlyList<RoomSummaryDto> ListRooms();
+    IReadOnlyList<RoomYamlDto> ReadRooms();
     RoomYamlDto? GetRoom(string roomId);
     string? GetRoomRawYaml(string roomId);
     ValidationResult ValidateRoom(RoomYamlDto dto, string? targetFormat = null);
@@ -171,7 +172,7 @@ public sealed class EditorService : IEditorService
     public IReadOnlyList<RoomYamlDto> WorldWithDraft(RoomYamlDto draft) =>
         ReadRooms().Where(room => !string.Equals(room.Id, draft.Id, StringComparison.OrdinalIgnoreCase)).Append(draft).ToList();
 
-    private IReadOnlyList<RoomYamlDto> ReadRooms() =>
+    public IReadOnlyList<RoomYamlDto> ReadRooms() =>
         _world?.LoadRooms() ?? ListRooms().Select(summary => GetRoom(summary.Id)).OfType<RoomYamlDto>().ToList();
 
     public ValidationResult ValidateWorld(IReadOnlyList<RoomYamlDto> rooms, string? targetFormat = null)

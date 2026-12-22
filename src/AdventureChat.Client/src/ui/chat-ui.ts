@@ -1,7 +1,7 @@
 import type { ChatMessageDto } from '../types.js';
 
 const CHAT_PLACEHOLDERS = {
-  connected: 'Nachricht eingeben · Enter zum Senden',
+  connected: 'Nachricht eingeben',
   connecting: 'Verbindung wird aufgebaut …',
   disconnected: 'Chatverbindung unterbrochen',
 };
@@ -55,7 +55,7 @@ export class ChatUiController {
   }
 
   public setActionText(text: string): void {
-    if (this.elements.actionText) {
+    if (this.elements.actionText && this.elements.actionText.textContent !== text) {
       this.elements.actionText.textContent = text;
     }
   }

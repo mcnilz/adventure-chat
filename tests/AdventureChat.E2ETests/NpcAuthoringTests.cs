@@ -48,6 +48,7 @@ public class NpcAuthoringTests
         RemoveReactions(olderRoom);
         RemoveSpeech(olderRoom);
         RemoveSpeech(draft);
+        RemoveInventory(draft);
         File.WriteAllText(loungePath, serializer.Serialize(olderRoom));
         var manifest = Path.Combine(server.TempRoot, "world/world.yaml");
         DowngradeManifest(manifest, "1.14.0");
@@ -123,6 +124,7 @@ public class NpcAuthoringTests
         var draft = serializer.Deserialize(original);
         RemoveReactions(draft);
         RemoveSpeech(draft);
+        RemoveInventory(draft);
         draft.Npcs![0] = draft.Npcs[0] with { Tour = null, FollowDistance = null };
         var npc = draft.Npcs!.Single();
         npc.Options.RemoveAll(option => option.When is not null);
@@ -166,6 +168,7 @@ public class NpcAuthoringTests
         var draft = serializer.Deserialize(File.ReadAllText(loungePath));
         RemoveReactions(draft);
         RemoveSpeech(draft);
+        RemoveInventory(draft);
         draft.Npcs![0] = draft.Npcs[0] with { Tour = null, FollowDistance = null };
         var olderRoom = serializer.Deserialize(File.ReadAllText(loungePath));
         var olderOptions = olderRoom.Npcs!.Single().Options;
@@ -202,6 +205,7 @@ public class NpcAuthoringTests
         var serializer = new RoomYamlSerializer();
         var path = Path.Combine(server.TempRoot, "world/rooms/garden.yaml");
         var draft = serializer.Deserialize(File.ReadAllText(path));
+        RemoveInventory(draft);
         DowngradeReference(Path.Combine(server.TempRoot, "world/world.yaml"), "1.12.0", serializer);
         await server.StartAsync();
 
@@ -243,6 +247,11 @@ public class NpcAuthoringTests
         // Knut is an NPC-only character. Older test worlds have no harbour dialogue.
         var harbourPath = Path.Combine(Path.GetDirectoryName(manifest)!, "rooms/harbour.yaml");
         var serializer = new RoomYamlSerializer();
+        foreach (var file in Directory.GetFiles(Path.GetDirectoryName(harbourPath)!, "*.yaml"))
+        {
+            var room = serializer.Deserialize(File.ReadAllText(file));
+            if (RemoveInventory(room)) File.WriteAllText(file, serializer.Serialize(room));
+        }
         var harbour = serializer.Deserialize(File.ReadAllText(harbourPath));
         harbour.Npcs = null;
         File.WriteAllText(harbourPath, serializer.Serialize(harbour));
@@ -263,6 +272,30 @@ public class NpcAuthoringTests
         }
         using var output = File.CreateText(manifest);
         yaml.Save(output, assignAnchors: false);
+    }
+
+    // Strip only the post-1.16 fields from the temporary copies used for historical upgrades.
+    private static bool RemoveInventory(RoomYamlDto room)
+    {
+        var changed = room.Details is not null;
+        room.Details = null;
+        foreach (var obj in room.Objects ?? [])
+        {
+            foreach (var state in obj.Interaction?.States ?? [])
+            {
+                changed |= state.InventoryItem is not null || state.TargetName is not null;
+                state.InventoryItem = null;
+                state.TargetName = null;
+            }
+            if (obj.Interaction is { } interaction)
+                changed |= interaction.Actions.RemoveAll(action => action.GiveToNpc is not null) > 0;
+            foreach (var action in obj.Interaction?.Actions ?? [])
+            {
+                changed |= action.UseItem is not null;
+                action.UseItem = null;
+            }
+        }
+        return changed;
     }
 
     private static void RemoveSpeech(RoomYamlDto room)

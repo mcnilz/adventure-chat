@@ -45,7 +45,7 @@ public partial class RoomSessionManager
                 }
                 return null;
             });
-        if (!result.Success) return result;
+        if (result.Error is { } error) return new(false, error, [], result.ErrorCode);
 
         // Commit movement at the exact timestamp used for every safety check.
         foreach (var player in _sessionsByConnection.Values) AdvanceMovement(player, now);
@@ -73,15 +73,16 @@ public partial class RoomSessionManager
         // A later visual-only revision can overtake a previous navigation revision in transit.
         // Every event therefore subsumes the entire current room/navigation/movement state.
         var changes = new List<ObjectStatesChangedDto>();
-        foreach (var roomId in result.Changes.Select(c => c.RoomId).Concat(navigationRooms).Distinct(StringComparer.OrdinalIgnoreCase))
+        var inventory = _interactions.Inventory();
+        foreach (var roomId in result.AffectedRoomIds.Concat(navigationRooms).Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            _interactions.SetRevision(roomId, result.Changes[0].Revision);
-            changes.Add(CurrentObjectView(roomId));
+            _interactions.SetRevision(roomId, result.Revision);
+            changes.Add(CurrentObjectView(roomId, inventory));
         }
-        return result with { Changes = changes };
+        return new(true, null, changes) { NpcReaction = result.NpcReaction };
     }
 
-    private ObjectStatesChangedDto CurrentObjectView(string roomId)
+    private ObjectStatesChangedDto CurrentObjectView(string roomId, IReadOnlyList<InventoryItem>? inventory = null)
     {
         var room = _roomService.GetRoom(roomId)!;
         var dto = _navigation.EffectiveRoom(room).ToDto();
@@ -91,7 +92,10 @@ public partial class RoomSessionManager
             dto.Geometry, dto.Exits, players.Select(p => p.ToDto(now)).ToList(),
             players.Where(p => p.NavigationStopped).Select(p => p.SessionId).ToList(),
             _npcPatrols.ContainsKey(roomId) || TourGuides().Any(guide => guide.Actor.RoomId == roomId) ? new(roomId, ++_npcSample,
-                NpcPresences(room, now.ToUnixTimeMilliseconds())!) : null);
+                NpcPresences(room, now.ToUnixTimeMilliseconds())!) : null)
+        {
+            Inventory = inventory ?? _interactions.Inventory()
+        };
     }
 
     private bool SameNavigation(RoomDefinition room, ObjectNavigation proposed)

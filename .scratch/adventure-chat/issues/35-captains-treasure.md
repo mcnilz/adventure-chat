@@ -1,20 +1,47 @@
 # 35 – Der Schatz des Kapitäns
 
-**What to build:** Eine kurze Rätselgeschichte in Lounge, Garten und Werkstatt. Spieler untersuchen die Truhe, befragen zwei Figuren oder entziffern einen Bauplan. Das Ruderschloss lässt sich allein und gemeinsam lösen. Eine freiwillige Hilfe macht Interaktionen auffindbar. Die Werkstatt und zwei weitere spielbare Figuren ergänzen die maritime Welt.
+**What to build:** Mit einem Fund aus der Spielwelt die Kapitänstruhe öffnen und die Pokalpflege für die Nachtregatta zweckentfremden. Das gemeinsame Inventar ist in eigenen Welten konfigurierbar. Ansehen, Zielmarkierungen, Werkstatt, Figuren und Standposen bleiben Bestandteil des Pakets.
 
 **Blocked by:** Keine. Nutzt Objekte und NPCs aus den abgenommenen Tickets 20–23 und 25–33. Die UI von Ticket 34 ist lokal implementiert.
 
 **Status:** ready-for-human
 
+## Nacharbeit vom 22.12.2026
+
+Der Nutzer hat den gemeinsamen Nachtrag mit [36](36-gull-mail.md), SPEC-Erweiterung und Tests an Weltlader, SignalR, Browser und Editor einschließlich zweier Teilnehmer und Verbindungsabbruch bestätigt. Die erste Idee mit Hering und Möwe entfiel nach Sichtfeedback. Diese Kriterien ersetzen alle früheren Angaben zur Riegelfolge und zum Ausschluss von Inventar.
+
+## Acceptance criteria
+
+- [x] **Nimm**, privates Untersuchen und gezieltes Benutzen sind im gemeinsamen Inventar möglich. Wechsel und Verlassen des Raums verlieren keinen Fund. Ein zweiter Gast kann die Aufgabe übernehmen.
+- [x] Eine falsche Kombination verändert nichts. Ein verbrauchter Fund verschwindet für alle. Auch bei einer verzögerten Geste zählt der aktuelle Zustand.
+- [x] Die Kapitänstruhe braucht den passenden Schlüssel, lässt sich wieder öffnen und zeigt Pokal und Wachsdose. Die Werkstatttafel liefert einen Hinweis auf die Reparatur.
+- [x] Weltformat, Upgrade, Editor und eigene Vorschau bilden das Beispiel ohne objektspezifische Regeln im Spiel ab. Ältere Schemata und Fixtures bleiben unverändert.
+- [x] Rechts neben den neun Verben stehen zwei Reihen mit je vier reinen Bildplätzen ohne Überschrift. Beim neunten Fund erscheinen links die beiden Pfeile. Jeder Spieler blättert unabhängig. Chatkürzel sind nur noch über den Tooltip am Eingabefeld sichtbar.
+- [x] Gehen ist die Standardaktion. **Gib** übergibt passende Funde an feststehende Figuren. Der Bootshaken lässt sich vor und nach der Bergung zurückbringen.
+- [x] Die türkis unterstrichene Aktion ist per Rechtsklick verfügbar. Die Aktionszeile ergänzt einen ausgewählten Gegenstand beim Zeigen um sein Ziel, ohne den Befehl zu wiederholen.
+
+## Umsetzung vom 22.12.2026
+
+Ein aktiver Objektzustand kann einen Gegenstand bereitstellen. Eine Aktion mit `useItem` prüft serverseitig den aktuellen Bestand und setzt alle Zielzustände gemeinsam. Beim Bergen des Schlüssels landet der Haken sichtbar auf dem Steg. Die direkte Wirkung `key-ready` an der Truhe liefert dabei den Schlüssel. Der Haken kann am Steg wieder aufgenommen und in die Halterung zurückgebracht werden. Das hat keinen Einfluss auf den Schlüssel. Dieser bleibt nach dem Öffnen im Schloss. Beim Herausnehmen des Wachses wechselt das noch undichte Horn in den Zustand `wax-ready`. Dieser hält das Wachs verfügbar, unabhängig davon, ob jemand die Truhe schließt. Erst das Abdichten verbraucht es. Die detaillierte Anleitung zum Bauen eigener Rätsel steht im [Autorenformat](../../../CONTENT-FORMAT.md#gemeinsames-inventar-ab-1170).
+
+Die neun Verben und die Gegenstandsfelder stehen erst mit Weltformat 1.17.0 zur Verfügung. Die optionalen Felder `inventoryItem`, `targetName`, `useItem`, `giveToNpc` und `details` rechtfertigen die Minor-Version. Veröffentlichte Schemata und ältere Fixtures sind unverändert. Die Referenzwelt erhält Inhalt 7.0.0, da Rätsel, Wege und bisherige Objektzustände ersetzt wurden. Es gibt keine neuen Abhängigkeiten. Die [gemeinsamen Prüfbelege](36-gull-mail.md#prüfung-vom-22122026) gelten für beide Tickets.
+
+## Manuelle Abnahme
+
+1. In der [Spielkopie](http://127.0.0.1:53828/) zwei verschiedene Figuren anmelden. Beim frischen Spiel sind rechts neben den Verben acht leere Plätze in zwei Reihen sichtbar. Ab neun Gegenständen in einer eigenen Welt die beiden Pfeile links testen. Mit der Maus über das Chatfeld fahren, **Enter** und **Esc** testen. Beim Verkleinern des Fensters bleiben alle neun Verben erreichbar.
+2. In der Werkstatt den Bootshaken links neben der Tür nehmen. Der zweite Spieler kann ihn in einem anderen Raum mit der rechten Maustaste ansehen. Bei einem normalen Klick auf das Symbol und Zeigen auf den Korken nur eine Befehlszeile erwarten. Eine falsche Anwendung und **Esc** lassen den Bestand unverändert. Den Haken an der leeren Wandhalterung benutzen, wieder nehmen und die Seite des Finders schließen. Der andere Spieler kann weitermachen.
+3. [Weg durch die Nachtregatta](36-gull-mail.md#manuelle-abnahme) ausprobieren. Die Truhe vor und nach dem Entnehmen des Wachses schließen und wieder öffnen. Es gibt nur eine Dose. Die Reparatur am Kai bewegt den Deckel nicht.
+4. Im Autorenmodus einer separaten Kopie in der Werkstatt am Objekt `boat-hook` den Zustand `taken` wählen. Den Inventarnamen verändern und speichern. In der Vorschau den Haken nehmen, ansehen und am Kai ausprobieren. Der laufende Spielstand bleibt unabhängig.
+
 ## Nacharbeit vom 19.12.2026
 
 Der Nutzer wünschte plausiblere Rätsel und Wege. Die Kapitänstruhe enthält den Wanderpokal der Nachtregatta aus [Ticket 36](36-gull-mail.md). Nela erklärt den Anlass und nach dem Öffnen die Herkunft der Goldenen Ente. Ida hat das Schloss gebaut und erklärt die Handbewegungen eines Ruderschlags. Die Skizze an der Tafel zeigt dazu die drei Pfeile. Die Truhe bleibt ein freiwilliges Rätsel und lässt sich auch nach einem Lauf öffnen.
 
-Der lokale Commit `2a0ab4d` umfasst die gemeinsam überarbeiteten Tickets 35 und 36. Inhalt 6.0.0 verwendet weiterhin Weltformat 1.16.0. [Aktuelle Spielkopie](http://127.0.0.1:53814/) und [gemeinsame Prüfbelege](36-gull-mail.md#prüfung-der-nachtregatta). Frühere Commit- und Versionsangaben unten dokumentieren den ursprünglichen Stand.
+Der lokale Commit `2a0ab4d` umfasst die gemeinsam überarbeiteten Tickets 35 und 36. Inhalt 6.0.0 verwendet weiterhin Weltformat 1.16.0. [Damals verwendete Spielkopie](http://127.0.0.1:53814/) und [gemeinsame Prüfbelege](36-gull-mail.md#prüfung-der-nachtregatta). Frühere Commit- und Versionsangaben unten dokumentieren den ursprünglichen Stand.
 
 Der Nutzer wünscht am 18.12.2026 eine weitere eigenständige Runde Feinschliff am Spiel mit Sol oder Terra. Auswahl und Details dieses Pakets liegen beim umsetzenden Team. Der Nutzer hat die ursprüngliche Zeitgrenze für beide Runden auf 20 Uhr Ortszeit erweitert. Seine Ergänzungen betreffen die Werkstatt, weitere Figuren, die Haltung beim Anhalten und die Wartbarkeit der Anwendung.
 
-## Acceptance criteria
+## Historische Abnahmekriterien vom 19.12.
 
 - [x] Auf Wunsch des Nutzers erhält die Werkstatt eine eigene maritime Kulisse und passende Requisiten. Sitzplatz, Tafel, Lift, Schalter und Übergänge bleiben bedienbar. Benutzen der Werkbank überträgt die Skizze auf die Tafel. Ansehen der beschrifteten Tafel verrät die Folge am Riegel.
 - [x] Tilda und Joris erweitern die Auswahl der Spielerfiguren einschließlich Kartenansicht, Sprechen, Sitzen und Tafelgeste. Nela bleibt eine reine NPC-Figur.
@@ -53,7 +80,7 @@ Der vorhandene Weltvertrag genügt. Kein Inventar, keine neue Skriptsprache und 
 - Typcheck und Clientbuild bestanden. Der abschließende Lauf mit `dotnet test AdventureChat.slnx -c Release --no-restore` hat 268 Server- und 161 Browserfälle bestanden. Kein Fehler und kein übersprungener Fall. Die lokalen TRX-Berichte stehen unter `tests/AdventureChat.ServerTests/TestResults` und `tests/AdventureChat.E2ETests/TestResults` mit Präfix `crew35-verified`.
 - Sieben aktuelle Aufnahmen unter `.scratch/adventure-chat/evidence/35/` zeigen die Stand- und Laufphasen, die Werkstatt und die Kapitänstruhe. Die drei automatisch neu geschriebenen Belege aus Ticket 21 sind wieder auf ihrem ursprünglichen Stand. Die ältere Zwischenkopie auf Port 53436 enthält noch die alten Standbilder. Für die Abnahme gilt Port 53438.
 
-## Manuelle Abnahme
+## Frühere manuelle Abnahme
 
 1. Tilda und Joris in der Weltwahl vergleichen und mit je einer Figur in zwei Fenstern eintreten. Mit gedrückter Leertaste Nela, Klingel, Truhe und Gartenausgang finden. Den Hinweis loslassen und im Chat einen Satz mit Leerzeichen schreiben.
 2. „Ansehen“ und die Truhe rechts vom Tisch anklicken. Die zweite Person sollte keine Bemerkung sehen. Nela nach der Truhe fragen und dann Ida im Garten ansprechen.

@@ -102,6 +102,10 @@ public class ReferenceTourJourneyTests
         await WaitForFootpoint(a, 570, 285);
         await DynamicNavigationTests.ClickCanvas(a, 638, 270);
         await WaitForRoom(a, "tour-combined");
+        await WaitForFootpoint(a, 64, 348);
+        await ExitSignTests.ExpectPanoramaSign(a, left: true);
+        await Capture(a, "panorama-west");
+        await DynamicNavigationTests.ClickCanvas(a, 245, 298);
         await WaitForFootpoint(a, 245, 298);
         await RejectWalk(a, 170, 290);
         await RejectWalk(a, 225, 300);
@@ -122,18 +126,40 @@ public class ReferenceTourJourneyTests
         await RejectWalk(a, 1130, 300);
         await Capture(a, "panorama-right");
         await Walk(a, 165, 227);
-        await canvas.ClickAsync(new() { Position = new() { X = bounds.Width * 245 / 640, Y = bounds.Height * 298 / 360 } });
+        await DynamicNavigationTests.ClickCanvas(a, 2, 348);
         await WaitForRoom(a, "tour-depth");
         await WaitForFootpoint(a, 570, 285);
         await DynamicNavigationTests.ClickCanvas(a, 638, 270);
         await WaitForRoom(a, "tour-combined");
         await Walk(a, 1090, 300);
-        await canvas.ClickAsync(new() { Position = new() { X = bounds.Width * (1090 - 640) / 640, Y = bounds.Height * 300 / 360 } });
+        await ExitSignTests.ExpectPanoramaSign(a, left: false);
+        await Capture(a, "panorama-east");
+        await DynamicNavigationTests.ClickCanvas(a, 638, 348);
+        await WaitForRoom(a, "coastal-steps");
+        await WaitForFootpoint(a, 43, 135);
+        await Capture(a, "coastal-steps");
+        var lanternPixels = await UpperLanternPixels(a);
+        await DynamicNavigationTests.ClickCanvas(a, 100, 128);
+        await WaitForFootpoint(a, 100, 128);
+        Assert.That(await UpperLanternPixels(a), Is.EqualTo(lanternPixels));
+        await Capture(a, "coastal-lantern-occlusion");
+        await RejectWalk(a, 102, 144);
+        await RejectWalk(a, 298, 200);
+        await RejectWalk(a, 500, 273);
+        await DynamicNavigationTests.ClickCanvas(a, 260, 222);
+        await WaitForFootpoint(a, 260, 222);
+        await CaptureWalkableArea(a, "coastal-walkable");
+        await DynamicNavigationTests.ClickCanvas(a, 638, 330);
         await WaitForRoom(a, "harbour");
         await DynamicNavigationTests.ClickCanvas(a, 2, 328);
+        await WaitForRoom(a, "coastal-steps");
+        await WaitForFootpoint(a, 580, 330);
+        await Capture(a, "coastal-pier");
+        await DynamicNavigationTests.ClickCanvas(a, 2, 135);
         await WaitForRoom(a, "tour-combined");
+        await WaitForFootpoint(a, 1218, 344);
         await Walk(a, 165, 227);
-        await DynamicNavigationTests.ClickCanvas(a, 245, 298);
+        await DynamicNavigationTests.ClickCanvas(a, 2, 348);
         await WaitForRoom(a, "tour-depth");
         await DynamicNavigationTests.ClickCanvas(a, 2, 267);
         await WaitForRoom(a, "tour-map");
@@ -146,6 +172,15 @@ public class ReferenceTourJourneyTests
 
     private static Task WaitForRoom(IPage page, string room) =>
         page.WaitForFunctionAsync("id => window.__ADVENTURE_GAME__.room.id === id", room);
+
+    private static Task<int[]> UpperLanternPixels(IPage page) => page.EvaluateAsync<int[]>("""
+        () => {
+            const canvas = document.querySelector('#game-canvas');
+            const x = canvas.width / 640, y = canvas.height / 360;
+            return [...canvas.getContext('2d').getImageData(Math.round(97*x), Math.round(115*y),
+                Math.round(9*x), Math.round(8*y)).data];
+        }
+        """);
 
     [Test]
     public async Task LoungeGardenAndWorkshop_UseVisibleFloorAndBothWorkshopExits()
@@ -167,7 +202,7 @@ public class ReferenceTourJourneyTests
         await RejectWalk(page, 25, 343);
         await RejectWalk(page, 622, 313);
         await ReferenceWorkshopTests.ExpectGate(page, false);
-        await ReferenceWorkshopTests.Verb(page, "Benutzen", ReferenceWorkshopTests.SwitchPanel);
+        await ReferenceWorkshopTests.Verb(page, "Benutze", ReferenceWorkshopTests.SwitchPanel);
         await ReferenceWorkshopTests.ExpectGate(page, true);
         await DynamicNavigationTests.ClickCanvas(page, 370, 80);
         await WaitForRoom(page, "harbour");
@@ -189,7 +224,7 @@ public class ReferenceTourJourneyTests
         var page = await browser.NewPageAsync();
         await page.GotoAsync(server.BaseUrl + "/editor.html?worldId=reference");
         await page.WaitForFunctionAsync("window.__ROOM_EDITOR__ !== undefined");
-        foreach (var (id, x, y) in new[] { ("tour-map", 330, 220), ("tour-depth", 370, 140), ("tour-combined", 165, 227) })
+        foreach (var (id, x, y) in new[] { ("tour-map", 330, 220), ("tour-depth", 370, 140), ("tour-combined", 165, 227), ("coastal-steps", 260, 222) })
         {
             await page.EvaluateAsync("id=>window.__ROOM_EDITOR__.loadRoom(id)", id);
             var before = await page.EvaluateAsync<string>("JSON.stringify(window.__ROOM_EDITOR__.getState().getRoom())");

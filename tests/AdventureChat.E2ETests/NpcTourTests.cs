@@ -55,7 +55,7 @@ public class NpcTourTests
         await Assertions.Expect(guest.Locator("#chat-input")).ToHaveValueAsync("Nachricht aus der vorigen Lounge");
         await Assertions.Expect(guest.Locator("#npc-tour-message")).ToContainTextAsync("Hier ist der Tavernen-Garten.");
         await guest.WaitForFunctionAsync($"{Game}.room.npcs.some(npc => npc.name === 'Nela')");
-        await Button(observer, "Drücken").ClickAsync();
+        await Button(observer, "Drücke").ClickAsync();
         await ClickCanvas(observer, 203, 240);
         await Assertions.Expect(observer.Locator("#action-feedback")).ToHaveTextAsync("Aktion ausgeführt.");
         if (Environment.GetEnvironmentVariable("NPC_TOUR_EVIDENCE") is { Length: > 0 } directory)
@@ -204,7 +204,7 @@ public class NpcTourTests
 
     private static async Task TalkToGuide(IPage page, double x, double y)
     {
-        await Button(page, "Spreche mit").ClickAsync();
+        await page.Locator("#verb-bar [data-verb=talk]").ClickAsync();
         await ClickCanvas(page, x, y);
         await Assertions.Expect(page.Locator("#npc-dialogue")).ToBeVisibleAsync();
     }

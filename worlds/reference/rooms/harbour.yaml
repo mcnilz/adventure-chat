@@ -4,6 +4,15 @@ name: Hafen
 background: assets/images/harbour.png
 size: { width: 640, height: 360 }
 actorHeight: 128
+details:
+  - name: Großes Segelschiff
+    x: 280
+    y: 85
+    width: 75
+    height: 90
+    description: Das muss das Boot vom Schiedsrichter sein. Die Rennboote sind viel kleiner.
+    replies:
+      take: Das passt nicht mal quer in meine Tasche.
 spawns:
   - { id: entry, position: { x: 86, y: 297 } }
   - { id: from-panorama, position: { x: 58, y: 335 } }
@@ -15,8 +24,8 @@ exits:
     position: { x: 16, y: 328 }
     radius: 14
     bounds: { x: 0, y: 310, width: 32, height: 36 }
-    label: Talblick
-    target: { room: tour-combined, spawn: right }
+    label: Küstentreppe
+    target: { room: coastal-steps, spawn: from-harbour }
   - id: to-workshop
     position: { x: 66, y: 284 }
     radius: 18
@@ -37,22 +46,54 @@ npcs:
           - { when: { object: stair-switch, state: on }, reply: 'Die Treppe führt in die Werkstatt. Links durch die Holztür kommst du in den Garten.' }
       - id: job
         text: Wer hat hier das Kommando?
-        reply: 'Knut, Hafenmeister. Heute geht’s um die Goldene Ente. Die lag schon dreimal in meinem Boot.'
+        reply: 'Knut, Hafenmeister. Dreimal hab ich die Goldene Ente gewonnen. Beim dritten Mal war sogar ein zweites Boot dabei.'
+      - id: key
+        text: Wo ist der Schlüssel?
+        reply: 'Beim Festmachen ist er mir aus der Tasche gefallen. Da treibt der rote Korken! Mir fehlt ein guter Meter bis zur Schlaufe.'
+        replies:
+          - { when: { object: floating-key, state: adrift }, reply: 'Zu weit, was? Früher hing links neben der Werkstatttür ein Bootshaken.' }
+          - { when: { object: floating-key, state: recovered }, reply: 'Kannst du bei Nela den Pokal rausholen? Und sag ihr, der Korken war eine gute Idee.' }
+          - { when: { object: floating-key, state: cleared }, reply: 'Den Schlüssel habt ihr schon vom Kai gefischt. Danke, dass du den Bootshaken wieder mitnimmst.' }
       - id: light
         text: Wann beginnt die Regatta?
-        reply: 'Immer zwei Boote an die Linie. Sobald Liv unser Horn hört, gibt sie mit dem Licht den Start frei. Ida hat den Brief mit der Tonfolge.'
+        reply: 'Immer zwei Boote an die Linie. Sobald Liv unser Horn hört, gibt sie mit dem Licht den Start frei. Aber seit gestern zischt das Ding nur noch.'
         replies:
-          - { when: { object: beacon, state: lit }, reply: 'Da ziehen sie schon um die Mole! Wink der Wärterin vom Kai aus zu, wenn du den nächsten Lauf vorbereiten willst.' }
+          - { when: { object: beacon, state: lit }, reply: 'Da ziehen sie schon um die Mole! Wink der Wärterin zu, wenn ihr die ganze Geschichte noch mal spielen wollt.' }
+          - { when: { object: foghorn, state: patched }, reply: 'Sobald du das Horn bläst. Liv gibt mit dem Licht den Start frei.' }
       - id: horn
         text: Wie funktioniert das Nebelhorn?
-        reply: 'Mach zuerst den Trichter auf. Für einen kurzen Ton ziehst du einmal am Griff, für einen langen zweimal. Nach jedem Aufziehen drückst du den Hebel.'
+        reply: 'Der Balg drückt Luft ins Rohr. An der Naht kommt sie wieder raus. Ida hat das damals mit etwas aus der Taverne geflickt.'
         replies:
-          - { when: { object: foghorn, state: stowed }, reply: 'Wink Liv drüben am Fenster zu. Wenn sie das Licht löscht, können die nächsten beiden an die Linie.' }
-          - { when: { object: beacon, state: lit }, reply: 'Das Signal ist angekommen. Du kannst den Trichter wieder schließen.' }
-          - { when: { object: foghorn, state: wrong-first }, reply: 'Der erste Ton war zu lang. Fang mit einem Zug am Griff neu an.' }
-          - { when: { object: foghorn, state: awaiting-long }, reply: 'Jetzt kommt der zweite Ton. Der Balg ist wieder leer, zieh den Griff neu auf.' }
-          - { when: { object: foghorn, state: wrong-second }, reply: 'Der zweite Ton war zu kurz. Wiederhol die ganze Folge. Ida hat den Brief, falls du nachsehen willst.' }
+          - { when: { object: foghorn, state: wax-ready }, reply: 'Das Bienenwachs hält die Luft im Rohr. Drück es in die Naht oder gib es mir, dann flicke ich das Horn.' }
+          - { when: { object: foghorn, state: patched }, reply: 'Hält! Jetzt probier das Horn. Ich halte mir vorsichtshalber den Bart fest.' }
+          - { when: { object: beacon, state: lit }, reply: 'Das war der Startschuss. Mein Bart ist jetzt auf der anderen Seite vom Gesicht.' }
 objects:
+  - id: stair-sign
+    image: assets/images/quay-sign.png
+    position: { x: 99, y: 235 }
+    size: { width: 34, height: 29 }
+    depthY: 266
+  - id: floating-key
+    image: assets/images/harbour-key-float.png
+    position: { x: 331, y: 220 }
+    size: { width: 38, height: 27 }
+    depthY: 257
+    interaction:
+      name: Roter Korken
+      initialState: afloat
+      usePoint: { x: 320, y: 292 }
+      useRadius: 14
+      states:
+        - { id: afloat, name: 'Ein roter Korken mit einer Schnurschlaufe. Darunter blitzt etwas Goldenes auf.', image: assets/images/harbour-key-float.png, position: { x: 331, y: 220 }, size: { width: 38, height: 27 }, depthY: 257 }
+        - { id: adrift, name: 'Meine Arme sind zu kurz. Wenn ich mich noch weiter vorbeuge, muss Knut uns beide rausfischen.', image: assets/images/harbour-key-float.png, position: { x: 331, y: 220 }, size: { width: 38, height: 27 }, depthY: 257 }
+        - { id: recovered, targetName: Bootshaken, name: 'Der Schlüssel ist geborgen. Der Bootshaken liegt noch auf den Planken.', image: assets/images/harbour-hook-landed.png, position: { x: 314, y: 220 }, size: { width: 100, height: 70 }, depthY: 280 }
+        - { id: cleared, targetName: Aufgeschossenes Tau, name: 'Knut hat das Festmachertau sauber aufgeschossen.', image: assets/images/harbour-cleared-rope.png, position: { x: 350, y: 268 }, size: { width: 25, height: 13 }, depthY: 280 }
+      actions:
+        - { id: fish, name: Benutzen, from: afloat, to: recovered, useItem: hook, effects: [{ room: workshop, object: boat-hook, state: landed }, { room: lounge, object: captains-chest, state: key-ready }] }
+        - { id: fish, name: Benutzen, from: adrift, to: recovered, useItem: hook, effects: [{ room: workshop, object: boat-hook, state: landed }, { room: lounge, object: captains-chest, state: key-ready }] }
+        - { id: take-hook, name: Nehmen, from: recovered, to: cleared, effects: [{ room: workshop, object: boat-hook, state: taken }] }
+        - { id: take, name: Nehmen, from: afloat, to: adrift }
+        - { id: reach, name: Benutzen, from: afloat, to: adrift }
   - id: stair-switch
     image: assets/images/v2-workshop-switch-off.png
     position: { x: 98, y: 202 }
@@ -81,11 +122,11 @@ objects:
       useRadius: 12
       states:
         - { id: dark, name: 'Die Wärterin steht am dunklen Fenster und wartet auf das Signal vom Kai.', image: assets/images/beacon-dark.png, position: { x: 445, y: 95 }, size: { width: 46, height: 64 }, depthY: 159 }
-        - { id: lit, name: 'Die Boote sind unterwegs. Für den nächsten Lauf kann ich der Wärterin zuwinken.', image: assets/images/beacon-lit.png, position: { x: 451, y: 117 }, size: { width: 189, height: 105 }, depthY: 222 }
+        - { id: lit, name: 'Die Boote sind unterwegs. Zuwinken startet die ganze Geschichte neu.', image: assets/images/beacon-lit.png, position: { x: 451, y: 117 }, size: { width: 189, height: 105 }, depthY: 222 }
       actions:
-        - { id: wave, name: Benutzen, from: lit, to: dark, effects: [{ room: harbour, object: foghorn, state: idle }] }
+        - { id: wave, name: Benutzen, from: lit, to: dark, effects: [{ room: harbour, object: foghorn, state: idle }, { room: workshop, object: boat-hook, state: hanging }, { room: harbour, object: floating-key, state: afloat }, { room: lounge, object: captains-chest, state: locked }] }
   - id: foghorn
-    image: assets/images/foghorn-idle.png
+    image: assets/images/foghorn-leak.png
     position: { x: 505, y: 160 }
     size: { width: 104, height: 116 }
     depthY: 276
@@ -95,40 +136,13 @@ objects:
       usePoint: { x: 499, y: 272 }
       useRadius: 12
       states:
-        - { id: idle, name: 'Ein Schutzkorken im Trichter. Darunter sind ein Zuggriff und ein Hebel.', image: assets/images/foghorn-idle.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: uncorked, name: 'Der Trichter ist offen. Am Griff kann ich den leeren Balg aufziehen.', image: assets/images/foghorn-uncorked.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: first-short, name: 'Einmal gezogen. Der Balg hat Luft für einen kurzen Ton.', image: assets/images/foghorn-ready.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: first-long, name: 'Zweimal gezogen. Der Balg hat Luft für einen langen Ton.', image: assets/images/foghorn-ready.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: wrong-first, name: 'Ein langer Ton. Der Turm bleibt dunkel. Ich muss noch mal von vorn anfangen.', image: assets/images/foghorn-uncorked.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: awaiting-long, name: 'Der erste Ton war kurz. Der Balg ist wieder leer.', image: assets/images/foghorn-uncorked.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: second-short, name: 'Nach dem ersten Ton einmal gezogen. Wieder Luft für einen kurzen Ton.', image: assets/images/foghorn-ready.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: second-long, name: 'Nach dem ersten Ton zweimal gezogen. Jetzt reicht die Luft für einen langen Ton.', image: assets/images/foghorn-ready.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: wrong-second, name: 'Zwei kurze Töne. Kein Licht. Noch mal von vorn.', image: assets/images/foghorn-uncorked.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: stowed, name: 'Das Horn ist verstaut. Für den nächsten Lauf muss ich der Wärterin zuwinken.', image: assets/images/foghorn-idle.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
-        - { id: sounded, name: 'Der Turm leuchtet! Die ersten Ruder tauchen ins Wasser.', image: assets/images/foghorn-sounded.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: idle, name: 'Das Rohr hat einen Haarriss. Genau an der Naht hebt sich ein loser Faden im Luftzug.', image: assets/images/foghorn-leak.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: hiss, name: 'Pfffft. Die Luft pfeift durch die Naht. Ich brauche etwas, das in den feinen Spalt passt.', image: assets/images/foghorn-leak.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: wax-ready, name: 'Pfffft! Aus der Naht kommt ein dünner Luftstrahl. Da muss etwas Weiches rein.', image: assets/images/foghorn-leak.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276, inventoryItem: { id: wax, name: Bienenwachs, description: 'Für den Pokalsockel. Warm lässt es sich in die feinsten Ritzen drücken.', image: assets/images/item-wax.png } }
+        - { id: patched, name: 'Das Wachs sitzt fest in der Naht. Jetzt müsste das Horn wieder gehen.', image: assets/images/foghorn-patched.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
+        - { id: sounded, name: 'TUUUUT! Der Turm leuchtet. Die ersten Ruder tauchen ins Wasser.', image: assets/images/foghorn-sounded.png, position: { x: 505, y: 160 }, size: { width: 104, height: 116 }, depthY: 276 }
       actions:
-        - { id: open, name: Öffnen, from: idle, to: uncorked }
-        - { id: uncover, name: Benutzen, from: idle, to: uncorked }
-        - { id: pull, name: Ziehen, from: uncorked, to: first-short }
-        - { id: pull, name: Ziehen, from: first-short, to: first-long }
-        - { id: push, name: Drücken, from: first-short, to: awaiting-long }
-        - { id: honk, name: Benutzen, from: first-short, to: awaiting-long }
-        - { id: push, name: Drücken, from: first-long, to: wrong-first }
-        - { id: honk, name: Benutzen, from: first-long, to: wrong-first }
-        - { id: pull, name: Ziehen, from: wrong-first, to: first-short }
-        - { id: pull, name: Ziehen, from: awaiting-long, to: second-short }
-        - { id: pull, name: Ziehen, from: second-short, to: second-long }
-        - { id: push, name: Drücken, from: second-short, to: wrong-second }
-        - { id: honk, name: Benutzen, from: second-short, to: wrong-second }
-        - { id: pull, name: Ziehen, from: wrong-second, to: first-short }
-        - { id: push, name: Drücken, from: second-long, to: sounded, effects: [{ room: harbour, object: beacon, state: lit }] }
-        - { id: honk, name: Benutzen, from: second-long, to: sounded, effects: [{ room: harbour, object: beacon, state: lit }] }
-        - { id: close, name: Schließen, from: uncorked, to: idle }
-        - { id: close, name: Schließen, from: first-short, to: idle }
-        - { id: close, name: Schließen, from: first-long, to: idle }
-        - { id: close, name: Schließen, from: wrong-first, to: idle }
-        - { id: close, name: Schließen, from: awaiting-long, to: idle }
-        - { id: close, name: Schließen, from: second-short, to: idle }
-        - { id: close, name: Schließen, from: second-long, to: idle }
-        - { id: close, name: Schließen, from: wrong-second, to: idle }
-        - { id: close, name: Schließen, from: sounded, to: stowed }
+        - { id: try, name: Benutzen, from: idle, to: hiss }
+        - { id: patch, name: Benutzen, from: wax-ready, to: patched, useItem: wax }
+        - { id: give-wax, name: Gib, from: wax-ready, to: patched, useItem: wax, giveToNpc: knut }
+        - { id: honk, name: Benutzen, from: patched, to: sounded, effects: [{ room: harbour, object: beacon, state: lit }] }

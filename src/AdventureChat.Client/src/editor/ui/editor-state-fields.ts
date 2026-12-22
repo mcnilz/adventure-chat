@@ -3,14 +3,31 @@ import type { RoomView } from '../core/editor-types.js';
 import { InteractionFields } from './interaction-fields.js';
 
 export function editObjectState(fields: InteractionFields, appearance: ObjectAppearance, room: RoomView,
-  update: (value: ObjectAppearance) => void): void {
+  supportsInventory: boolean, update: (value: ObjectAppearance) => void): void {
   fields.text('Zustandsname', appearance.name, name => update({ ...appearance, name }));
+  if (supportsInventory) fields.text('Abweichender Zielname ab 1.17.0', appearance.targetName ?? '',
+    name => update({ ...appearance, targetName: name || null }));
   fields.text('Zustands-PNG', appearance.image, image => update({ ...appearance, image }));
   fields.number('Zustand X', appearance.position.x, x => update({ ...appearance, position: { ...appearance.position, x } }));
   fields.number('Zustand Y', appearance.position.y, y => update({ ...appearance, position: { ...appearance.position, y } }));
   fields.number('Zustandsbreite', appearance.size.width, width => update({ ...appearance, size: { ...appearance.size, width } }));
   fields.number('Zustandshöhe', appearance.size.height, height => update({ ...appearance, size: { ...appearance.size, height } }));
   fields.number('Zustand Tiefenlinie Y', appearance.depthY, depthY => update({ ...appearance, depthY }));
+
+  if (supportsInventory) {
+    const inventory = fields.group('Gemeinsames Inventar · ab 1.17.0', 'inventory-item');
+    const item = appearance.inventoryItem;
+    inventory.check('Gegenstand in diesem Zustand verfügbar', !!item, enabled =>
+      update({ ...appearance, inventoryItem: enabled
+        ? { id: appearance.id, name: '', description: '', image: appearance.image } : null }));
+    if (item) {
+      inventory.text('Inventar-ID', item.id, id => update({ ...appearance, inventoryItem: { ...item, id } }));
+      inventory.text('Inventarname', item.name, name => update({ ...appearance, inventoryItem: { ...item, name } }));
+      inventory.text('Beschreibung im Inventar', item.description, description =>
+        update({ ...appearance, inventoryItem: { ...item, description } }));
+      inventory.text('Inventar-PNG', item.image, image => update({ ...appearance, inventoryItem: { ...item, image } }));
+    }
+  }
 
   const navigation = fields.group('Navigation in diesem Zustand', 'state-navigation');
   const blockedExits = appearance.blockedExits ?? [];

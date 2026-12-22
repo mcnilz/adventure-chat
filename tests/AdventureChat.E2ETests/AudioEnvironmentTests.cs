@@ -68,7 +68,7 @@ public class AudioEnvironmentTests
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
         var page = await Listen(browser, server.BaseUrl);
-        await Verb(page, "Drücken", (203, 240));
+        await Verb(page, "Drücke", (203, 240));
         await page.WaitForFunctionAsync("sounds('The lounge counter bell').length === 1");
         await Walk(page, 210, 234);
         await page.EvaluateAsync("events.length = 0");

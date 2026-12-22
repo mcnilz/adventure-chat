@@ -15,8 +15,9 @@ Das Stück spielt im Dreivierteltakt bei 105 Schlägen pro Minute. Das Leitmotiv
 | Waldweg · `tour-map` | Ruhige Flächen ohne Schlagwerk |
 | Hügelpfad · `tour-depth` | Aufsteigende Flötenfigur |
 | Talblick · `tour-combined` | Lange Harmonien und zurückgenommener Bass |
+| Küstentreppe · `coastal-steps` | Absteigende Rohrblattfigur, Flötenantwort und zunehmender Rhythmus am Übergang zum Kai |
 
-Am nächsten Taktmarker beginnt eine eintaktige Überleitung. Vor dem Ausstieg ersetzt ein neues Ziel das vorherige. Eine schon begonnene Überleitung läuft zu Ende. Die letzte angeforderte Szene bestimmt dann den weiteren Verlauf. Die Musik setzt an einem benannten Zielmarker ein. Die drei eintaktigen Einschübe beim Lesen des Briefes, Öffnen der Truhe und Start der Regatta laufen ab dem nächsten Schlag. Danach setzt der Player an der unterbrochenen Stelle fort.
+Am nächsten Taktmarker beginnt eine eintaktige Überleitung. Vor dem Ausstieg ersetzt ein neues Ziel das vorherige. Eine schon begonnene Überleitung läuft zu Ende. Die letzte angeforderte Szene bestimmt dann den weiteren Verlauf. Die Musik setzt an einem benannten Zielmarker ein. Die drei eintaktigen Einschübe beim Bergen des Schlüssels, Öffnen der Truhe und Start der Regatta laufen ab dem nächsten Schlag. Danach setzt der Player an der unterbrochenen Stelle fort.
 
 ## Schritte und Pendeluhr
 
@@ -24,8 +25,8 @@ Für den ersten Vergleich nur **Soundeffekte** aktivieren. Dann die Musik dazune
 
 | Untergrund | Wo er zu hören ist |
 | --- | --- |
-| Holz | Dielen der Lounge und Werkstatt, Planken am Hafen |
-| Stein | Garten, Waldweg, Treppe am Hügelpfad und Talblick |
+| Holz | Dielen der Lounge und Werkstatt, Planken am Hafen und am Fuß der Küstentreppe |
+| Stein | Garten, Waldweg, Treppe am Hügelpfad, Talblick und Stufen der Küstentreppe |
 | Gras | Am Waldweg vom Pflaster bei (1068, 175) durch die Lücke zwischen violetten Blumen und Fels zur Wiese bei (1068, 80) gehen |
 | Erde | Unterer Weg am Hügelpfad, links und rechts der Treppe |
 
@@ -35,12 +36,12 @@ Die [Materialzuordnung](../src/AdventureChat.Client/src/audio/reference-audio.ts
 
 ## Zuständigkeiten und Grenzen
 
-- Die Zuordnung gilt für `reference` mit Inhaltsversion `6.1.0`. Version `6.0.1` behält ihre Musik und bisherigen 13 Effekte ohne Schritte und Uhr. Beim nächsten Inhaltsrelease die Zuordnung und die Tests prüfen. Kopien mit gleicher Identität erhalten denselben Ton. Andere Versionen, fremde Welt-IDs, Legacy-Betrieb und Editor laden keine Musik.
+- Die Zuordnung gilt für `reference` mit Inhaltsversion `7.0.0` und für `6.1.0`. Version `6.0.1` behält ihre Musik und bisherigen 13 Effekte ohne Schritte und Uhr. Beim nächsten Inhaltsrelease die Zuordnung und die Tests prüfen. Kopien mit gleicher Identität erhalten denselben Ton. Andere Versionen, fremde Welt-IDs, Legacy-Betrieb und Editor laden keine Musik.
 - [Wiedergabe](../src/AdventureChat.Client/src/audio/game-audio.ts) lädt die lokalen Bundles vor und ruft `play()` aus der Bedienung auf. Erst dann startet das Worklet. Ein fehlender Effekt bleibt stumm. Fällt das Stück, die Bibliothek oder das Worklet aus, bleibt das Spiel benutzbar. Weltwechsel, Spielstopp und Verlassen der Seite geben den Player frei.
 - Bei Objektaktionen lösen erst endgültig bestätigte eigene Handlungen `playSfx` und gegebenenfalls `playCue` aus. Der Stuhl knarrt beim ersten bestätigten Einnehmen der Sitzpose. Eine laufende Annäherung oder Geste reicht dafür nicht aus. Weder verknüpfte Nebenwirkungen noch fremde Aktionen lösen einen zweiten Ton aus. Die Größenumschaltung gibt eine leise lokale Bestätigung, sofern kein Effekt aktiv ist.
 - Schritte und Pendel laufen über `player.playSfx(song, { tailSeconds: 0.1 })` im selben Worklet wie die übrigen Geräusche. Die 100 ms gelten ab dem musikalischen Ende. Für Aktionen und Bedientöne bleibt der Standardausklang von zwei Sekunden erhalten. Der Effekteregler steuert alle Geräusche.
 - Der Mixer hat vier Plätze. Der Client zählt Schritt und Tick desselben Bildes gemeinsam und hält nach dem zuletzt gemeldeten Stand einen Platz für eine Aktion frei. Die Meldung kommt asynchron. Bei Überlast kann der Mixer einen weiteren Effekt ablehnen. Die Musik läuft weiter. Bei unterbrochenem Audiokontext, im Hintergrund und nach langen Bildpausen werden keine Schritte oder Uhrschläge nachgeholt.
-- Die Zuordnung gehört zum Client. Es werden keine Pfade aus Weltpaketen für Musik geöffnet. Die zusätzlich begehbare Wiese erweitert den Referenzinhalt auf 6.1.0. Das Weltformat bleibt 1.16.0, da die vorhandene Gehfläche nur weitere Punkte erhält und die Bedeutung aller Felder gleich bleibt.
+- Die Zuordnung gehört zum Client. Es werden keine Pfade aus Weltpaketen für Musik geöffnet. In 7.0.0 sind die Einschübe an das Bergen des Schlüssels, das Öffnen der Truhe und den erfolgreichen Start am Horn gebunden. Die alten Fassungen behalten die Klangzuordnung ihrer früheren Aktionen.
 
 ## Komponieren und prüfen
 
@@ -60,7 +61,7 @@ npm run preview:audio
 
 Der Build kopiert die JavaScript-Module, Worklet und MIT-Lizenz nach `wwwroot/js/lib/chipcadence`. Die geprüften, eigenständigen YAML-Bundles landen als `.txt` unter `wwwroot/js/audio-assets/reference`. Nur Quellen bearbeiten. Der Browser verwendet die lokale Import Map in `index.html`. localhost oder HTTPS sind für AudioWorklet nötig.
 
-[Die Hörproben](../src/AdventureChat.Client/scripts/audio-preview.mjs) entstehen in `.scratch/adventure-chat/evidence/39/audio`. Der Befehl ruft für die Partitur und jeden Effekt die lokale CLI mit `validate`, `inspect --audio --json`, `bundle` und `render` auf. Zusätzlich rendert der öffentliche Mixer jede Szene als eigene 48-kHz-Stereo-WAV. `rooms.wav` ist die Grundfassung ohne Szenenwahl. Die Raumdateien enthalten einen Durchlauf samt Ausklang. In `tour.wav` führt eine 84-sekündige Runde durch alle sieben Räume. Der Brief erklingt ab Sekunde 17, die beiden Hornsignale ab Sekunde 55. Schleifen und Übergänge zusätzlich im Spiel anhören.
+[Die Hörproben](../src/AdventureChat.Client/scripts/audio-preview.mjs) entstehen in `.scratch/adventure-chat/evidence/39/audio`. Der Befehl ruft für die Partitur und jeden Effekt die lokale CLI mit `validate`, `inspect --audio --json`, `bundle` und `render` auf. Zusätzlich rendert der öffentliche Mixer jede Szene als eigene 48-kHz-Stereo-WAV. `rooms.wav` ist die Grundfassung ohne Szenenwahl. Die Raumdateien enthalten einen Durchlauf samt Ausklang. In `tour.wav` führt eine 84-sekündige Runde durch alle acht Räume. Der Fund erklingt ab Sekunde 49, das Startsignal ab Sekunde 57. Schleifen und Übergänge zusätzlich im Spiel anhören.
 
 `footsteps.wav` bietet zwölf Sekunden ohne Musik. Zuerst kommen je vier Schritte auf Holz, Stein, Gras und Erde. Ab Sekunde 8,25 folgen vier Pendelschläge. Für diese Probe gilt der volle Effektepegel.
 

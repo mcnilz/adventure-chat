@@ -21,15 +21,15 @@ public class CombinedReferenceScenarioTests
         await guest.ClickAsync("#world-enter");
         await guest.WaitForFunctionAsync("window.__ADVENTURE_GAME__?.connectionStatus === 'connected'");
 
-        await Verb(guest, "Spreche mit", (112, 234));
+        await Verb(guest, "Rede", (112, 234));
         await Assertions.Expect(Button(guest, "Führung starten")).ToBeVisibleAsync();
         await Assertions.Expect(Button(guest, "Hast du die Klingel gehört?")).ToBeHiddenAsync();
         await Button(guest, "Gespräch beenden").ClickAsync();
         await Assertions.Expect(Button(guest, "Führung beenden")).ToBeHiddenAsync();
-        await Verb(guest, "Drücken", (203, 240));
+        await Verb(guest, "Drücke", (203, 240));
         await Assertions.Expect(guest.Locator("#action-feedback")).ToHaveTextAsync("Aktion ausgeführt.");
         await guest.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.npcs.some(npc => npc.id === 'nela' && npc.position.x === 160 && !npc.motion?.route.length)");
-        await Verb(guest, "Spreche mit", (160, 269));
+        await Verb(guest, "Rede", (160, 269));
         await Assertions.Expect(Button(guest, "Was steckt in der Truhe?")).ToBeInViewportAsync(new() { Ratio = 0.999f });
         await Assertions.Expect(Button(guest, "Führung starten")).ToBeInViewportAsync(new() { Ratio = 0.999f });
         await Button(guest, "Hast du die Klingel gehört?").ClickAsync();
@@ -66,15 +66,15 @@ public class CombinedReferenceScenarioTests
             window.__ADVENTURE_GAME__.room.npcs.some(npc => npc.name === 'Nela' && npc.motion?.route.at(-1)?.x === 49)
             """);
 
-        await Verb(guest, "Drücken", (495, 77));
+        await Verb(guest, "Drücke", (495, 77));
         await observer.WaitForFunctionAsync("""
             window.__ADVENTURE_GAME__.room.objects.find(object => object.id === 'lift-plate').position.y === 132
             """);
-        await Verb(guest, "Ziehen", ChairAtTable);
+        await Verb(guest, "Ziehe", ChairAtTable);
         await ExpectObjectX(observer, "chair", 204);
-        await Verb(guest, "Benutzen", (224, 214));
+        await Verb(guest, "Benutze", (224, 214));
         await ExpectGuestAnimation(observer, "workshop-mara-seated.png", null);
-        await Verb(guest, "Benutzen", (132, 52));
+        await Verb(guest, "Benutze", (132, 52));
         await ExpectGuestAnimation(observer, "workshop-mara-gesture.png", 1500);
         await observer.WaitForFunctionAsync("""
             window.__ADVENTURE_GAME__.room.objects.find(object => object.id === 'board').image.endsWith('-written.png')
@@ -86,7 +86,7 @@ public class CombinedReferenceScenarioTests
             window.__ADVENTURE_GAME__.room.id === 'lounge' &&
             window.__ADVENTURE_GAME__.room.npcs.some(npc => npc.id === 'nela' && npc.position.x === 112 && !npc.motion?.route.length)
             """);
-        await Verb(observer, "Spreche mit", (112, 234));
+        await Verb(observer, "Rede", (112, 234));
         await Assertions.Expect(Button(observer, "Führung starten")).ToBeVisibleAsync();
     }
 

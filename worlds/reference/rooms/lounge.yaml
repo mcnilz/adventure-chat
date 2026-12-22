@@ -4,6 +4,15 @@ name: Lounge
 background: assets/images/lounge-runtime.png
 size: { width: 640, height: 360 }
 actorHeight: 128
+details:
+  - name: Pendeluhr
+    x: 269
+    y: 53
+    width: 37
+    height: 77
+    description: Das Pendel tickt im Takt der Wellen. Oder umgekehrt.
+    replies:
+      take: Bis ich die abgehängt habe, ist die Regatta vorbei.
 spawns:
   - { id: entry, position: { x: 180, y: 320 } }
   - { id: from-garden, position: { x: 564, y: 254 } }
@@ -19,7 +28,7 @@ npcs:
       - { exit: to-garden }
       - { position: { x: 224, y: 294 }, text: Hier ist der Tavernen-Garten. Der efeubewachsene Steinbogen rechts führt zur Werkstatt. }
       - { exit: to-workshop }
-      - { position: { x: 175, y: 144 }, text: Ida hat das Schloss für unsere Truhe gebaut. An der Werkstatttafel kannst du ihre Skizze nachzeichnen. }
+      - { position: { x: 175, y: 144 }, text: Auf der Werkstatttafel zeichnet Ida ihre Reparaturen auf. Da sieht man sogar die feinen Risse. }
       - { position: { x: 250, y: 250 }, text: Zieh den Stuhl vom Tisch weg. Mit „Benutzen“ setzt du dich darauf. }
       - { position: { x: 490, y: 244 }, text: Mit den Pfeilen fährst du den Hubtisch rauf und runter. Zum Hafen kommst du durchs Gitter. Der Schalter sitzt links daneben. }
     options:
@@ -36,12 +45,21 @@ npcs:
         when: { object: bell, state: rung }
       - id: treasure
         text: Was steckt in der Truhe?
-        reply: Ida hat für den Wanderpokal unserer Ruderer ein Schloss gebaut. Frag sie mal im Garten, wie es aufgeht.
+        reply: Die Goldene Ente, unser Wanderpokal. Knut hat den Schlüssel am Kai verloren. Zum Glück hängt ein roter Korken dran.
         replies:
+          - { when: { object: captains-chest, state: key-ready }, reply: 'Ein Glück, dass ihr den Schlüssel aus dem Hafen geholt habt. Damit kannst du jetzt die Truhe aufschließen.' }
           - { when: { object: captains-chest, state: open }, reply: 'Die Goldene Ente! Mein Vater hat sie aus seiner ersten Medaille gießen lassen. Seitdem rudert das ganze Dorf darum.' }
+          - { when: { object: captains-chest, state: displayed }, reply: 'Die Goldene Ente! Das Wachs ist für ihren Sockel. Knete es kurz in der Hand, dann wird es weich.' }
+          - { when: { object: captains-chest, state: unlocked }, reply: 'Die Goldene Ente. Du kannst sie dir ruhig noch mal ansehen. Der Schlüssel steckt.' }
+          - { when: { object: captains-chest, state: closed }, reply: 'Die Goldene Ente wartet auf den Sieger. Ich lasse den Schlüssel jetzt stecken.' }
       - id: regatta
         text: Wer startet die Regatta?
-        reply: 'Für jeden Lauf darf jemand anderes ans Horn am Kai. Ida hat einen Brief vom Turm mit dem Signal.'
+        reply: 'Heute darfst du ans Horn am Kai. Knut hat den Schlüssel für die Pokaltruhe verbummelt. Das Horn hat er wohl auch kaputtgekriegt.'
+        replies:
+          - { when: { object: captains-chest, state: open }, reply: 'Du hast den Pokal gefunden! Jetzt fehlt noch ein lauter Ton vom Kai. Dafür muss das Horn dicht sein.' }
+          - { when: { object: captains-chest, state: unlocked }, reply: 'Du gibst am Kai den Start. Für die Reparatur findest du vielleicht etwas in der Truhe.' }
+          - { when: { object: captains-chest, state: closed }, reply: 'Du darfst ans Horn am Kai. Knut erklärt dir das mit dem Startsignal.' }
+          - { when: { object: captains-chest, state: displayed }, reply: 'Das Horn am Kai gehört heute dir. Ich warte hier mit dem Pokal auf die Sieger.' }
       - id: harbour
         text: Wie komme ich zum Hafen?
         reply: 'Vom Garten aus immer dem Waldweg nach. Schneller geht’s durch Idas Werkstatt. Der Schalter öffnet das Gitter zur Hafentreppe.'
@@ -88,24 +106,21 @@ objects:
       usePoint: { x: 430, y: 323 }
       useRadius: 15
       states:
-        - { id: locked, name: 'Drei Lämpchen am Schloss. Der Griff lässt sich ziehen und drücken. Wem gehört die Truhe?', image: assets/images/captains-chest-locked.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
-        - { id: miss, name: 'Der Riegel springt zurück. Noch mal von vorn. Wie fängt ein Ruderschlag an?', image: assets/images/captains-chest-miss.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
-        - { id: one, name: 'Ein Licht brennt. Der Griff ist jetzt ganz bei mir.', image: assets/images/captains-chest-one.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
-        - { id: two, name: 'Zwei Lichter. Der Griff ist wieder vorn.', image: assets/images/captains-chest-two.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
-        - { id: ready, name: 'Klick! Jetzt kann ich den Deckel öffnen.', image: assets/images/captains-chest-ready.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
-        - { id: open, name: 'Die Goldene Ente trägt eine Kapitänsmütze. Im Sockel stehen lauter Bootsnamen.', image: assets/images/captains-chest-open.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
+        - { id: locked, name: 'Ein schweres Schloss aus Messing. Auf dem Deckel steht »Wanderpokal der Nachtregatta«.', image: assets/images/captains-chest-locked.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
+        - { id: stuck, name: 'Fest verschlossen. Vielleicht weiß Nela, wer den Schlüssel hat.', image: assets/images/captains-chest-locked.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
+        - { id: key-ready, name: 'Die Truhe ist noch verschlossen. Der geborgene Messingschlüssel passt ins Schloss.', image: assets/images/captains-chest-locked.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290, inventoryItem: { id: key, name: Messingschlüssel, description: 'Am roten Korken hängt der Schlüssel zur Pokaltruhe in Nelas Taverne.', image: assets/images/item-key.png } }
+        - { id: open, targetName: Bienenwachs in der Kapitänstruhe, name: 'Die Goldene Ente! Daneben eine Dose Bienenwachs für den Holzsockel.', image: assets/images/captains-chest-wax.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
+        - { id: unlocked, name: 'Der Schlüssel steckt. Die Truhe lässt sich wieder öffnen.', image: assets/images/captains-chest-locked.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
+        - { id: displayed, name: 'Die Goldene Ente mit Kapitänsmütze. Im Sockel stehen lauter Bootsnamen.', image: assets/images/captains-chest-open.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
+        - { id: closed, name: 'Der Pokal ist wieder sicher verstaut. Der Schlüssel steckt noch.', image: assets/images/captains-chest-locked.png, position: { x: 437, y: 210 }, size: { width: 80, height: 80 }, depthY: 290 }
       actions:
-        - { id: first, name: Ziehen, from: locked, to: one }
-        - { id: jam, name: Drücken, from: locked, to: miss }
-        - { id: retry, name: Ziehen, from: miss, to: one }
-        - { id: jam, name: Drücken, from: miss, to: miss }
-        - { id: reset-first, name: Ziehen, from: one, to: miss }
-        - { id: second, name: Drücken, from: one, to: two }
-        - { id: third, name: Ziehen, from: two, to: ready }
-        - { id: reset-second, name: Drücken, from: two, to: miss }
-        - { id: open, name: Öffnen, from: ready, to: open }
-        - { id: lift-lid, name: Benutzen, from: ready, to: open }
-        - { id: close, name: Schließen, from: open, to: locked }
+        - { id: open, name: Öffnen, from: locked, to: stuck }
+        - { id: unlock, name: Benutzen, from: key-ready, to: open, useItem: key }
+        - { id: close, name: Schließen, from: open, to: unlocked }
+        - { id: open, name: Öffnen, from: unlocked, to: open }
+        - { id: take, name: Nehmen, from: open, to: displayed, effects: [{ room: harbour, object: foghorn, state: wax-ready }] }
+        - { id: close, name: Schließen, from: displayed, to: closed }
+        - { id: open, name: Öffnen, from: closed, to: displayed }
 exits:
   - id: to-garden
     position: { x: 572, y: 244 }

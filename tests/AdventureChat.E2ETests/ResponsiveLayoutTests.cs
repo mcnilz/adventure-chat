@@ -203,8 +203,22 @@ public class ResponsiveLayoutTests
         await Assertions.Expect(page.Locator("#game-room")).ToHaveTextAsync("Lounge");
         await NextLayout(page);
         var initial = await Sizes(page);
+        var chatInput = page.Locator("#chat-input");
+        await Assertions.Expect(chatInput).ToHaveAttributeAsync("placeholder", "Nachricht eingeben");
+        await Assertions.Expect(chatInput).ToHaveAttributeAsync("title", new System.Text.RegularExpressions.Regex("Enter.*Esc"));
+        await Assertions.Expect(page.Locator("#verb-bar")).Not.ToContainTextAsync("Chat");
+        await Assertions.Expect(page.Locator("#inventory")).ToBeVisibleAsync();
+        Assert.That(await page.EvaluateAsync<bool>("""
+            () => {
+                const inventory = document.querySelector('#inventory').getBoundingClientRect();
+                const bar = document.querySelector('#verb-bar').getBoundingClientRect();
+                const verbs = Array.from(document.querySelectorAll('#verb-bar > button'));
+                return verbs.every(verb => verb.getBoundingClientRect().right <= inventory.left)
+                    && inventory.width > bar.width * 0.45 && inventory.bottom <= bar.bottom;
+            }
+            """), Is.True, "Das Inventar nutzt die rechte Hälfte der Verbenleiste.");
 
-        await ReferenceWorkshopTests.Verb(page, "Spreche mit", (112, 234));
+        await ReferenceWorkshopTests.Verb(page, "Rede", (112, 234));
         var start = page.GetByRole(AriaRole.Button, new() { Name = "Führung starten" });
         // Chromium rounds the intersection of CSS-scaled controls at fractional pixels.
         await Assertions.Expect(start).ToBeInViewportAsync(new() { Ratio = 0.999f });
@@ -220,7 +234,7 @@ public class ResponsiveLayoutTests
         await AssertFitsWindow(page);
     }
 
-    private static Task NextLayout(IPage page) => page.EvaluateAsync("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+    internal static Task NextLayout(IPage page) => page.EvaluateAsync("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
 
     private static Task<double[]> Sizes(IPage page) => page.EvaluateAsync<double[]>("""
         () => ['#game-container', '#game-canvas', '#action-bar', '#chat-container', '#chat-input', '#game-scale']
@@ -232,7 +246,7 @@ public class ResponsiveLayoutTests
         var viewport = page.ViewportSize!;
         foreach (var selector in new[] { "#chat-input", "#chat-send", "#game-container", "#game-canvas",
                      "#action-bar", "#chat-container", "#chat-messages", "#game-scale", "#game-room",
-                     "#verb-bar [data-verb=walk]", "#verb-bar [data-verb=talk]", "#verb-bar [data-verb=look]", ".game-keys" })
+                     "#verb-bar [data-verb=open]", "#verb-bar [data-verb=talk]", "#verb-bar [data-verb=look]", "#verb-bar" })
         {
             var box = (await page.Locator(selector).BoundingBoxAsync())!;
             Assert.That(box.X, Is.GreaterThanOrEqualTo(-0.5), $"{selector} left");

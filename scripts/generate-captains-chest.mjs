@@ -5,7 +5,7 @@ const size = 80;
 const outline = '#241719';
 const output = new URL('../worlds/reference/assets/images/', import.meta.url);
 
-function drawChest(litLamps, open, missed) {
+function drawChest(state, litLamps, open) {
   const pixels = new Uint8Array(size * size * 4);
 
   function pixel(x, y, color, alpha = 255) {
@@ -184,6 +184,32 @@ function drawChest(litLamps, open, missed) {
     rect(11, 53, 52, 1, '#d39a55');
   }
 
+  function waxTin() {
+    ellipse(60, 50, 11, 3, '#4d3025');
+    rect(50, 39, 20, 10, '#302932');
+    rect(51, 40, 18, 8, '#acb1a3');
+    ellipse(60, 48, 9, 3, '#7b8282');
+    rect(54, 43, 12, 5, '#d8a44e');
+    rect(57, 46, 6, 1, '#74492f');
+    ellipse(60, 39, 11, 5, '#332831');
+    ellipse(60, 39, 10, 4, '#e9e9cc');
+    ellipse(60, 39, 8, 3, '#d39538');
+    ellipse(60, 38, 6, 2, '#ffd46d');
+    rect(57, 37, 5, 1, '#fff0a4');
+  }
+
+  function keyhole() {
+    polygon('#472a24', [[31, 49], [47, 49], [50, 52], [50, 62], [47, 66], [34, 66], [30, 62], [30, 52]]);
+    polygon('#cc9347', [[32, 50], [46, 50], [49, 53], [49, 61], [46, 65], [34, 65], [31, 61], [31, 53]]);
+    rect(33, 51, 14, 1, '#f2ce7e');
+    rect(32, 53, 1, 8, '#edbc6c');
+    rect(35, 63, 11, 1, '#9a582b');
+    ellipse(40, 55, 3, 3, '#3c2326');
+    polygon('#3c2326', [[39, 56], [41, 56], [43, 62], [37, 62]]);
+    pixel(35, 54, '#ffe29a');
+    pixel(45, 54, '#ffe29a');
+  }
+
   function lockAndLamps() {
     polygon('#4d3026', [[33, 48], [46, 48], [48, 51], [48, 60], [45, 63], [35, 63], [32, 60], [32, 51]]);
     polygon('#c08a43', [[34, 49], [45, 49], [47, 52], [47, 59], [44, 62], [36, 62], [33, 59], [33, 52]]);
@@ -193,7 +219,7 @@ function drawChest(litLamps, open, missed) {
     rect(38, 54, 4, 4, '#352420');
     rect(39, 54, 2, 2, '#5b3b25');
     pixel(40, 59, '#f5cb78');
-    if (missed) {
+    if (state === 'miss') {
       rect(35, 51, 10, 10, '#511d26');
       for (let i = 0; i < 7; i++) {
         rect(36 + i, 52 + i, 2, 2, '#ff6650');
@@ -217,7 +243,9 @@ function drawChest(litLamps, open, missed) {
   chestBase();
   if (open) treasure();
   else closedLid();
-  lockAndLamps();
+  if (state === 'locked' || open) keyhole();
+  else lockAndLamps();
+  if (state === 'wax') waxTin();
 
   return createPng(size, size, (x, y) => {
     const offset = (y * size + x) * 4;
@@ -232,8 +260,9 @@ const states = [
   ['two', 2, false],
   ['ready', 3, false],
   ['open', 3, true],
+  ['wax', 0, true],
 ];
 
 for (const [name, litLamps, open] of states) {
-  writeFileSync(new URL(`captains-chest-${name}.png`, output), drawChest(litLamps, open, name === 'miss'));
+  writeFileSync(new URL(`captains-chest-${name}.png`, output), drawChest(name, litLamps, open));
 }

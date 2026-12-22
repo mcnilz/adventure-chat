@@ -30,3 +30,11 @@ Produktumfang und Auftrag stehen in [SPEC](../../SPEC.md), Reihenfolge und Statu
 ## Nachtrag zu Ticket 32
 
 Eine erfolgreich abgeschlossene Objektaktion kann ausdrücklich einen NPC im selben Raum zu einem Ziel rufen. Der Server startet den Lauf nach der Zustandsübernahme mit der wirksamen Navigation. Ein abgewiesener oder unterbrochener Ruf hat keine Rückwirkung auf die Objektaktion. Der Ruf ändert keine Objektzustände und stellt keine Folgeaktionen in eine Warteschlange. Das optionale Feld folgt dem [Formatvertrag für 1.15.0](../../CONTENT-FORMAT.md#gezielte-npc-reaktionen-ab-1150).
+
+## Nachtrag vom 22.12.2026 zu 35/36
+
+Die bestätigte Erweiterung ersetzt den früheren Ausschluss von Inventar für Welten ab 1.17.0. Ein Objektzustand kann einen Gegenstand bereitstellen. Eine Aktion darf genau einen Gegenstand voraussetzen. Bei Verbrauch ändert eine direkte Wirkung den bereitstellenden Objektzustand. So werden Fund, Verbleib und Verbrauch über denselben Zustand geregelt, auch wenn zwei Spieler gleichzeitig handeln. Die Auswahl ist lokal, der Bestand gilt pro Weltinstanz und bleibt unabhängig von der Sitzung des Finders.
+
+Diese Entscheidung vermeidet eine zweite Speicherung des Bestands und die Übergabe persönlicher Gegenstände bei Verbindungsabbruch. Sie setzt einen einzigen bereitstellenden Zustand pro Gegenstands-ID voraus. Mehrere identische Exemplare und Besitzrechte sind nicht abgebildet. Der Server prüft den Bestand vor Beginn und beim Abschluss verzögerter Aktionen. Alle Räume derselben Welt erhalten bei Bestandswechsel eine neue Revision. Die isolierte Vorschau leitet den Bestand aus ihren eigenen Objektzuständen ab. [Autorenvertrag](../../CONTENT-FORMAT.md#gemeinsames-inventar-ab-1170)
+
+Mit `giveToNpc` erhält eine Gegenstandsaktion einen festen Empfänger im selben Raum. Die Übergabe folgt den Regeln der Aktion, ihre Reichweite bezieht sich auf den Gesprächspunkt. Das Zurücklegen eines Werkzeugs ist ein normaler Zustandswechsel. Für unbewegliche Hintergrunddetails ohne Wirkung genügen private Texte in `details`. So brauchen sie keine künstlichen Zustandswechsel.

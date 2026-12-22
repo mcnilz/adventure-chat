@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Adventure Chat</title>
   <link rel="stylesheet" href="css/world-picker.css?v=10">
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=15">
   <link rel="stylesheet" href="css/audio.css">
   <script type="importmap">
     {
@@ -25,23 +25,18 @@
       </div>
       <canvas id="game-canvas" width="640" height="360" aria-label="Spielfeld" aria-keyshortcuts="Enter Space"></canvas>
       <p id="npc-dialogue-bubble" hidden></p>
-      <div id="action-bar" class="action-bar">
+      <div id="action-bar" class="action-bar" title="Klicke zum Laufen auf den Boden. Wähle für eine Aktion erst ein Verb, dann ein Ziel. Halte die Leertaste gedrückt, um Ziele zu sehen.">
         <span id="action-text" class="action-text" role="status">Gehe zu</span>
         <span id="action-feedback" role="status"></span>
       </div>
       <nav id="verb-bar" aria-label="Verben">
-        <button type="button" data-verb="walk" aria-pressed="true">Gehe zu</button>
-        <button type="button" data-verb="open" aria-pressed="false">Öffnen</button>
-        <button type="button" data-verb="close" aria-pressed="false">Schließen</button>
-        <button type="button" data-verb="pull" aria-pressed="false">Ziehen</button>
-        <button type="button" data-verb="push" aria-pressed="false">Drücken</button>
-        <button type="button" data-verb="use" aria-pressed="false">Benutzen</button>
-        <button type="button" data-verb="talk" aria-pressed="false">Spreche mit</button>
-        <button type="button" data-verb="look" aria-pressed="false">Ansehen</button>
-        <div class="game-keys">
-          <span><kbd>Enter</kbd> Chat · <kbd>Esc</kbd> zurück</span>
-          <span><kbd>Leertaste</kbd> Ziele zeigen</span>
-        </div>
+        <section id="inventory" aria-label="Gemeinsames Inventar">
+          <div id="inventory-scroll" hidden>
+            <button type="button" id="inventory-previous" aria-label="Vorherige Reihe" title="Vorherige Reihe" aria-controls="inventory-items">▲</button>
+            <button type="button" id="inventory-next" aria-label="Nächste Reihe" title="Nächste Reihe" aria-controls="inventory-items">▼</button>
+          </div>
+          <div id="inventory-items"></div>
+        </section>
       </nav>
       <section id="npc-dialogue" aria-labelledby="npc-dialogue-name" hidden>
         <div class="npc-dialogue-header">
@@ -59,17 +54,15 @@
         <button type="button" id="npc-tour-stop">Führung beenden</button>
       </section>
       <div id="chat-container">
-        <div id="chat-messages" class="chat-messages">
-          <div class="chat-system-message">Klicke zum Laufen auf den Boden. Für eine Aktion wählst du zuerst ein Verb und dann dein Ziel.</div>
-        </div>
+        <div id="chat-messages" class="chat-messages"></div>
         <form id="chat-form" class="chat-input-bar">
-          <input type="text" id="chat-input" aria-label="Nachricht an den Raum" placeholder="Nachricht eingeben · Enter zum Senden" maxlength="200" autocomplete="off" disabled>
+          <input type="text" id="chat-input" aria-label="Nachricht an den Raum" placeholder="Nachricht eingeben" title="Enter öffnet den Chat oder sendet die Nachricht. Esc führt zurück ins Spiel." aria-keyshortcuts="Enter Escape" maxlength="200" autocomplete="off" disabled>
           <button type="submit" id="chat-send" disabled>Senden</button>
         </form>
       </div>
     </div>
   </div>
   <script src="js/lib/signalr.min.js?v=4"></script>
-  <script type="module" src="js/main.js?v=11"></script>
+  <script type="module" src="js/main.js?v=17"></script>
 </body>
 </html>

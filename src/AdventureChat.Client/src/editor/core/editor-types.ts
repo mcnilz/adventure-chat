@@ -65,6 +65,7 @@ interface AuthoredNpc extends Omit<import('../../types.js').NpcPresence, 'motion
 }
 
 export interface RoomYamlDto {
+  details?: import('../../types.js').RoomDetail[] | null;
   npcs?: AuthoredNpc[] | null;
   depthScale?: import('../../types.js').DepthScale | null;
   objects?: RoomObjectDto[] | null;

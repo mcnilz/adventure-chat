@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../../schemas/world/1.17.0/room.schema.json
+version: 1
+id: coastal-steps
+name: Küstentreppe
+background: assets/images/coastal-steps.png
+size: { width: 640, height: 360 }
+actorHeight: 128
+depthScale:
+  back: { y: 134, factor: 0.48 }
+  front: { y: 330, factor: 1 }
+spawns:
+  - { id: entry, position: { x: 43, y: 135 } }
+  - { id: from-harbour, position: { x: 580, y: 330 } }
+walkable:
+  - id: stairs-and-pier
+    points:
+      - { x: 0, y: 127 }
+      - { x: 82, y: 126 }
+      - { x: 91, y: 114 }
+      - { x: 113, y: 120 }
+      - { x: 129, y: 135 }
+      - { x: 154, y: 146 }
+      - { x: 177, y: 156 }
+      - { x: 202, y: 170 }
+      - { x: 231, y: 185 }
+      - { x: 259, y: 196 }
+      - { x: 278, y: 199 }
+      - { x: 289, y: 213 }
+      - { x: 310, y: 214 }
+      - { x: 333, y: 226 }
+      - { x: 356, y: 237 }
+      - { x: 379, y: 249 }
+      - { x: 409, y: 261 }
+      - { x: 444, y: 274 }
+      - { x: 477, y: 286 }
+      - { x: 491, y: 292 }
+      - { x: 640, y: 291 }
+      - { x: 640, y: 360 }
+      - { x: 215, y: 360 }
+      - { x: 254, y: 342 }
+      - { x: 327, y: 332 }
+      - { x: 337, y: 319 }
+      - { x: 318, y: 302 }
+      - { x: 298, y: 286 }
+      - { x: 279, y: 269 }
+      - { x: 263, y: 255 }
+      - { x: 239, y: 242 }
+      - { x: 215, y: 226 }
+      - { x: 191, y: 213 }
+      - { x: 163, y: 201 }
+      - { x: 145, y: 187 }
+      - { x: 132, y: 170 }
+      - { x: 124, y: 151 }
+      - { x: 112, y: 140 }
+      - { x: 89, y: 140 }
+      - { x: 79, y: 143 }
+      - { x: 0, y: 143 }
+exits:
+  - id: to-panorama
+    position: { x: 12, y: 135 }
+    radius: 12
+    bounds: { x: 0, y: 124, width: 24, height: 22 }
+    label: Talblick
+    target: { room: tour-combined, spawn: right }
+  - id: to-harbour
+    position: { x: 626, y: 330 }
+    radius: 14
+    bounds: { x: 608, y: 310, width: 32, height: 40 }
+    label: Hafen
+    target: { room: harbour, spawn: from-panorama }
+objects:
+  - id: upper-lantern
+    image: assets/images/coastal-steps-lantern.png
+    position: { x: 84, y: 76 }
+    size: { width: 44, height: 75 }
+    depthY: 149

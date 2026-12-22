@@ -4,6 +4,7 @@ import { applyObjectAppearances } from './object-appearance.js';
 import { NpcCast } from './npc-cast.js';
 import { expireSpeechBubble } from './speech-bubbles.js';
 import type {
+  InventoryItem,
   Character,
   CharacterCatalog,
   ChatMessageDto,
@@ -29,6 +30,7 @@ export class RoomState {
   public pendingExit: RoomExit | null = null;
   private readonly movementRevisions = new Map<string, number>();
   public objectRevision = 0;
+  public inventory: readonly InventoryItem[] = [];
   public readonly objectStates = new Map<string, string>();
   private lastNavigationStopRevision = -1;
 
@@ -83,6 +85,7 @@ export class RoomState {
       this.room = snapshot.room;
       this.npcCast.setRoom(this.room);
     }
+    this.inventory = snapshot.inventory ?? [];
     this.objectRevision = snapshot.objectRevision ?? 0;
     this.applyObjectStates(snapshot.objectStates ?? []);
 
@@ -118,6 +121,7 @@ export class RoomState {
 
   public handleObjectStates(dto: ObjectStatesChangedDto): void {
     if (dto.roomId !== this.room.id || dto.revision <= this.objectRevision) return;
+    this.inventory = dto.inventory ?? [];
     this.objectRevision = dto.revision;
     const wasPosing = this.character.actorAnimation?.durationMs === null;
     this.applyObjectStates(dto.states);

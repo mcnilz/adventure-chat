@@ -119,7 +119,10 @@ export interface ObjectMovement {
  readonly startTime: number;
  readonly durationMs: number;
 }
+export interface InventoryItem { readonly id: string; readonly name: string; readonly description: string; readonly image: string }
 export interface ObjectAction {
+ readonly useItem?: string | null;
+  readonly giveToNpc?: string | null;
  readonly id: string;
  readonly name: string;
  readonly from: string;
@@ -139,7 +142,7 @@ export interface ActorAnimationDto {
  readonly durationMs: number | null;
  readonly elapsedMs: number;
 }
-export type InteractionVerb = 'walk' | 'open' | 'close' | 'pull' | 'push' | 'use' | 'talk' | 'look';
+export type InteractionVerb = 'walk' | 'take' | 'give' | 'open' | 'close' | 'pull' | 'push' | 'use' | 'talk' | 'look';
 export interface NpcPresence {
   readonly id: string;
   readonly name: string;
@@ -174,6 +177,8 @@ export interface NpcDialogueResult {
   readonly tourStarted: boolean;
 }
 export interface ObjectAppearance {
+ readonly targetName?: string | null;
+ readonly inventoryItem?: InventoryItem | null;
  readonly obstacles?: ReadonlyArray<{ readonly id: string; readonly points: ReadonlyArray<Point> }> | null;
  readonly blockedExits?: ReadonlyArray<string> | null;
  readonly id: string;
@@ -195,6 +200,7 @@ export interface ObjectStateDto {
 }
 export interface PreviewObjectStates { readonly roomId: string; readonly states: ReadonlyArray<ObjectStateDto> }
 export interface ObjectStatesChangedDto {
+ readonly inventory?: ReadonlyArray<InventoryItem> | null;
  readonly roomId: string;
  readonly revision: number;
  readonly states: ReadonlyArray<ObjectStateDto>;
@@ -210,7 +216,14 @@ export interface DepthScale {
   readonly front: { readonly y: number; readonly factor: number };
 }
 
+export interface RoomDetail {
+  readonly x: number; readonly y: number; readonly width: number; readonly height: number;
+  readonly name: string; readonly description: string;
+  readonly replies?: Readonly<Partial<Record<'take' | 'open' | 'close' | 'push' | 'pull' | 'use', string>>> | null;
+}
+
 export interface RoomDefinition {
+  readonly details?: readonly RoomDetail[] | null;
   readonly npcs?: readonly NpcPresence[] | null;
   readonly npcSample?: number;
   depthScale?: DepthScale | null;
@@ -267,6 +280,7 @@ export interface PlayerDto {
 }
 
 export interface RoomSnapshotDto {
+  readonly inventory?: ReadonlyArray<InventoryItem> | null;
   readonly roomId: string;
   readonly yourSessionId: string;
   readonly players: ReadonlyArray<PlayerDto>;

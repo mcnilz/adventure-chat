@@ -28,6 +28,13 @@ public sealed class ObjectState
     public RoomPointYamlDto Position { get; set; } = new();
     public RoomSizeYamlDto Size { get; set; } = new();
     public double DepthY { get; set; }
+    public InventoryItem? InventoryItem { get; set; }
+    public string? TargetName { get; set; }
+}
+
+public sealed record InventoryItem(string Id, string Name, string Description, string Image)
+{
+    public InventoryItem() : this("", "", "", "") { }
 }
 
 public sealed class ObjectAction
@@ -39,6 +46,8 @@ public sealed class ObjectAction
     public List<ObjectEffect>? Effects { get; set; }
     public ObjectActorAnimation? ActorAnimation { get; set; }
     public ObjectNpcReaction? NpcReaction { get; set; }
+    public string? UseItem { get; set; }
+    public string? GiveToNpc { get; set; }
 }
 
 public sealed record ObjectNpcReaction(string Npc, Point2D Position)

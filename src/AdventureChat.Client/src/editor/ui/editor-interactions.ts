@@ -17,6 +17,7 @@ export class EditorInteractions {
   private exitIds: string | undefined;
   private savedRooms: readonly RoomView[] = [];
   private stateId = '';
+  private supportsInventory = false;
   private actionIndex = 0;
 
   public constructor(parent: HTMLElement, private readonly state: EditorState, private readonly changed: () => void) {
@@ -27,8 +28,7 @@ export class EditorInteractions {
   }
 
   public async refreshReferences(): Promise<void> {
-    const summaries = await EditorApi.fetchRooms();
-    this.savedRooms = await Promise.all(summaries.map(room => EditorApi.fetchRoom(room.id)));
+    this.savedRooms = await EditorApi.fetchRoomDetails();
     this.render();
   }
 
@@ -40,10 +40,12 @@ export class EditorInteractions {
     return this.object?.interaction?.states.find(state => state.id === this.stateId);
   }
 
-  public update(object: RoomObjectDto | undefined): void {
+  public update(object: RoomObjectDto | undefined, supportsInventory: boolean): void {
     const room = this.state.getRoom();
     const exits = JSON.stringify(room.exits ?? []);
-    if (this.object === object && this.roomId === room.id && this.exitIds === exits) return;
+    if (this.object === object && this.roomId === room.id && this.exitIds === exits
+      && this.supportsInventory === supportsInventory) return;
+    this.supportsInventory = supportsInventory;
     if (this.object?.id !== object?.id || this.roomId !== room.id) {
       this.stateId = object?.interaction?.initialState ?? '';
       this.actionIndex = 0;
@@ -217,7 +219,7 @@ export class EditorInteractions {
       this.stateId = id;
       replace({ ...active, id });
     });
-    editObjectState(group, active, this.state.getRoom(), replace);
+    editObjectState(group, active, this.state.getRoom(), this.supportsInventory, replace);
     if (states.length > 1) group.button('Zustand löschen', () => {
       if (referenced()) { this.report('Der Zustand wird als Anfangszustand, in einer Aktion, einer Verknüpfung oder einem Übergang verwendet.'); return; }
       update({ ...interaction, states: states.filter(state => state !== active) });
@@ -242,7 +244,8 @@ export class EditorInteractions {
     if (!action) return;
     const replace = (next: ObjectAction) => update({ ...interaction, actions: actions.map((item, i) => i === index ? next : item) });
     const report = (message: string, field: string) => this.report(message, field);
-    editObjectAction(group, action, interaction, this.state.getRoom().id, object.id, this.rooms(), replace, report);
+    editObjectAction(group, action, interaction, this.state.getRoom().id, object.id, this.rooms(),
+      this.supportsInventory, replace, report);
     editNpcReaction(group, this.state.getRoom(), action, replace);
     editActorAnimation(group, action.actorAnimation, object.usePoints ?? (interaction.usePoint ? [interaction.usePoint] : []),
       actorAnimation => replace({ ...action, actorAnimation }), report);

@@ -41,6 +41,7 @@ public sealed class RoomYamlDto
     public RoomViewportYamlDto? Viewport { get; set; }
     public List<RoomObjectYamlDto>? Objects { get; set; }
     public List<NpcDefinition>? Npcs { get; set; }
+    public List<RoomDetail>? Details { get; set; }
 
     public RoomDefinition ToRoomDefinition()
     {
@@ -82,7 +83,8 @@ public sealed class RoomYamlDto
             WalkSpeed: WalkSpeed ?? 130,
             Objects: Objects?.Select(o => new RoomObject(o.Id, o.Image, new Point2D(o.Position.X, o.Position.Y), new RoomObjectSize(o.Size.Width, o.Size.Height), o.DepthY, o.Interaction, o.UsePoints?.Select(p => new Point2D(p.X, p.Y)).ToList())).ToList(),
             Viewport: Viewport is null ? null : new RoomViewport(Viewport.Width, Viewport.Height, Viewport.ScrollMode),
-            Npcs: Npcs
+            Npcs: Npcs,
+            Details: Details?.ToList()
         );
     }
 
@@ -141,6 +143,7 @@ public sealed class RoomYamlDto
                 : null,
             Notes = room.Notes,
             Npcs = room.Npcs?.ToList(),
+            Details = room.Details?.ToList(),
             Objects = room.Objects?.Select(o => new RoomObjectYamlDto { Id = o.Id, Image = o.Image, Position = new RoomPointYamlDto { X = o.Position.X, Y = o.Position.Y }, Size = new RoomSizeYamlDto { Width = o.Size.Width, Height = o.Size.Height }, DepthY = o.DepthY, Interaction = o.Interaction, UsePoints = o.UsePoints?.Select(p => new RoomPointYamlDto { X = p.X, Y = p.Y }).ToList() }).ToList(),
             Perspective = room.Perspective == "adventure" ? null : room.Perspective,
             DepthScale = room.DepthScale,

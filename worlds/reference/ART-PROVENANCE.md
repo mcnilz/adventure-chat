@@ -81,7 +81,7 @@ Die folgenden Programme erzeugen die zusätzlichen Pixelzeichnungen mit Node und
 
 - `scripts/generate-workshop-props.mjs` zeichnet Tür, Tor, Tafel, Schalter, Stuhl und Hubtisch in Holz- und Messingtönen.
 - `scripts/generate-crew-speech.mjs` zeichnet die Mundphasen für beide Ansichten der neuen Figuren. Die Rückenansichten bleiben frei.
-- `scripts/generate-captains-chest.mjs` zeichnet die sechs Zustände der Kapitänstruhe samt Lämpchen, Fehlversuch und Fund.
+- `scripts/generate-captains-chest.mjs` zeichnet die Kapitänstruhe mit Messingschloss, Goldener Ente und Wachsdose. Der Generator erzeugt auch weiterhin die älteren Zustände des Ruderschlosses.
 
 ### Stand, Schritt und Werkstattposen
 
@@ -99,10 +99,22 @@ Der nächtliche Hafen mit Steg, Segelschiffen und Turm ist ein eigener Entwurf a
 
 Die Pixelzeichnungen der Rätsel verwenden den vorhandenen PNG-Schreiber. Zum Erzeugen im Projektverzeichnis jeweils `node` mit dem angegebenen Skript aufrufen. Die fertigen Grafiken gehören zum Weltpaket.
 
-- `scripts/generate-post-gull.mjs` zeichnet Frieda, Schale, Haube, Brief und Nachschubknopf in sieben Zuständen.
+- `scripts/generate-post-gull.mjs` erzeugt die sieben früheren Zustände der Möwenszene mit Brief, Schale, Haube und Nachschubknopf. Die Grafiken bleiben im Paket.
 - `scripts/generate-pneumatic-post.mjs` zeichnet den Versandautomaten mit den drei Zielbildern, Rückläufern und der Zustellbestätigung.
-- `scripts/generate-foghorn.mjs` zeichnet die sechs Zustände des Nebelhorns. Automat und Horn teilen sich die Zeichenfunktionen in `scripts/pixel-art-raster.mjs`.
+- `scripts/generate-foghorn.mjs` zeichnet das Nebelhorn mit undichter Rohrnaht, Wachsflicken und Tonsymbol. Der Generator erhält die früheren Korken- und Balgzustände. Automat und Horn teilen sich die Zeichenfunktionen in `scripts/pixel-art-raster.mjs`.
 - `scripts/generate-beacon.mjs` zeichnet das dunkle Glas, die Schlafzeichen und das Leuchtfeuer mit Reflexen auf dem Wasser. Die Überlagerungen passen zu den Koordinaten der Hafenansicht.
 - `scripts/generate-crew-speech.mjs` erzeugt zusätzlich das transparente Mundblatt des Hafenmeisters. Die Rückenansicht bleibt frei.
+- `scripts/generate-regatta-items.mjs` zeichnet den Bootshaken an zwei Wandhaltern (22 × 86), den Messingschlüssel am roten Korkschwimmer (38 × 27) und den am Kai abgelegten Haken mit Wasserkringeln (100 × 70). Nach dem Aufheben des Hakens bleibt ein Stück Tau (`harbour-cleared-rope.png`, 25 × 13) auf dem Steg. Derselbe Generator zeichnet Inventarsymbole für Haken, Schlüssel und Wachsdose in je 32 × 32 Pixeln.
+- `scripts/generate-workshop-props.mjs` ergänzt die beschriftete Tafel um eine Kreideskizze der undichten Rohrnaht und einer Dose Bienenwachs.
+- `scripts/generate-quay-view.mjs` zeichnet das hölzerne Ankerschild an der Tür des Hafenhauses mit 34 × 29 Pixeln.
+- `workshop-quay-view.png` zeigt den Abstieg im Hafenhaus. Die integrierte OpenAI-Bilderzeugung verwendete Hafen und Werkstatt als Ortsreferenzen für ein neues Treppenmotiv mit Steinbogen, Steg und Schiff. Das Bild wurde bikubisch auf 72 × 76 Pixel für die Öffnung hinter dem Gitter exportiert.
 
 Die Pfeile und Zielnamen sind Zeichenoperationen des Canvas-Renderers. Das Spiel lädt keine weiteren Schriftarten oder Bilder von externen Quellen. Die bisherigen Vorlagen, Schemas und älteren Weltpakete bleiben unverändert.
+
+### Talblick, 22.12.2026
+
+`scripts/generate-panorama-path.mjs` zeichnet die beiden Ausläufer des Steinwegs als eigenständige transparente Bodengrafiken. `panorama-path-west.png` (400 × 61) liegt bei (0,299), `panorama-path-east.png` (338 × 61) bei (942,299). Die Tiefenposition 0 hält die Figuren vor den Steinen. `demo-combined.png` bleibt unverändert. Zwischen den beiden äußeren Anschlüssen bleibt das ursprüngliche Pflaster sichtbar.
+
+### Küstentreppe, 22.12.2026
+
+Der neue Hintergrund entstand mit der integrierten OpenAI-Bilderzeugung. Als Orts- und Stilreferenzen dienten die projektinternen Bilder `demo-combined.png` und `harbour.png`. Der Entwurf verbindet den beleuchteten Waldweg links oben über eine breite Steintreppe mit dem Steg rechts unten. Das 1672 × 941 große Generierungsergebnis wurde mit Nearest Neighbor auf das Spielraster von 640 × 360 Pixeln exportiert. Die transparente Vordergrundgrafik `coastal-steps-lantern.png` enthält die deckenden Originalpixel des oberen Laternenpfeilers, damit die Figur beim Abstieg dahinter vorbeigeht. Das Raum-YAML legt Position und Tiefenlinie fest. Keine Grafik aus einer Komplettlösung wurde verwendet.

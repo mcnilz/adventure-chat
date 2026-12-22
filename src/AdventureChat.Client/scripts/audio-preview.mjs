@@ -82,9 +82,9 @@ tour.setScene('lounge');
 tour.setSfxGain(0.7);
 tour.play();
 const steps = [
-  [3, 'bell'], [6, 'wood', 'treasure'], [10, 'garden'], [17, 'paper', 'discovery'],
-  [21, 'tour-map'], [30, 'tour-depth'], [39, 'tour-combined'], [48, 'harbour'],
-  [55, 'horn-short'], [57, 'signal', 'regatta'], [61, 'gate-open'], [62, 'workshop'],
+  [3, 'bell'], [6, 'wood', 'treasure'], [10, 'garden'],
+  [21, 'tour-map'], [30, 'tour-depth'], [37, 'tour-combined'], [42, 'coastal-steps'], [47, 'harbour'],
+  [49, 'success', 'discovery'], [57, 'signal', 'regatta'], [61, 'gate-open'], [62, 'workshop'],
   [70, 'door-open'], [71, 'garden'], [76, 'lounge'], [84]
 ];
 const left = new Float32Array(steps.at(-1)[0] * sampleRate);

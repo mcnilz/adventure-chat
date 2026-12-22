@@ -30,10 +30,10 @@ public class ObjectActorAnimationTests
         var mara = await JoinWorkshop(browser, server.BaseUrl, "mara");
         var bruno = await JoinWorkshop(browser, server.BaseUrl, "bruno");
 
-        await Act(mara, "Benutzen", 169, 194);
+        await Act(mara, "Benutze", 169, 194);
         await mara.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.speechBubble?.text === 'Das geht nicht.'");
         await ObjectShows(mara, "chair", "workshop-chair.png", 148);
-        await Act(mara, "Ziehen", 169, 194);
+        await Act(mara, "Ziehe", 169, 194);
         await ObjectShows(bruno, "chair", "workshop-chair.png", 204);
         await Sit(mara);
         await bruno.WaitForFunctionAsync(MaraSeated);
@@ -44,31 +44,32 @@ public class ObjectActorAnimationTests
         await bruno.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.speechBubble?.text.includes('bereits belegt')");
         await bruno.WaitForFunctionAsync(MaraSeated);
 
-        await Act(bruno, "Drücken", 224, 214);
+        await Act(bruno, "Drücke", 224, 214);
         await ObjectShows(mara, "chair", "workshop-chair.png", 148);
         await mara.WaitForFunctionAsync("!window.__ADVENTURE_GAME__.character.actorAnimation");
-        await Act(mara, "Ziehen", 169, 194);
+        await Act(mara, "Ziehe", 169, 194);
         await ObjectShows(bruno, "chair", "workshop-chair.png", 204);
         await Sit(mara);
         await bruno.WaitForFunctionAsync(MaraSeated);
         await Sit(mara);
         await bruno.WaitForFunctionAsync(MaraSeated);
-        await Assertions.Expect(mara.Locator("#verb-bar button[data-verb=walk]")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Assertions.Expect(mara.Locator("#verb-bar")).ToHaveAttributeAsync("data-current-verb", "walk");
         await ClickCanvas(mara, 247, 260);
         await WaitAt(mara, 247, 260);
         await Sit(bruno);
         await bruno.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.actorAnimation?.durationMs === null");
 
-        await Act(mara, "Benutzen", 132, 52);
+        await Act(mara, "Benutze", 132, 52);
         await mara.WaitForFunctionAsync("window.__ADVENTURE_GAME__.character.state === 'walk'");
-        await Act(mara, "Benutzen", 256, 280);
+        await Act(mara, "Benutze", 256, 280);
         await WaitAt(mara, 175, 130);
         await Task.Delay(1600);
         await ObjectShows(bruno, "board", "empty.png", 125);
 
-        await Act(mara, "Gehe zu", 248, 154);
+        await mara.Keyboard.PressAsync("Escape");
+        await ClickCanvas(mara, 248, 154);
         await WaitAt(mara, 248, 154);
-        await Act(mara, "Benutzen", 132, 52);
+        await Act(mara, "Benutze", 132, 52);
         await bruno.WaitForFunctionAsync(MaraGestures);
         await ObjectShows(bruno, "board", "empty.png", 125);
         await ClickCanvas(mara, 250, 152);
@@ -76,7 +77,7 @@ public class ObjectActorAnimationTests
         await Task.Delay(1600);
         await ObjectShows(bruno, "board", "empty.png", 125);
 
-        await Act(mara, "Benutzen", 132, 52);
+        await Act(mara, "Benutze", 132, 52);
         await bruno.WaitForFunctionAsync(MaraGestures);
         await HasPixel(bruno, 197, 70, 1, 2, 254, 244, 198);
         await Capture(bruno, "raised-hand");
@@ -103,7 +104,7 @@ public class ObjectActorAnimationTests
         var delayed = await otherSprite.Task.WaitAsync(TimeSpan.FromSeconds(5));
         try
         {
-            await Verb(mara, "Benutzen", (132, 52));
+            await Verb(mara, "Benutze", (132, 52));
             await HasPixel(mara, 197, 70, 1, 2, 254, 244, 198);
             await ObjectShows(mara, "board", "written.png", 125);
         }
@@ -123,7 +124,7 @@ public class ObjectActorAnimationTests
         var tilda = await JoinWorkshop(browser, server.BaseUrl, "tilda");
         var joris = await JoinWorkshop(browser, server.BaseUrl, "joris");
 
-        await Verb(tilda, "Ziehen", ChairAtTable);
+        await Verb(tilda, "Ziehe", ChairAtTable);
         await ExpectObjectX(joris, "chair", 204);
         await Sit(tilda);
         await joris.WaitForFunctionAsync("""
@@ -132,7 +133,7 @@ public class ObjectActorAnimationTests
                 && actor.actorAnimation.durationMs === null)
             """);
 
-        await Verb(joris, "Benutzen", (132, 52));
+        await Verb(joris, "Benutze", (132, 52));
         await tilda.WaitForFunctionAsync("""
             [...window.__ADVENTURE_GAME__.remotePlayers.values()].some(actor => actor.name === 'joris'
                 && actor.actorAnimation?.image?.endsWith('/workshop-joris-gesture.png')
@@ -181,7 +182,8 @@ public class ObjectActorAnimationTests
         await Assertions.Expect(duration).ToHaveValueAsync("1800");
         await Assertions.Expect(editor.GetByLabel("Blickrichtung der Animation")).ToHaveValueAsync("up");
 
-        await editor.ClickAsync("#btn-toggle-mode");
+        await editor.RunAndWaitForResponseAsync(() => editor.ClickAsync("#btn-toggle-mode"),
+            response => response.Url.Contains("/preview-snapshot") && response.Ok);
         await editor.GetByLabel("Vorschauverb").SelectOptionAsync("use");
         await ClickCanvas(editor, 495, 77);
         // The brass rivet at (83,18) reaches y=150 only when the lift is fully raised.
@@ -205,7 +207,7 @@ public class ObjectActorAnimationTests
 
     private static async Task Sit(IPage page)
     {
-        await Act(page, "Benutzen", 224, 214);
+        await Act(page, "Benutze", 224, 214);
     }
 
     private static Task ObjectShows(IPage page, string id, string image, int x) => page.WaitForFunctionAsync("""

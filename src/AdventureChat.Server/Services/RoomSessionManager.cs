@@ -164,7 +164,10 @@ public partial class RoomSessionManager : IRoomSessionManager
             var history = includeHistory && _roomChatHistory.TryGetValue(session.RoomId, out var messages)
                 ? messages.ToList() : new List<ChatMessageDto>();
             var now = _clock.GetUtcNow();
-            return new RoomSnapshotDto(session.RoomId, session.SessionId, players.Select(p => p.ToDto(now)).ToList(), history, SnapshotRoom(room), _interactions.Revision(room.Id), _interactions.States(room));
+            return new RoomSnapshotDto(session.RoomId, session.SessionId, players.Select(p => p.ToDto(now)).ToList(), history, SnapshotRoom(room), _interactions.Revision(room.Id), _interactions.States(room))
+            {
+                Inventory = _interactions.Inventory()
+            };
         }
     }
 

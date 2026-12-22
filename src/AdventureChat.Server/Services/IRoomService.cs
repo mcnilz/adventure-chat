@@ -225,13 +225,14 @@ public sealed class RoomService : IRoomService
             States = interaction.States.Select(s => new ObjectState
             {
                 Id = s.Id, Name = s.Name, Image = Asset(s.Image), Position = s.Position, Size = s.Size, DepthY = s.DepthY,
-                Obstacles = s.Obstacles, BlockedExits = s.BlockedExits
+                Obstacles = s.Obstacles, BlockedExits = s.BlockedExits, TargetName = s.TargetName,
+                InventoryItem = s.InventoryItem is { } item ? item with { Image = Asset(item.Image) } : null
             }).ToList()
         };
         ObjectAction ConvertAction(ObjectAction action) => new()
         {
             Id = action.Id, Name = action.Name, From = action.From, To = action.To, Effects = action.Effects,
-            NpcReaction = action.NpcReaction,
+            NpcReaction = action.NpcReaction, UseItem = action.UseItem, GiveToNpc = action.GiveToNpc,
             ActorAnimation = action.ActorAnimation is not { } animation ? null : new()
             {
                 Point = animation.Point, Direction = animation.Direction, DurationMs = animation.DurationMs,

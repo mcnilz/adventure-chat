@@ -26,7 +26,7 @@ public class NpcDialogueTests
         await Assertions.Expect(introduction).ToBeVisibleAsync();
         await Assertions.Expect(bellQuestion).ToBeHiddenAsync(new() { Timeout = 1000 });
 
-        await visitor.GetByRole(AriaRole.Button, new() { Name = "Drücken", Exact = true }).ClickAsync();
+        await visitor.GetByRole(AriaRole.Button, new() { Name = "Drücke", Exact = true }).ClickAsync();
         await ClickCanvas(visitor, 203, 240);
         await Assertions.Expect(visitor.Locator("#action-feedback")).ToHaveTextAsync("Aktion ausgeführt.", new() { Timeout = 5000 });
         await visitor.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.objects.find(o => o.id === 'bell').image.endsWith('lounge-bell-rung.png')");
@@ -46,7 +46,7 @@ public class NpcDialogueTests
         }
         await speaker.Keyboard.PressAsync(".");
 
-        await visitor.GetByRole(AriaRole.Button, new() { Name = "Drücken", Exact = true }).ClickAsync();
+        await visitor.GetByRole(AriaRole.Button, new() { Name = "Drücke", Exact = true }).ClickAsync();
         await ClickCanvas(visitor, 203, 240);
         await visitor.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.objects.find(o => o.id === 'bell').image.endsWith('lounge-bell-ready.png')");
         await speaker.GetByRole(AriaRole.Button, new() { Name = "Wo ist der Garten?" }).ClickAsync();
@@ -125,7 +125,7 @@ public class NpcDialogueTests
         await Assertions.Expect(speaker.Locator("#npc-reply")).ToHaveTextAsync("Erste passende Antwort.");
         await speaker.Keyboard.PressAsync(".");
 
-        await visitor.GetByRole(AriaRole.Button, new() { Name = "Drücken", Exact = true }).ClickAsync();
+        await visitor.GetByRole(AriaRole.Button, new() { Name = "Drücke", Exact = true }).ClickAsync();
         await ClickCanvas(visitor, 203, 240);
         await Assertions.Expect(visitor.Locator("#action-feedback")).ToHaveTextAsync("Aktion ausgeführt.");
         await introduction.ClickAsync();
@@ -297,7 +297,7 @@ public class NpcDialogueTests
 
     internal static async Task Speak(IPage page, int x = 112, int y = 225, string name = "Nela")
     {
-        await page.GetByRole(AriaRole.Button, new() { Name = "Spreche mit", Exact = true }).ClickAsync(new() { Timeout = 5000 });
+        await page.Locator("#verb-bar [data-verb=talk]").ClickAsync(new() { Timeout = 5000 });
         var canvas = page.Locator("#game-canvas");
         var box = (await canvas.BoundingBoxAsync())!;
         await canvas.HoverAsync(new() { Position = new() { X = x * box.Width / 640, Y = y * box.Height / 360 } });

@@ -6,6 +6,7 @@ import type { ChatMessageDto } from './types.js';
 import { chooseWorld, loadWorlds, showStartupError } from './ui/world-picker.js';
 import { GameViewport } from './ui/game-viewport.js';
 import { VerbBar } from './ui/verb-bar.js';
+import { InventoryPanel } from './ui/inventory.js';
 import { NpcDialoguePanel } from './ui/npc-dialogue-panel.js';
 import { NpcTourPanel } from './ui/npc-tour-panel.js';
 import { npcActorId } from './state/npc-cast.js';
@@ -30,7 +31,11 @@ async function initialize(): Promise<void> {
     throw new Error('Canvas element #game-canvas not found');
   }
 
-  const game = new AdventureGame(canvas, undefined, participant?.name, worldId, participant?.characterId, catalog);
+  const format = worlds.find(world => world.id === worldId)?.formatVersion;
+  const [major = 0, minor = 0] = (format ?? '').split('.').map(Number);
+  const legacyFallback = major < 1 || (major === 1 && minor < 17);
+  container.classList.toggle('has-inventory', !legacyFallback);
+  const game = new AdventureGame(canvas, undefined, participant?.name, worldId, participant?.characterId, catalog, legacyFallback);
   const score = referenceAudio(worlds.find(world => world.id === worldId));
   const audio = score && new GameAudio(score);
   game.onStopped = () => audio?.dispose();
@@ -45,8 +50,13 @@ async function initialize(): Promise<void> {
       return { success: result.success, error: result.error };
     }
   );
-  const verbBar = new VerbBar(canvas, verb => game.chooseVerb(verb));
+  const verbBar = new VerbBar(canvas, verb => game.chooseVerb(verb), !legacyFallback);
+  if (!legacyFallback) document.getElementById('action-bar')!.title += ' Rechtsklick führt das türkis unterstrichene Verb aus.';
+  const inventory = new InventoryPanel(game);
+  game.onObjectsChanged = () => inventory.update();
+  game.onInventorySelectionChanged = () => inventory.update();
   game.onVerbSelected = verb => verbBar.setSelected(verb);
+  game.inputHandler.onDefaultVerbChanged = verb => verbBar.setDefault(verb);
   const dialogue = new NpcDialoguePanel(
     canvas,
     {
@@ -70,6 +80,7 @@ async function initialize(): Promise<void> {
 
   const roomLabel = document.getElementById('game-room')!;
   game.onRoomChanged = (room) => {
+    inventory.update();
     audio?.enter(room.id);
     roomLabel.textContent = room.name;
     roomLabel.title = room.name;

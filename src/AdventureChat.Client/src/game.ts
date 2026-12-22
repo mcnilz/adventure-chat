@@ -42,6 +42,7 @@ export class AdventureGame implements InteractionEvents {
   public onActionFeedback?: (text: string) => void;
   public onWorldUnavailable?: (message: string) => void;
   public onObjectsChanged?: () => void;
+  public onInventorySelectionChanged?: () => void;
   public onObjectActionConfirmed?: (action: ConfirmedAction) => void;
   public onVerbSelected?: (verb: InteractionVerb) => void;
   public onDialogueOpened?: (npc: NpcPresence, options: readonly DialogueOption[], choose: ChooseDialogueOption) => void;
@@ -63,7 +64,8 @@ export class AdventureGame implements InteractionEvents {
     playerName?: string,
     private readonly worldId?: string,
     private readonly characterId?: string,
-    characterCatalog?: CharacterCatalog
+    characterCatalog?: CharacterCatalog,
+    legacyActionFallback = true
   ) {
     this.state = new RoomState(initialRoom, playerName, characterCatalog);
     this.renderer = new RoomRenderer(canvas, this.state.room);
@@ -75,6 +77,7 @@ export class AdventureGame implements InteractionEvents {
     };
     this.state.onChatMessage = message => this.onChatMessage?.(message);
     this.state.onObjectsChanged = () => {
+      this.interactions.reconcileInventory();
       this.renderer.updateRoomState(this.state.room);
       this.onObjectsChanged?.();
     };
@@ -136,12 +139,14 @@ export class AdventureGame implements InteractionEvents {
       this.tour, exitId => this.changeRoom(exitId), worldId);
     this.interactions = new PlayerInteractions(canvas, {
       state: this.state, network: this.networkClient, renderer: this.renderer, navigation: this.navigation,
-      tourActive: () => this.tour.active, changingRoom: () => this.changingRoom
+      tourActive: () => this.tour.active, changingRoom: () => this.changingRoom, legacyActionFallback
     }, this);
     this.inputHandler = this.interactions.inputHandler;
   }
 
   public selectVerb(verb: InteractionVerb): void { this.interactions.selectVerb(verb); }
+  public chooseItem(id: string, inspect = false): void { this.interactions.chooseItem(id, inspect); }
+  public get selectedInventoryItem(): string | undefined { return this.interactions.selectedInventoryItem; }
   public chooseVerb(verb: InteractionVerb): void { this.interactions.chooseVerb(verb); }
   public closeNpcDialogue(): void { this.interactions.closeNpcDialogue(); }
 

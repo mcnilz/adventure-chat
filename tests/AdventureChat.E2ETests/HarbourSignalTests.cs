@@ -1,15 +1,15 @@
 using Microsoft.Playwright;
 using NUnit.Framework;
 using static AdventureChat.E2ETests.ReferenceWorkshopTests;
+using static AdventureChat.E2ETests.NightRegattaTests;
 
 namespace AdventureChat.E2ETests;
 
 public class HarbourSignalTests
 {
-    private static readonly (int X, int Y) Horn = (557, 248);
 
     [Test]
-    public async Task HornStartsTheRegattaAfterTheRightSequenceAndPreservesChat()
+    public async Task SoloPlayerCanInvestigateTheLeakFirstAndStartTheRegattaWhileChatting()
     {
         await using var server = CreateReferenceCopy();
         var manifest = Path.Combine(server.TempRoot, "world/world.yaml");
@@ -21,52 +21,50 @@ public class HarbourSignalTests
         await page.WaitForFunctionAsync("window.__ADVENTURE_GAME__.room.id === 'harbour'");
 
         await AskKnut(page, "Wann beginnt die Regatta?",
-            "zwei Boote", "gibt sie mit dem Licht den Start frei", "Ida hat den Brief mit der Tonfolge");
-        await AskKnut(page, "Wie funktioniert das Nebelhorn?", "Mach zuerst den Trichter auf",
-            "Für einen kurzen Ton ziehst du einmal am Griff, für einen langen zweimal");
-
-        await Verb(page, "Ansehen", Horn);
-        await ExpectRemark(page, "Ein Schutzkorken im Trichter");
-        await ActAtHorn(page, "Öffnen", "uncorked");
-        await ActAtHorn(page, "Ziehen", "first-short");
-        await ActAtHorn(page, "Ziehen", "first-long");
-        await ActAtHorn(page, "Drücken", "wrong-first");
-        await ExpectRemark(page, "Der Turm bleibt dunkel");
+            "zwei Boote", "gibt sie mit dem Licht den Start frei", "zischt");
+        await AskKnut(page, "Wie funktioniert das Nebelhorn?", "Luft ins Rohr", "Naht");
+        await Verb(page, "Schau an", Horn);
+        await ExpectRemark(page, "Haarriss");
+        await ActAtHorn(page, "Benutze", "hiss");
+        await ExpectRemark(page, "Spalt");
         await ExpectState(page, "beacon", "dark");
-        await AskKnut(page, "Wie funktioniert das Nebelhorn?", "Der erste Ton war zu lang");
-
-        await ActAtHorn(page, "Ziehen", "first-short");
-        await ActAtHorn(page, "Benutzen", "awaiting-long");
-        await ExpectRemark(page, "Der erste Ton war kurz");
-        await ActAtHorn(page, "Ziehen", "second-short");
-        await ActAtHorn(page, "Drücken", "wrong-second");
-        await ExpectRemark(page, "Zwei kurze Töne");
+        await Verb(page, "Nimm", Float);
+        await ExpectRemark(page, "Arme");
+        await ExpectState(page, "floating-key", "adrift");
+        await Verb(page, "Benutze", (115, 218));
+        await ExpectState(page, "stair-switch", "on");
+        await Travel(page, (65, 176), "workshop");
+        await RetrieveKey(page);
+        await Travel(page, (65, 228), "lounge");
+        await Use(page, "key", (477, 265));
+        await ExpectState(page, "captains-chest", "open");
+        await Verb(page, "Nimm", (497, 249));
+        await Assertions.Expect(Item(page, "wax")).ToBeVisibleAsync();
+        await FollowGardenRoute(page);
+        await Travel(page, GateOpening, "harbour");
+        await Verb(page, "Benutze", Horn);
+        await ExpectRemark(page, "Naht");
+        await Assertions.Expect(Item(page, "wax")).ToBeVisibleAsync();
+        await Use(page, "wax", Horn);
+        await ExpectState(page, "foghorn", "patched");
         await ExpectState(page, "beacon", "dark");
-
-        await ActAtHorn(page, "Ziehen", "first-short");
-        await ActAtHorn(page, "Drücken", "awaiting-long");
-        await ActAtHorn(page, "Ziehen", "second-short");
-        await ActAtHorn(page, "Ziehen", "second-long");
         await page.FillAsync("#chat-input", "Jetzt geht es los!");
         await page.PressAsync("#chat-input", "Enter");
         await ExpectRemark(page, "Jetzt geht es los!");
-        await ActAtHorn(page, "Benutzen", "sounded");
+        await ActAtHorn(page, "Benutze", "sounded");
         await ExpectState(page, "beacon", "lit");
         Assert.That(await page.EvaluateAsync<string>("window.__ADVENTURE_GAME__.character.speechBubble?.text"),
             Is.EqualTo("Jetzt geht es los!"));
         await ExpectBeaconLight(page);
 
-        await ActAtHorn(page, "Schließen", "stowed");
-        await ExpectState(page, "beacon", "lit");
-        await ExpectBeaconLight(page);
         await AskKnut(page, "Wann beginnt die Regatta?", "um die Mole", "Wink der Wärterin");
-        await Verb(page, "Benutzen", (468, 135));
+        await Verb(page, "Benutze", (468, 135));
         await ExpectState(page, "beacon", "dark");
         await ExpectState(page, "foghorn", "idle");
         await page.WaitForFunctionAsync("""
             () => document.getElementById('game-canvas').getContext('2d').getImageData(468, 135, 1, 1).data[0] < 100
             """);
-        await ActAtHorn(page, "Öffnen", "uncorked");
+        await ActAtHorn(page, "Benutze", "hiss");
     }
 
     private static async Task AskKnut(IPage page, string question, params string[] lines)
@@ -85,7 +83,7 @@ public class HarbourSignalTests
     {
         await Verb(page, verb, Horn);
         await ExpectState(page, "foghorn", state);
-        await Assertions.Expect(page.Locator("#verb-bar [data-verb=walk]")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Assertions.Expect(page.Locator("#verb-bar")).ToHaveAttributeAsync("data-current-verb", "walk");
     }
 
     private static Task ExpectBeaconLight(IPage page) => page.WaitForFunctionAsync("""
@@ -99,7 +97,4 @@ public class HarbourSignalTests
     private static Task ExpectRemark(IPage page, string text) => page.WaitForFunctionAsync(
         "text => window.__ADVENTURE_GAME__.character.speechBubble?.text.includes(text)", text);
 
-    private static Task ExpectState(IPage page, string objectId, string state) => page.WaitForFunctionAsync("""
-        ({ objectId, state }) => window.__ADVENTURE_GAME__.state.objectStates.get(objectId) === state
-        """, new { objectId, state });
 }

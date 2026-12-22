@@ -49,7 +49,7 @@ export class EditorApp {
     private readonly elements: EditorElements
   ) {
     this.state = new EditorState();
-    this.format = new EditorFormat();
+    this.format = new EditorFormat(() => this.objectPanel.update(this.format.supportsInventory()));
     canvas.addEventListener("object-loaded", () => this.render());
     this.camera = new EditorCamera(canvas, () => this.render());
     this.editorRenderer = new EditorRenderer(this.canvas, () => this.render());
@@ -349,7 +349,8 @@ export class EditorApp {
       const room = this.state.toRoomDefinition();
       const states = (room.objects ?? []).flatMap(o => o.interaction ? [{ objectId: o.id, stateId: o.interaction.initialState }] : []);
       const objects = applyObjectAppearances(room.objects ?? [], states).map(o => ({ ...o, image: EditorApi.backgroundUrl(o.image) }));
-      this.preview.start({ ...room, objects, backgroundUrl: EditorApi.backgroundUrl(room.backgroundUrl) }, this.state.getRoom(), this.format.targetVersion());
+      this.preview.start({ ...room, objects, backgroundUrl: EditorApi.backgroundUrl(room.backgroundUrl) },
+        this.state.getRoom(), this.format.targetVersion(), this.format.supportsInventory());
     } else {
       this.mode = 'edit';
       this.toolbar.updateModeButton('edit');
@@ -376,7 +377,7 @@ export class EditorApp {
     if (this.mode === 'preview') return;
     this.camera.configure(this.state.toRoomDefinition(), false);
 
-    this.objectPanel.update();
+    this.objectPanel.update(this.format.supportsInventory());
     const room = this.state.getRoom();
     const selection = this.state.getSelection();
     const state = this.objectPanel.interactions.activeAppearance();

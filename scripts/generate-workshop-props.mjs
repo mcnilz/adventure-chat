@@ -136,16 +136,29 @@ function board(written) {
   if (written) {
     const chalk = '#d7c6a2';
     const faint = '#8f9b80';
-    // Keep the clue to the left of the writer's name tag.
-    ellipse(55, 27, 11, 11, (nx, ny) => nx * nx + ny * ny > .73 ? chalk : undefined);
-    ellipse(55, 27, 4, 4, (nx, ny) => nx * nx + ny * ny > .36 ? faint : undefined);
-    for (const [x, y] of [[55, 14], [68, 27], [55, 40], [42, 27]]) line(55, 27, x, y, faint);
-    for (const [tip, y, step] of [[13, 17, 1], [30, 27, -1], [13, 37, 1]]) {
-      line(tip, y, tip + step * 17, y, chalk);
-      line(tip, y, tip + step * 4, y - 3, chalk);
-      line(tip, y, tip + step * 4, y + 3, chalk);
-    }
-    line(37, 13, 37, 41, faint);
+    const yellowChalk = '#e8b870';
+    // Cross-section of a pipe with a leaky collar, beside a tin of beeswax.
+    for (const y of [26, 37]) line(14, y, 44, y, chalk);
+    ellipse(14, 31, 4, 6, (nx, ny) => nx * nx + ny * ny > .59 ? faint : undefined);
+    rect(26, 24, 8, 16, chalk);
+    rect(27, 25, 6, 14, slate[2]);
+    line(30, 25, 29, 30, faint);
+    line(29, 30, 31, 33, faint);
+    line(31, 33, 30, 38, faint);
+    line(30, 23, 28, 19, chalk);
+    line(28, 19, 30, 15, chalk);
+    line(31, 22, 36, 16, chalk);
+    line(26, 22, 23, 18, faint);
+    line(44, 26, 44, 37, faint);
+    line(50, 32, 50, 40, chalk);
+    line(69, 32, 69, 40, chalk);
+    ellipse(59, 40, 10, 4, (nx, ny) => ny >= 0 && nx * nx + ny * ny > .56 ? chalk : undefined);
+    ellipse(59, 32, 10, 4, (nx, ny) => nx * nx + ny * ny > .52 ? chalk : yellowChalk);
+    line(55, 31, 62, 31, '#fbdfa0');
+    ellipse(61, 19, 6, 3, (nx, ny) => Math.abs(nx) < .24 ? faint : yellowChalk);
+    line(61, 17, 58, 12, chalk);
+    line(62, 17, 66, 13, chalk);
+    line(54, 18, 56, 19, faint);
   }
   return sprite;
 }

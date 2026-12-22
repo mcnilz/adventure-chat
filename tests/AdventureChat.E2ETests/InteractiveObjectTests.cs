@@ -24,6 +24,12 @@ public class InteractiveObjectTests
         page.SetDefaultTimeout(6000);
         await page.GotoAsync(server.BaseUrl + "/editor.html?worldId=interactions");
         await page.Locator("#object-list").SelectOptionAsync("chair");
+        var take = page.GetByLabel("Verb", new() { Exact = true }).Locator("option[value=take]");
+        await Assertions.Expect(take).ToHaveCountAsync(0);
+        await page.SelectOptionAsync("#world-format", "1.17.0");
+        await Assertions.Expect(take).ToHaveCountAsync(1);
+        await page.SelectOptionAsync("#world-format", "1.6.0");
+        await Assertions.Expect(take).ToHaveCountAsync(0);
         await page.GetByRole(AriaRole.Button, new() { Name = "Zustand hinzufügen", Exact = true }).ClickAsync();
         var stateName = page.GetByLabel("Zustandsname", new() { Exact = true });
         await stateName.FillAsync("Zweite Sitzposition");

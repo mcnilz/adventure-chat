@@ -101,6 +101,6 @@ public class NpcReactionTests
 
     private static async Task Ring(IPage page)
     {
-        await Act(page, "Drücken", 203, 240);
+        await Act(page, "Drücke", 203, 240);
     }
 }

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../../schemas/world/1.5.0/room.schema.json
+# yaml-language-server: $schema=../../../schemas/world/1.17.0/room.schema.json
 {
   "version": 1,
   "id": "tour-depth",
@@ -9,6 +9,16 @@
     "height": 360
   },
   "actorHeight": 64,
+  "details": [
+    {
+      "name": "Blaue Hortensien",
+      "x": 113,
+      "y": 159,
+      "width": 47,
+      "height": 34,
+      "description": "So blau ist das Meer hier nur auf Postkarten."
+    }
+  ],
   "spawns": [
     {
       "id": "entry",

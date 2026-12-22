@@ -108,8 +108,8 @@ public class AdventureDiscoveryTests
         using var playwright = await Playwright.CreateAsync();
         await using var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
         var page = await NpcDialogueTests.JoinWorld(browser, server.BaseUrl, "mara");
-        var talk = page.GetByRole(AriaRole.Button, new() { Name = "Spreche mit", Exact = true });
-        var walk = page.GetByRole(AriaRole.Button, new() { Name = "Gehe zu", Exact = true });
+        var talk = page.GetByRole(AriaRole.Button, new() { Name = "Rede", Exact = true });
+        var walk = page.Locator("#verb-bar");
         var canvas = page.Locator("#game-canvas");
         var action = page.Locator("#action-text");
         var feedback = page.Locator("#action-feedback");
@@ -122,7 +122,7 @@ public class AdventureDiscoveryTests
             await Assertions.Expect(canvas).ToHaveCSSAsync("cursor", "default");
             await ClickCanvas(page, point.X, point.Y);
             await Assertions.Expect(feedback).ToHaveTextAsync("Das geht nicht.");
-            await Assertions.Expect(walk).ToHaveAttributeAsync("aria-pressed", "true");
+            await Assertions.Expect(walk).ToHaveAttributeAsync("data-current-verb", "walk");
         }
 
         await talk.ClickAsync();
@@ -207,7 +207,7 @@ public class AdventureDiscoveryTests
         await NextPaint(page);
         Assert.That(await page.EvaluateAsync<int[]>(MarkerPixels), Is.EqualTo(baseline));
 
-        var look = page.GetByRole(AriaRole.Button, new() { Name = "Ansehen", Exact = true });
+        var look = page.GetByRole(AriaRole.Button, new() { Name = "Schau an", Exact = true });
         await look.FocusAsync();
         await page.Keyboard.DownAsync("Space");
         await NextPaint(page);
@@ -221,7 +221,7 @@ public class AdventureDiscoveryTests
         await page.Keyboard.DownAsync("Space");
         await ExpectMarkerPixels(page, baseline, visible: true);
         await page.Keyboard.UpAsync("Space");
-        await Assertions.Expect(look).ToHaveAttributeAsync("aria-pressed", "true");
+        await Assertions.Expect(look).ToHaveAttributeAsync("aria-pressed", "false");
     }
 
     private static Task ExpectMarkerPixels(IPage page, int[] baseline, bool visible) =>
@@ -238,12 +238,12 @@ public class AdventureDiscoveryTests
 
     private static async Task Look(IPage page, (int X, int Y) point, string hoverText, string observation)
     {
-        await page.GetByRole(AriaRole.Button, new() { Name = "Ansehen", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Schau an", Exact = true }).ClickAsync();
         await HoverCanvas(page, point);
         await Assertions.Expect(page.Locator("#action-text")).ToHaveTextAsync(hoverText);
         await ClickCanvas(page, point.X, point.Y);
         await page.WaitForFunctionAsync("text => window.__ADVENTURE_GAME__.character.speechBubble?.text === text", observation);
-        await Assertions.Expect(page.Locator("#verb-bar [data-verb=walk]")).ToHaveAttributeAsync("aria-pressed", "true");
+        await Assertions.Expect(page.Locator("#verb-bar")).ToHaveAttributeAsync("data-current-verb", "walk");
     }
 
     private static async Task HoverCanvas(IPage page, (int X, int Y) point)

@@ -68,9 +68,9 @@ export class EditorObjects {
     return sel.type==='object' ? this.state.getRoom().objects?.find(o=>o.id===sel.objectId) : undefined;
   }
 
-  public update(): void {
+  public update(supportsInventory: boolean): void {
     const object=this.selected();
-    this.interactions.update(object);
+    this.interactions.update(object, supportsInventory);
     this.list.replaceChildren(new Option('Objekt auswählen…',''));
     for(const item of this.state.getRoom().objects ?? []) this.list.append(new Option(item.id,item.id));
     this.list.value=object?.id ?? ''; this.form.hidden=!object;

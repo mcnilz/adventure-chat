@@ -4,7 +4,7 @@ import test from "node:test";
 import { createAudioMixer, inspectSong, loadSong } from "chipcadence";
 
 const scoreUrl = new URL("../audio/reference/rooms.yaml", import.meta.url);
-const rooms = ["lounge", "garden", "workshop", "harbour", "tour-map", "tour-depth", "tour-combined"];
+const rooms = ["lounge", "garden", "workshop", "harbour", "tour-map", "tour-depth", "tour-combined", "coastal-steps"];
 const sampleRate = 48_000;
 
 async function loadReferenceScore() {
@@ -14,7 +14,7 @@ async function loadReferenceScore() {
     return score.value;
 }
 
-test("the reference score loads a full-length loop and all seven room scenes", async () => {
+test("the reference score loads a full-length loop and all eight room scenes", async () => {
     const song = await loadReferenceScore();
     const inspection = inspectSong(song);
     assert.equal(inspection.formatVersion, "1.1.0");
@@ -118,7 +118,7 @@ test("each musical cue inserts on the beat and returns to the interrupted note g
     }
 });
 
-test("all seven arrangements render and loop with stereo balance and headroom", async t => {
+test("all eight arrangements render and loop with stereo balance and headroom", async t => {
     const song = await loadReferenceScore();
     const rate = 12_000;
     const { musicalFrames } = inspectSong(song, rate);

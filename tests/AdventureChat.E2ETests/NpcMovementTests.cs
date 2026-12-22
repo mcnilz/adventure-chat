@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Playwright;
 using NUnit.Framework;
 using static AdventureChat.E2ETests.DynamicNavigationTests;
@@ -133,7 +134,13 @@ public class NpcMovementTests
         Assert.That(position.GetProperty("x").GetDouble(), Is.GreaterThan(160));
 
         await editor.SelectOptionAsync("#preview-verb", "talk");
-        await ClickCanvas(editor, position.GetProperty("x").GetDouble(), 265);
+        // Preparing the patrol stop and walking to the talk point precede the actual conversation.
+        var approach = await editor.RunAndWaitForResponseAsync(
+            () => ClickCanvas(editor, position.GetProperty("x").GetDouble(), 265),
+            response => response.Url.Contains("/preview-dialogue"), new() { Timeout = 5000 });
+        Assert.That(approach.Ok, Is.True);
+        var prepared = (await approach.JsonAsync())!.Value.GetProperty("dialogue");
+        Assert.That(prepared.GetProperty("talkPoint").ValueKind, Is.EqualTo(JsonValueKind.Object));
         await Assertions.Expect(editor.Locator("#npc-dialogue-name")).ToHaveTextAsync("Ida");
         await Assertions.Expect(editor.Locator("#npc-dialogue")).ToBeVisibleAsync();
         var livePosition = await live.EvaluateAsync<double>($"({Npc}).position.x");
@@ -182,7 +189,7 @@ public class NpcMovementTests
 
     private static async Task Talk(IPage page)
     {
-        await page.GetByRole(AriaRole.Button, new() { Name = "Spreche mit", Exact = true }).ClickAsync();
+        await page.Locator("#verb-bar [data-verb=talk]").ClickAsync();
         var point = await page.EvaluateAsync<double[]>($"[({Npc}).position.x, ({Npc}).position.y - 52]");
         await DynamicNavigationTests.ClickCanvas(page, point[0], point[1]);
         await Assertions.Expect(page.Locator("#npc-dialogue-name")).ToHaveTextAsync("Ida");

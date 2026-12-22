@@ -60,7 +60,7 @@ Geplant sind optionale Raumangaben für Draufsicht und feste Figurengröße, hor
 | Weltformat | Raumformat | Unterstützung |
 | --- | --- | --- |
 | `1.0.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben |
-| `1.1.0`–`1.16.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
+| `1.1.0`–`1.17.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
 | andere | beliebig | ausdrücklich abgelehnt |
 
 Das Manifest verwendet `formatVersion`, `id`, `name`, `contentVersion`, `startRoom`, `startSpawn` und `roomFormat`. `rooms` und `assets/images` sind paketrelative Verzeichnisse. Dateiname und Raum-ID stimmen überein; Hintergründe sind vollständige PNG-Dateien mit passenden Abmessungen; PNG-Dateien sind auf 64 MiB, ihre dekodierten Bilddaten auf 128 MiB und einzelne YAML-Dateien auf 1 MiB begrenzt. Absolute Pfade, `..` und symbolische Links/Junctions werden abgewiesen. Der Editor schreibt ausschließlich `version: 1`, prüft vorhandene Dateien vor Überschreiben und behält beim normalen Speichern die Manifestversion bei. Schema-Bündel und ihre lokalen Referenzen bleiben nach Veröffentlichung unverändert. Die ursprünglichen Legacy-Dateien und das ursprüngliche Schema bleiben als Referenz erhalten. `1.0.0` ist die erstmalige Veröffentlichung des Weltvertrags, keine Umdeutung des ganzzahligen Raumversionsfeldes; daher ist kein früheres Weltformat umzuversionieren. Weitere Formatänderungen folgen den Regeln im Kompatibilitätsvertrag.
@@ -167,7 +167,7 @@ Nach Erfolg bleiben weiterhin gültige Wege bestehen. Ungültige Wege werden ab 
 
 Die Editorvorschau prüft Wege, Objektaktionen und Ausgänge mit denselben Serverregeln wie das Spiel. Bei einem interaktiven Objekt verwendet „Automatisch“ die Auswahlregel für „Benutzen“. Über die Verbauswahl lässt sich eine konkrete Aktion testen. Die Vorschau verwendet den Raumdraft beim Start und isolierte Objektzustände, die nach einem Raumwechsel erhalten bleiben. Ein Neustart der Vorschau setzt sie auf die Anfangszustände zurück. Synthetisches Beispiel: `tests/Fixtures/navigation`.
 
-Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.16.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
+Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.17.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
 
 ### Sichtbare Objektübergänge ab 1.9.0
 
@@ -305,3 +305,44 @@ Im Weltmanifest kann ein Katalogeintrag die optionalen Felder `speechImage`, `to
 - Unter `npcs[].options[]` aktiviert `gesture: wave` die Geste für den ersten sichtbaren Teil der NPC-Antwort, einschließlich passender bedingter Antwortvarianten dieser Option. Die Figur benötigt dafür ein `waveImage`. Beim Laufen bleibt das Laufbild erhalten. Ohne passendes Blatt bleibt die Sprechblase sichtbar. Raumchat und Führungserläuterungen verwenden Mundphasen. Ein lokaler Systemhinweis verwendet die normale Pose.
 
 Die Welt und die NPC-Antworten werden in YAML konfiguriert. Der Raumeditor kann sie speichern und in seiner isolierten Vorschau abspielen. Spieler- und NPC-Auswahl teilen sich den Katalog, während der Server den Spielereintritt auf spielbare Figuren beschränkt. **1.16.0 ist eine additive Minor-Version**. Die optionalen Felder stehen im eigenen Schema-Bündel und ältere Welten behalten ihre Grafiken und Dialoge.
+
+### Gemeinsames Inventar ab 1.17.0
+
+Das [Raumschema 1.17.0](schemas/world/1.17.0/room.schema.json) erlaubt die folgenden optionalen Angaben. Die Minor-Version erhält die Bedeutung bestehender Felder. Ältere Bündel bleiben unverändert und akzeptieren die neuen Angaben erst nach ausdrücklichem Formatwechsel.
+
+- `interaction.states[].inventoryItem` enthält `id` (1–64 Zeichen aus Buchstaben A–Z, a–z, Ziffern, Unterstrich und Bindestrich), `name` (1–40 Zeichen), `description` (1–100 Zeichen) und `image` (PNG unter `assets/images/`). Die ID ist in der Welt eindeutig und unterscheidet Groß- und Kleinschreibung. Der Gegenstand ist genau dann im Inventar, wenn der Zustand aktiv ist. Das gilt auch für Anfangszustände.
+- `interaction.states[].targetName` überschreibt den Namen in der Aktionszeile für diesen Zustand. So kann aus einem Bootshaken eine leere Halterung werden. Der Text bei **Schau an** bleibt `state.name`.
+- `interaction.actions[].useItem` verweist auf eine vorhandene Gegenstands-ID. Ein Zielobjekt darf je Ausgangszustand und Gegenstand nur eine solche Aktion zur direkten Benutzung anbieten. Der Spieler wählt den Gegenstand und danach das Ziel. Die normalen Regeln für Erreichbarkeit, Revision, Animation und direkte Wirkungen gelten weiter. Bei unpassender Auswahl bleiben die Zustände erhalten. Ohne Wirkung auf die Quelle bleibt das Werkzeug verfügbar.
+- `interaction.actions[].giveToNpc` gibt zu `useItem` die ID einer feststehenden Figur im selben Raum an. Diese Aktion wird über **Gib** am Gesprächspunkt der Figur ausgelöst. Eine Figur mit Wegpunkten, Führung oder Bewegung durch eine Objektreaktion kommt als Empfänger nicht infrage. Eine Übergabe darf keine `actorAnimation` haben. Pro Empfänger und Fund ist ein Zielobjekt mit höchstens einer Übergabe je Ausgangszustand zulässig. Direktes Benutzen bleibt unabhängig möglich.
+- `details` enthält bis zu 64 Hintergrunddetails in Trefferreihenfolge. Jedes Rechteck liegt vollständig im Bild. `x` und `y` sind nichtnegative ganze Raumpixel, `width` und `height` positive ganze Raumpixel. `name` (1–100 Zeichen) erscheint beim Zeigen, `description` (1–200) bei **Schau an**. Unter `replies` sind einzelne Texte (je 1–200 Zeichen) für `take`, `open`, `close`, `pull`, `push` und `use` möglich. Ohne Eintrag antwortet die Figur mit einer kurzen Ablehnung. Bilddetails stammen aus der Raum-YAML und bleiben beim Speichern im Editor erhalten. Sie verwenden weder ein eigenes Bild noch einen Bedienpunkt und verändern keine Zustände.
+
+Beispiel aus [Idas Werkstatt](worlds/reference/rooms/workshop.yaml) und dem [Hafen](worlds/reference/rooms/harbour.yaml), gekürzt auf die gegenüber dem bisherigen Vertrag relevanten Angaben.
+
+```yaml
+# Teil des Zustands taken am Objekt boat-hook
+inventoryItem:
+  id: hook
+  name: Bootshaken
+  description: Mit dem gebogenen Ende kann ich vom Steg aus eine Schlaufe erwischen.
+  image: assets/images/item-hook.png
+targetName: Leere Wandhalter
+
+# Aktionen des Zielobjekts floating-key
+actions:
+  - id: fish
+    name: Benutzen
+    from: afloat
+    to: recovered
+    useItem: hook
+    effects:
+      - { room: workshop, object: boat-hook, state: landed }
+      - { room: lounge, object: captains-chest, state: key-ready }
+
+# Alternative Aktionen am Nebelhorn
+# - { id: patch, name: Benutzen, from: wax-ready, to: patched, useItem: wax }
+# - { id: give-wax, name: Gib, from: wax-ready, to: patched, useItem: wax, giveToNpc: knut }
+```
+
+Der Wechsel von `hanging` nach `taken` erfolgt durch eine gewöhnliche Aktion namens **Nehmen**. Ab 1.17.0 führt die automatische Ersatzwahl für **Benutzen** keine Nehmen-Aktion aus. Frühere Versionen behalten ihre bisherige Bedienung. Die direkte Wirkung `key-ready` an der Truhe stellt im selben Schritt den Schlüssel bereit. Der Haken liegt im Zustand `recovered` am Steg. Wird er von dort wieder aufgenommen und an die Werkstattwand gehängt, bleibt der Schlüssel verfügbar. Die Ausführung eines Effekts startet keine weitere Aktion.
+
+In der isolierten Vorschau stehen verfügbare Gegenstände im Menü **Vorschauverb**. Beim regulären Weltstart gelten wieder die deklarierten Anfangszustände. Inhaltsversion 7.0.0 der Referenzwelt ersetzt bisherige Rätselzustände und führt einen neuen Raum zwischen Talblick und Hafen ein. Alte Lösungsfolgen und Verweise auf entfernte Zustände funktionieren in diesem Inhalt nicht mehr. Das begründet die neue Hauptversion der Welt.
