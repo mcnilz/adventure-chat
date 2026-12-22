@@ -275,6 +275,6 @@ public class GameAudioTests
                 if (!worklet.ok || !license.ok || !(await license.text()).includes('MIT License')) return 'assets missing';
                 return [LIBRARY_VERSION, FORMAT_VERSION, typeof createPlayer].join('/');
             }
-            """), Is.EqualTo("0.3.0/1.1.0/function"));
+            """), Is.EqualTo("0.3.1/1.1.0/function"));
     }
 }
