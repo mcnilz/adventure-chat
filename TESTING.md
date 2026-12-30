@@ -91,3 +91,16 @@ Bei jedem Formatpaket unveränderte ältere Schemas/Teilschemas und Referenzfixt
 - Öffentlicher Weltlader und Editor-API prüfen Formatwechsel, referenzierte Bilder, eindeutige Quellen und Benutzungsaktionen, Speichern und isolierte Vorschau.
 - Echte SignalR-Verbindungen prüfen Raumwechsel, Wiederverbindung, entzogenes Werkzeug bei verzögerter Aktion und atomaren Verbrauch. Der Server nimmt den Bestand aus den Weltzuständen.
 - Chromium prüft neun Verben, Auswahl und Abbruch, Rechtsklick und farbliche Hervorhebung, die eindeutige Aktionszeile, die äußeren Klickflächen des Talblicks, zwei Bildreihen mit Blättern ab neun Funden, Übergabe an Knut, beide Rückgabewege des Hakens, private Antworten an Bilddetails, Inventar anderer Teilnehmer, Spielablauf, Editor und beide Wege zum Hafen. Die Öffentlichkeit der Gegenstände gilt für die eigene Welt. Das Prüfen der Sprechblasen und Pixel ersetzt keine Beurteilung von Humor, Lösbarkeit ohne Anleitung und räumlicher Plausibilität durch Spieler.
+
+## Epic 40 und Tickets 41–61
+
+Am 30.12.2026 hat der Benutzer die öffentlichen Testgrenzen der [Adventure-Planung](.scratch/adventure-chat/issues/40-adventure-epic.md) bestätigt. Die konkreten Fälle stehen in jedem Ticket. Die Bestätigung gilt für die Testplanung. Ausführung und Abnahme folgen je Paket.
+
+| Grenze | Zu beobachtendes Verhalten |
+| --- | --- |
+| Browser und lokaler Editor | Vollständiger Soloweg, getrennte Ansichten, gemeinsame Bedienung, Vorschau ohne Wirkung auf das Spiel, Speichern und erneutes Öffnen |
+| Echte Serverkommandos über SignalR | Trennung der Durchgänge, Wiedereintritt, unzulässige oder veraltete Eingaben und atomare Wirkungen bei gleichzeitiger Bedienung |
+| Öffentliche Lade- und Speicherwege | Paketvalidierung, ungültige Verweise, unveränderte ältere Fixtures, Fortsetzen nach echtem Serverneustart und verständliche Ablehnung unpassender Spielstände |
+| Öffentlicher Audiomixer und Browser | Weltwechsel, Szenenübergang, Überspringen und stummes Spiel ohne Einfluss auf den Fortschritt |
+
+Lesbarkeit, räumliche Verständlichkeit, Rätsellogik, Timing und Klang bleiben Gegenstand manueller Spiel- und Hörproben. Zusätzliche Testgrenzen vor Einsatz abstimmen.

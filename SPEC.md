@@ -119,3 +119,12 @@ Die Referenzwelt zeigt neun Verben in drei Reihen. Auf **Gib**, **Öffne**, **Zi
 Mit **Schau an** lassen sich auch ausgewählte Hintergrunddetails untersuchen. Für einzelne Verben sind eigene Antworten möglich. Sonst genügt eine kurze Ablehnung passend zum Verb. Diese Kommentare bleiben privat und verändern weder den Bestand noch den Raum.
 
 Die Referenzwelt erzählt die Nachtregatta ohne auswendig zu lernende Verbenfolgen. Ein verloren gegangener Schlüssel und ein undichtes Nebelhorn sind die Hindernisse. Die Szene mit dem Vogel und dem Futterkasten entfällt nach Sichtfeedback. Zwei nachvollziehbare Zugänge verbinden den Hafen mit der Taverne. Der Außenweg führt vom Talblick über die Küstentreppe auf den Holzsteg. Die Werkstatt liegt direkt über der beleuchteten Treppe im Hafenhaus. Offene Wege haben ihren Ausgang am Bildrand, auch auf beiden Seiten des Talblicks. Türen sind an ihrer sichtbaren Öffnung anklickbar. Ausgänge und Rückwege bleiben unabhängig vom Rätselstand.
+
+## Eigenständige Adventures in Weltpaketen · Planung 40–61
+
+[Der lokale Epic 40](.scratch/adventure-chat/issues/40-adventure-epic.md) enthält die vollständige Planung. Am 30.12.2026 wurden Aufteilung und Testgrenzen bestätigt. Alle Erweiterungen sind geplant. Die bisherigen Verträge gelten bis zur ausdrücklichen Freigabe und Umsetzung des jeweiligen Pakets.
+
+- Dafür eingerichtete Welten bieten den eigenen Solodurchgang als primären Einstieg an. Jede Aufgabe ist allein lösbar. Getrennte Gruppenpartien bleiben freiwillig. Bestehende Chatwelten behalten ihr bisheriges Verhalten.
+- Autoren können künftig Entdeckungen, raumübergreifende Bedingungen, verzweigte Gespräche, lesbare Dokumente und bedienbare Geräte in eigenen Inhalten beschreiben. Journal und persönliche Hilfen unterstützen die freie Reihenfolge.
+- Handlungsphasen, Animationen, Szenen und weltbezogener Ton begleiten den Fortschritt. Solospieler können speichern, fortsetzen und nach dem Abschluss weiter erkunden.
+- Ein eigenständiges Beispiel prüft das Zusammenspiel ohne externe Geschichte oder fest eingebaute Rätsellösung. Details, Editorumfang und offene Entscheidungen stehen bei den [Einzelpaketen](PLAN.md). Keine allgemeine Skriptsprache oder automatische Aktionsverkettung.

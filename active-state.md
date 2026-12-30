@@ -1,5 +1,5 @@
 # Aktueller Stand
-Revision 111 · 30.12.2026.
+Revision 112 · 30.12.2026.
 
 ## Vorhanden
 - [x] Gespräch in Spezifikation, Architektur, Autorenformat und Tickets überführt.
@@ -32,6 +32,8 @@ Revision 111 · 30.12.2026.
 - [ ] Git-Repository und endgültiger Projektname festgelegt.
 
 ## Aktive Tickets
+
+- **[Epic 40](.scratch/adventure-chat/issues/40-adventure-epic.md) und 41–61 sind draft.** Aufteilung und Testgrenzen am 30.12.2026 ausdrücklich bestätigt und in den lokalen Tracker übernommen. Keine Umsetzungsfreigabe.
 - **Sammelabnahme 34–39.** Am 30.12.2026 bestätigte der Benutzer nach seinem Spieltest die Abnahme aller umgesetzten Tickets mit „Alles umgesetzte“.
 - **[Ticket 39 – Adaptive Musik und Geräusche](.scratch/adventure-chat/issues/39-chipcadence.md) ist done.** ChipCadence auf 0.3.1 aktualisiert (`b3677e4`). Alle 33 WAV-Proben sind bytegleich mit 0.3.0. Restore mit leerem Cache, Typcheck, Clientbuild, 31 Node-Audiotests, 273 Serverfälle und 24 gezielte Chromium-Audiofälle bestanden. Referenzinhalt 6.1.0 und Weltformat 1.16.0 unverändert.
 - **[Ticket 38 – Gehflächen und Randausgänge](.scratch/adventure-chat/issues/38-reference-walkable-areas.md) ist done.** Mit Sol und Terra 36 Ausgänge in 18 Räumen geprüft, 21 Übergänge in zwölf Räumen korrigiert. Commit `005abea`. Referenzwelt 6.0.1, Karten- und Scrollwelt 1.1.1 bei unveränderten Formaten. Typcheck, Clientbuild, 273 Serverprüfungen und alle elf gezielten Chromium-Tests bestanden. Im Debug-Gesamtlauf bestanden 164 von 167 Browserfällen. Die drei Editorfehler traten auch mit dem vorherigen Stand auf und bestanden im Release-Nachtest. Die Prüfkopie auf Port 53816 ist beendet.
@@ -62,7 +64,7 @@ Revision 111 · 30.12.2026.
 - **Ticket 16: done.** Menschlich am 09.11.2026 ausdrücklich abgenommen („Ticket 16 neues design wurde umgesetzt, ist abgenommen“). Native128-Lieferung am 05.11.2026 eingebunden: gelieferte Mara-/Bruno-Sheets bytegleich, Raster 128 x 128 bei Raumhoehe 128, sichtbarer Koerper 125 Pixel; keine Vergroesserung mehr im Renderer. Inhalt 2.0.2, Format 1.4.0 unveraendert. Typcheck/Clientbuild und Vollsuite 234 Tests (0 Warnungen) bestanden; drei gezielte Browserfaelle und pixelgenauer Vergleich aller 40 Richtungs-/Phasenansichten gruen. Beide separaten Subagent-Reviewachsen gegen 382a83f ohne offene Befunde. Lieferquellen und Originale erhalten; Python-Lieferwerkzeug bleibt lokal/unversioniert und wird nicht benoetigt. Die bisher offene menschliche Sichtabnahme ist damit abgeschlossen. Aktuelle Screenshots und Details im Ticket 16; lokaler Commit Integrate native128 reference characters.
 - **Ticket 15: done.** Menschlich am 04.11.2026 nach Start der Testwelt foreground abgenommen („funktioniert“). Implementierungscommit e485525. Am 04.11.2026 mit „ok“ für Umfang, Datenvertrag und Testgrenzen bestätigt und umgesetzt: Vordergrundobjekte mit PNG-Alpha/Tiefenlinie, gemeinsamer Spiel-/Editorrenderer, Objektverwaltung/Upload/Alt-Klick. Format 1.4.0 additive Minor-Erweiterung; alte Schemas/Fixtures und Benutzerbilder unverändert. Typcheck/Build, Vollsuite 230 Tests (0 Warnungen), 14 gezielte Inhaltsfälle und drei Objekt-Browsertests einschließlich Reviewnachträgen erfolgreich. Beide Reviewachsen nach Korrekturen ohne offene Funktions-/Standardsbefunde. Abnahme und Details im Ticket 15.
 - **Ticket 14: `done`.** Menschlich am 04.11.2026 abgenommen („funktioniert“). Name/Figur vor Eintritt, Katalog 1.3.0, gemeinsamer Renderer und Editor umgesetzt. Typcheck/Build, 213 Tests (0 Warnungen), beide Reviewachsen ohne offene Befunde. Implementierungscommit `8761c42`. Details im Ticket 14. Ticket 15 ist done; Ticket 16 ist done.
-- **Reihenfolge:** Tickets 01–39 sind done.
+- **Reihenfolge:** Tickets 01–39 sind done. Ohne offene Blocker folgen 41, 43, 45, 47, 54 und 56.
 - **Benutzerdateien:** gelieferte Lounge-/Garten- und Figurenoriginale unverändert erhalten; Design-Guide-Integrationshinweise aktualisiert. Spielkopien und Tischmasken gesondert in Ticket 16 erzeugt. Alte Referenzwelt aus b3d0b83 unter `tests/Fixtures/reference-v1` bytegetreu erhalten. Benutzer-Arbeitskopie `.scratch/foreground-demo` unangetastet und nicht mitcommittiert.
 - **Ticket 12: `done`.** Benutzer hat am 04.11.2026 ausdrücklich klargestellt: „ticket 12 (scrolling) hatte ich schon abgenommen.“ Abnahme einschließlich dokumentiertem Randsprechblasen-Nachtrag nachgetragen. Implementierungscommits `6dd96c7` und `a046edb`. Horizontale Kamera, Format 1.2.0, Editor und Scrollwelt implementiert; abschließende Nachtrags-Vollsuite 192 Tests, 0 Warnungen; Typcheck/Build, beide Reviewachsen und Diffprüfung bestanden. Details im Ticket 12.
 
@@ -70,7 +72,9 @@ Revision 111 · 30.12.2026.
 - Ticket 10 ist `done`, ausdrücklich am 04.11.2026 abgenommen („abegnommen“), Implementierungscommit `28e3b7f`. Tickets 01–09 bleiben `done`.
 
 ## Nächste Aktion
-Alle Tickets sind abgenommen. Die Reviewpunkte aus [Ticket 09](.scratch/adventure-chat/issues/09-world-packages.md#klärung-der-reviewpunkte--30122026) sind geklärt. Bei der Weltvalidierung ist das vollständige Neuladen pro Raum entfallen. Der bestehende lokale PNG-Hintergrundupload gehört zum Autorenmodus. Uploads durch Spieler und Uploads vollständiger Weltpakete sind ausgeschlossen.
+Bei einem Umsetzungswunsch zuerst [Ticket 41](.scratch/adventure-chat/issues/41-solo.md) vorschlagen. Zuordnung, Lebensdauer und Verhalten bei mehreren Tabs sind offen. Die Testgrenzen stehen fest. Vor der Implementierung die Paketfreigabe abwarten.
+
+Die Reviewpunkte aus [Ticket 09](.scratch/adventure-chat/issues/09-world-packages.md#klärung-der-reviewpunkte--30122026) sind geklärt. Bei der Weltvalidierung ist das vollständige Neuladen pro Raum entfallen. Der bestehende lokale PNG-Hintergrundupload gehört zum Autorenmodus. Uploads durch Spieler und Uploads vollständiger Weltpakete sind ausgeschlossen.
 
 Lokaler Abnahmeeditor unter http://127.0.0.1:54235/editor.html?worldId=reference bleibt als bisherige Abnahmeumgebung dokumentiert (zuletzt protokollierter PID 71432; Programmkopie und Weltpfad im Ticket); für Ticket 20 weder neu gestartet noch erneut auf Erreichbarkeit geprüft. Gespeicherte Benutzeränderungen in dieser Kopie erhalten; .scratch/foreground-demo unangetastet.
 
@@ -78,6 +82,7 @@ Lokaler Abnahmeeditor unter http://127.0.0.1:54235/editor.html?worldId=reference
 Privater Testbetrieb, ca. zehn Personen, Desktop-Mausbedienung; keine kollidierenden Figuren; Reconnect als frischer Eintritt.
 
 ## Checks
+- Planung 40–61, 30.12.2026. Nummerierung, Pflichtfelder, 21 bestätigte Testgrenzen-Abschnitte, direkte Blocker, Übereinstimmung mit PLAN.md und 127 lokale Verweise geprüft. Ausschließlich Markdown im Hauptprojekt. Keine Produktänderung und kein Funktionslauf.
 - Planung 24–32, 19.11.2026. Pflichtfelder, Status, Nummerierung, lokale Markdown-Verweise, Abhängigkeiten und Diff geprüft. Funktionstickets auf motivunabhängigen Umfang und eigene Referenzbeispiele geprüft. Reine Planungsdokumentation, keine Produktänderung oder Funktionssuite.
 - Planung 20–23, 10.11.: eigener Abgleich gegen bestätigten Gesprächsumfang, Tracker-/Domainregeln, SPEC und Formatvertrag; Markdown-Verweise, Pflichtfelder, Nummerierung, Status/Blocker und reinen Dokumentationsdiff geprüft. Keine Produktdateien, Schemas/Teilschemas, Fixtures, Welten, Bilder, Abhängigkeiten oder Server geändert; keine Funktionssuite für den Planungsdiff ausgeführt. Kein Commit, keine Subagenten und keine implizite Abnahme. Offene technische Entscheidungen in den jeweiligen draft-Tickets.
 - Ticket 19, 09.11.: Typcheck/Clientbuild, 21 gezielte Serverfälle und drei neue Browserfälle grün. Nach Beet-/Spawnkorrektur abschließende Vollsuite 282 bestanden (0 Warnungen, 325.4s). Generatorgrenze isoliert geprüft; Wiederherstellung 13 PNGs bytegleich; 109 geschützte Dateien unverändert, 13 Generierungsoriginale/5 Spielkopien per Hash und 56 Vorschauverweise geprüft. Aktuelle elf Spiel-/Editor-/Posenaufnahmen gesichert und gesichtet. Eigener Funktions-/Standardsreview und Diffprüfung ohne offene technische Befunde. Grenzen im Ticket; keine neuen Abhängigkeiten oder Formatänderungen. Menschliche Endabnahme am 20.11.2026 erfolgt.
