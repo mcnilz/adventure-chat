@@ -133,7 +133,9 @@ Zum Prüfen der Verdeckung hinter den großen Tisch laufen: Lounge ungefähr (33
 
 Lounge und Garten verwenden 640 × 360 Pixel und 128 Pixel hohe Figurenrahmen. Die Werkstatt zeigt die Figuren aus größerer Entfernung mit 64 Pixeln Rahmenhöhe. Alle vier spielbaren Figuren starten mit einem Schritt und stellen beim Anhalten die Füße nebeneinander. In der Kartenansicht verwenden sie eigene Bilder aus der Vogelperspektive.
 
-Die Referenzwelt hat die Inhaltsversion 7.0.0 und nutzt das Weltformat 1.17.0. Die gelieferten Figuren- und Raumoriginale bleiben erhalten. [Bildherkunft und Bearbeitungen](worlds/reference/ART-PROVENANCE.md) beschreiben die verwendeten Spielgrafiken und die Unterschiede zum ursprünglichen [Design Guide](worlds/reference/design-guide/index.html).
+Die Referenzwelt hat die Inhaltsversion 7.1.0 und nutzt das Weltformat 1.19.0. Die gelieferten Figuren- und Raumoriginale bleiben erhalten. [Bildherkunft und Bearbeitungen](worlds/reference/ART-PROVENANCE.md) beschreiben die verwendeten Spielgrafiken und die Unterschiede zum ursprünglichen [Design Guide](worlds/reference/design-guide/index.html).
+
+**Erkenntnisse ab Weltformat 1.19.0.** Untersucht die Pendeluhr in der Lounge mit **Schau an** oder per Rechtsklick. Beim zweiten Blick erkennt auch eine andere Person im selben Durchgang den Takt wieder. Im Editor unter **Bilddetails** lässt sich mit **Erkenntnis festhalten** eine ID mit Folgetext eintragen. Jede Vorschau beginnt ohne Vorwissen.
 
 Bei konfigurierten Weltpaketen erscheint im Spiel und im lokalen Editor zuerst die Weltwahl, auch bei nur einer Welt. Im Spiel führt „Zur Weltwahl“ aus der Sitzung zurück; anschließend lässt sich eine andere Welt betreten. Nach einem Verbindungsabbruch erfolgt der frische Eintritt in die zuletzt gewählte Welt am Start-Spawn. Ist diese Welt nicht mehr verfügbar, erscheint die Auswahl erneut. Bei Verbindungsverlust werden in diesem Modus keine lokalen Ersatzbewegungen berechnet.
 

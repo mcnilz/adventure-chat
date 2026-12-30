@@ -132,3 +132,7 @@ Die Referenzwelt erzählt die Nachtregatta ohne auswendig zu lernende Verbenfolg
 ### Freigegebener Umfang von Ticket 41
 
 Ein Paket kann Solospiele anbieten und den Einstieg voreinstellen. Die bisherige gemeinsame Partie bleibt wählbar. Jede Solopartie trennt Teilnahme, Chat, Bewegung, NPC-Aktivität, Inventar und Objektzustände. Beim Wiederbeitritt innerhalb von 30 Minuten nach Trennung gilt der Start-Spawn mit dem erhaltenen Fortschritt. Der Tab muss den zugehörigen Nachweis vorlegen. Weder eine Durchgangs-ID allein noch die Kopie eines laufenden Tabs dürfen die aktive Verbindung übernehmen. Die Zuordnung ist flüchtig. Getrennte Gruppen, Einladungen und dauerhaftes Speichern folgen in eigenen Tickets.
+
+### Umfang von Ticket 43
+
+Autoren können einem Bilddetail eine benannte Erkenntnis und einen Folgetext zuordnen. Beim ersten ausdrücklichen **Schau an** erscheint die Beschreibung. Jede spätere Untersuchung derselben Erkenntnis im Durchgang liefert den jeweiligen Folgetext, auch nach einem Raumwechsel und für andere Teilnehmer. Nur die untersuchende Person sieht die Antwort. Vorbeilaufen, Zeigen und andere Verben lassen den Fortschritt unverändert. Bilddetails ohne Zuordnung behalten ihr Verhalten. Autoren können ihre Angaben im Editor prüfen, speichern, wieder öffnen und in einer getrennten Vorschau ausprobieren.

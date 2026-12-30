@@ -13,8 +13,8 @@ public class ReferenceTourArtTests
     public void ReferenceWorld_UsesPublishedNavigationFormatAndRevisedContentVersion()
     {
         var world = LoadWorld();
-        Assert.That(world.FormatVersion, Is.EqualTo("1.17.0"));
-        Assert.That(world.ContentVersion, Is.EqualTo("7.0.0"));
+        Assert.That(world.FormatVersion, Is.EqualTo("1.19.0"));
+        Assert.That(world.ContentVersion, Is.EqualTo("7.1.0"));
         Assert.That(world.Characters.Where(c => !c.NpcOnly).Select(c => c.Id),
             Is.EqualTo(new[] { "mara", "bruno", "tilda", "joris" }));
         Assert.That(world.Characters.Where(c => c.NpcOnly).Select(c => c.Id),

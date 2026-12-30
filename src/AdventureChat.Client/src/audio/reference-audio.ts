@@ -61,7 +61,7 @@ const actions: Record<string, Record<string, Accent>> = {
 };
 
 export function referenceAudio(world?: WorldSummary): Soundtrack | undefined {
-  if (world?.id !== 'reference' || !['6.0.1', '6.1.0', '7.0.0'].includes(world.contentVersion)) return undefined;
+  if (world?.id !== 'reference' || !['6.0.1', '6.1.0', '7.0.0', '7.1.0'].includes(world.contentVersion)) return undefined;
   const environment = world.contentVersion === '6.0.1' ? undefined : soundscape;
   return {
     assets: '/js/audio-assets/reference/',

@@ -125,7 +125,11 @@ Der Server leitet das gemeinsame Inventar unter derselben Sperre wie die Objekta
 
 Bei einer Übergabe benennt die Aktion eine feststehende Figur im Raum. Der Server prüft die Entfernung zu ihrem Gesprächspunkt. Die normale Benutzung des Gegenstands am Objekt und die Übergabe an die Figur können denselben Zielzustand erreichen. Ein zurückgelegtes Werkzeug ist erneut am Fundort verfügbar.
 
-Die Rechtecke für Bilddetails liefern Texte für Spiel und Vorschau. Die Antwort entsteht lokal. Es gibt dafür weder eine Objektaktion noch einen Eintrag in der Raumrevision.
+Die Rechtecke für Bilddetails liefern Texte für Spiel und Vorschau. Ohne Erkenntnis entsteht die Antwort lokal. Es gibt dafür weder eine Objektaktion noch einen Eintrag in der Raumrevision.
+
+## Erkenntnisse ab Weltformat 1.19.0
+
+Für **Schau an** mit `discovery` ruft der Client `ExamineDetail` mit Raum und Erkenntnis-ID auf. Der Sitzungsmanager des Durchgangs prüft unter derselben Sperre wie beim Raumwechsel die Teilnahme, den aktuellen Raum und das dort definierte Ziel. Das Einfügen in die Menge der bekannten IDs entscheidet, ob die anfragende Person den Erst- oder Folgetext erhält. Die Antwort geht allein an diese Verbindung. Das Speichern eines Raums setzt die Erkenntnisse zusammen mit dem übrigen Spielfortschritt zurück. Die Editorvorschau führt pro Start eine eigene leere Menge.
 
 Spiel und Editorvorschau lösen mit [targetsAt](src/AdventureChat.Client/src/input/interaction-hit.ts) aus einem sichtbaren Objektpixel, der Figurentiefe, den aktuellen Ausgängen und den Bilddetails die Ziele für ein Verb auf. Die Vorschau gibt ihre eigenen offenen Ausgänge mit. Das Spiel prüft Haupt- und Rechtsklick mit demselben Treffer je Mausposition. Das erhält bei beweglichen Objekten die Reihenfolge im Bild. Die Gesprächsfigur mit dem vordersten Fußpunkt lässt sich in einem Durchlauf bestimmen.
 

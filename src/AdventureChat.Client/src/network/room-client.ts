@@ -182,6 +182,16 @@ export class RoomNetworkClient {
     catch (error) { return { success: false, error: String(error) }; }
   }
 
+  public async examineDetail(roomId: string, discoveryId: string): Promise<string> {
+    if (!this.hubConnection || this.connectionStatus !== 'connected') return 'Nicht verbunden.';
+    try {
+      const reply = await this.hubConnection.invoke<string | null>('ExamineDetail', roomId, discoveryId);
+      return reply ?? 'Das kann ich hier nicht untersuchen.';
+    } catch {
+      return 'Die Untersuchung ist fehlgeschlagen.';
+    }
+  }
+
   public async cancelObjectApproach(): Promise<void> {
     if (!this.hubConnection || this.connectionStatus !== 'connected') return;
     try { await this.hubConnection.invoke('CancelObjectApproach'); }

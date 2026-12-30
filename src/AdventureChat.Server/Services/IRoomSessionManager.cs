@@ -33,5 +33,6 @@ public interface IRoomSessionManager
     void EndNpcDialogue(string connectionId, string approachId);
     void CancelNpcTour(string connectionId);
     void CancelObjectApproach(string connectionId);
+    string? ExamineDetail(string connectionId, string roomId, string discoveryId);
     SaveRoomResult SaveRoomAndReset(Func<SaveRoomResult> save);
 }

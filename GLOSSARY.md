@@ -69,16 +69,16 @@
 
 **Übergabe** bezeichnet eine Aktion mit einem Fund am Gesprächspunkt einer feststehenden Figur. Sie wirkt auf das konfigurierte Objekt.
 
-**Bilddetail** bezeichnet einen Bereich im Hintergrund mit privater Beschreibung und optionalen Antworten auf einzelne Verben. Er hat keinen Spielzustand.
+**Bilddetail** bezeichnet einen Bereich im Hintergrund mit privater Beschreibung und optionalen Antworten auf einzelne Verben. Nur mit ausdrücklich zugeordneter Erkenntnis verändert seine Untersuchung den Fortschritt.
 
 ## Begriffe für eigenständige Adventures (40–61)
 
 **Spieldurchgang** bezeichnet den Fortschritt einer einzelnen Person oder Gruppe innerhalb einer Welt. Mehrere Durchgänge derselben Welt sind voneinander getrennt. Der Durchgang kann über eine einzelne Teilnahme hinaus bestehen.
 
-### Geplante Erweiterungen nach Ticket 41
+**Erkenntnis** ist eine benannte Entdeckung im Durchgang. Beim ersten Untersuchen eines zugeordneten Bilddetails lernen alle Teilnehmer sie kennen. Sie bleibt unabhängig vom Inventar und vom aktuellen Raum erhalten.
+
+### Geplante Erweiterungen
 
 **Spielstand** ist der gespeicherte, wiederherstellbare Stand eines Durchgangs. Die Planung sieht dauerhaftes Speichern zunächst für Solospiele vor.
-
-**Erkenntnis** ist eine benannte Entdeckung im Durchgang. Sie kann nach Abgabe eines Gegenstands erhalten bleiben.
 
 **Phase** ist die vom Handlungsfortschritt abhängige Fassung der Spielumgebung.

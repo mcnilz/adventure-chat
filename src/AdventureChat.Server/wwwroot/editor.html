@@ -36,7 +36,7 @@
       <label for="world-format">Weltformat</label>
       <select id="world-format" disabled></select>
       <label for="world-play-mode">Spieleinstieg</label>
-      <select id="world-play-mode" title="Einstieg für Weltformat 1.18.0" disabled>
+      <select id="world-play-mode" title="Einstieg ab Weltformat 1.18.0" disabled>
         <option value="">Nur gemeinsam (Standard)</option>
         <option value="shared">Gemeinsam vorauswählen</option>
         <option value="solo">Solo vorauswählen</option>
@@ -232,6 +232,13 @@
           </div>
 <fieldset><legend>Tiefenskalierung</legend><label><input id="input-depth-enabled" type="checkbox"> Aktiv</label><label>Hinten: Raum-Y<input id="input-depth-back-y" type="number" step="any" value="120"></label><label>Faktor hinten<input id="input-depth-back-factor" type="number" step="any" value="0.5"></label><label>Vorne: Raum-Y<input id="input-depth-front-y" type="number" step="any" value="320"></label><label>Faktor vorne<input id="input-depth-front-factor" type="number" step="any" value="1"></label><p>Hinten liegt über vorne. Faktoren: 0,25–2. Vorschau starten und an verschiedene Stellen klicken.</p></fieldset>
 
+        </section>
+
+        <section id="room-details" class="sidebar-section object-panel" hidden>
+          <h3>Bilddetails</h3>
+          <p>Der Bereich beginnt links oben bei X und Y. Mit „Schau an“ merkt sich der Durchgang eine zugeordnete Erkenntnis. Die Vorschau beginnt jedes Mal ohne Erkenntnisse.</p>
+          <div class="interaction-panel"></div>
+          <p role="alert" hidden></p>
         </section>
 
         <!-- Schema & YAML Note -->

@@ -17,10 +17,11 @@ internal static class EditorFormatUpgrade
     public const string SpeechAnimationTarget = "1.16.0";
     public const string InventoryTarget = "1.17.0";
     public const string PlayModeTarget = "1.18.0";
+    public const string DiscoveryTarget = "1.19.0";
 
     public static bool CanUpgrade(string source, string target) =>
         target is Target or TransitionTarget or ActorAnimationTarget or NpcTarget or DialogueConditionsTarget or NpcWaypointsTarget
-            or NpcTourTarget or NpcReactionTarget or SpeechAnimationTarget or InventoryTarget or PlayModeTarget
+            or NpcTourTarget or NpcReactionTarget or SpeechAnimationTarget or InventoryTarget or PlayModeTarget or DiscoveryTarget
         && Version.Parse(source) < Version.Parse(target);
 
     public static void Save(WorldPackage world, string sourceVersion, string targetVersion, string roomFile, RoomYamlDto room,

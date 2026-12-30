@@ -1,4 +1,4 @@
-import type { RoomDefinition } from '../../types.js';
+import type { RoomDefinition, RoomDetail } from '../../types.js';
 import { deleteSelected, editSelected } from './editor-entities.js';
 import { EditorGeometry } from './editor-geometry.js';
 import { applyRoomProperties, clampPosition, createRoomObject, validRoomObject } from './editor-room-properties.js';
@@ -48,6 +48,12 @@ export class EditorState {
 
   public isDirty(): boolean {
     return this.dirty;
+  }
+
+  public setDetails(details: readonly RoomDetail[]): void {
+    if (details.length) this.currentRoom.details = [...details];
+    else delete this.currentRoom.details;
+    this.changed();
   }
 
   public getEditVersion(): string {

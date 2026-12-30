@@ -15,6 +15,7 @@ public partial class RoomSessionManager : IRoomSessionManager
     private readonly object _lock = new();
     private readonly ObjectInteractionRuntime _interactions;
     private readonly ObjectNavigation _navigation;
+    private readonly HashSet<string> _discoveries = new(StringComparer.Ordinal);
     private readonly string? _soloStartRoom;
 
     private const int MaxChatHistoryPerRoom = 50;
@@ -186,6 +187,7 @@ public partial class RoomSessionManager : IRoomSessionManager
             foreach (var guide in _returningGuides.Values.ToArray())
                 FinishGuideReturn(guide);
             _interactions.Reset();
+            _discoveries.Clear();
             _npcPatrols.Clear();
             _npcApproaches.Clear();
             _npcBroadcasts.Clear();
@@ -196,6 +198,21 @@ public partial class RoomSessionManager : IRoomSessionManager
                 player.AnimationApproach = null;
             }
             return result;
+        }
+    }
+
+    public string? ExamineDetail(string connectionId, string roomId, string discoveryId)
+    {
+        lock (_lock)
+        {
+            if (!_sessionsByConnection.TryGetValue(connectionId, out var player) ||
+                player.RoomId != roomId || TourControlsPlayer(connectionId)) return null;
+
+            var detail = _roomService.GetRoom(player.RoomId)?.Details?
+                .FirstOrDefault(candidate => candidate.Discovery?.Id == discoveryId);
+            if (detail?.Discovery is not { } discovery) return null;
+
+            return _discoveries.Add(discovery.Id) ? detail.Description : discovery.KnownDescription;
         }
     }
 

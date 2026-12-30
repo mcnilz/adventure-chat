@@ -8,6 +8,47 @@ public class WorldPackageValidationTests
 {
     private string _root = null!;
 
+    [Test]
+    public void Discovery_RequiresExplicitUpgradeAndCanBeRecognisedInAnotherRoom()
+    {
+        Replace("world.yaml", "formatVersion: 1.0.0", "formatVersion: 1.18.0");
+        const string detail = "\ndetails:\n  - x: 10\n    y: 10\n    width: 15\n    height: 15\n    name: Zeichen\n    description: Ein Stern.\n";
+        var lounge = Path.Combine(_root, "rooms/lounge.yaml");
+        File.AppendAllText(lounge, detail);
+        var before = WorldPackage.Load(_root).LoadRooms().Single(room => room.Id == "lounge").Details!.Single();
+        Assert.That(before.Discovery, Is.Null);
+        const string discovery = "    discovery: { id: stern, knownDescription: Das Zeichen der Lotsen. }\n";
+        File.AppendAllText(lounge, discovery);
+        Assert.Throws<InvalidOperationException>(() => WorldPackage.Load(_root).LoadRooms());
+
+        Replace("world.yaml", "formatVersion: 1.18.0", "formatVersion: 1.19.0");
+        File.AppendAllText(Path.Combine(_root, "rooms/garden.yaml"), detail + discovery);
+        var details = WorldPackage.Load(_root).LoadRooms().Select(room => room.Details!.Single()).ToList();
+        Assert.That(details.Select(entry => entry.Discovery!.Id), Is.EqualTo(new[] { "stern", "stern" }));
+        Assert.That(details.Select(entry => entry.Discovery!.KnownDescription), Is.All.EqualTo("Das Zeichen der Lotsen."));
+    }
+
+    [TestCase("null")]
+    [TestCase("{ id: stern }")]
+    [TestCase("{ knownDescription: Bekannt }")]
+    [TestCase("{ id: 'a b', knownDescription: Bekannt }")]
+    [TestCase("{ id: stern, knownDescription: '  ' }")]
+    [TestCase("{ id: stern, knownDescription: ' Ein Stern. ' }")]
+    [TestCase("{ id: stern, knownDescription: Bekannt, action: open }")]
+    [TestCase("{ id: anker, knownDescription: Bekannt }")]
+    public void Discovery_RejectsInvalidOrAmbiguousDefinitions(string discovery)
+    {
+        Replace("world.yaml", "formatVersion: 1.0.0", "formatVersion: 1.19.0");
+        File.AppendAllText(Path.Combine(_root, "rooms/lounge.yaml"), $$"""
+
+            details:
+              - { x: 10, y: 10, width: 15, height: 15, name: Anker, description: Ein Anker., discovery: { id: anker, knownDescription: Der alte Anker. } }
+              - { x: 35, y: 10, width: 15, height: 15, name: Zeichen, description: Ein Stern., discovery: {{discovery}} }
+            """);
+        var error = Assert.Throws<InvalidOperationException>(() => WorldPackage.Load(_root).LoadRooms());
+        Assert.That(error!.Message, Does.Contain("details"));
+    }
+
     [TestCase("solo")]
     [TestCase("shared")]
     public void PlayMode_IsOptionalAndRequiresTheNewManifest(string mode)

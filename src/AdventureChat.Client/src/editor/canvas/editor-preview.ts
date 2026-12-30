@@ -35,6 +35,7 @@ export class EditorPreview {
   private isRunning = false;
   private requestRevision = 0;
   private objectStates: ReadonlyArray<PreviewObjectStates> = [];
+  private readonly discoveries = new Set<string>();
   private room: RoomView | null = null;
   private draft: RoomView | null = null;
   private supportsInventory = false;
@@ -80,6 +81,7 @@ export class EditorPreview {
   }
 
   public start(roomDef: RoomDefinition, draft: RoomView, targetFormat?: string, supportsInventory = false): void {
+    this.discoveries.clear();
     this.isRunning = true;
     this.room = this.draft = structuredClone(draft);
     this.targetFormat = targetFormat;
@@ -163,7 +165,10 @@ export class EditorPreview {
     const target = hit.forVerb(verb || 'use');
     const stateOf = (id: string) => this.currentStates().find(state => state.objectId === id)?.stateId;
     if (verb === 'look') {
-      this.tell(describeObservation(target, stateOf));
+      const discovery = target?.kind === 'detail' ? target.detail.discovery : null;
+      this.tell(discovery && this.discoveries.has(discovery.id)
+        ? discovery.knownDescription : describeObservation(target, stateOf));
+      if (discovery) this.discoveries.add(discovery.id);
       return;
     }
     if (target?.kind === 'detail' && verb !== 'walk') {

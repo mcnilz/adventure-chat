@@ -143,9 +143,14 @@ export class PlayerInteractions {
           const object = gift.object;
           await this.objectActionFlow.start(state.room.id, object, gift.actionId, state.objectStates.get(object.id), item);
         },
-        onLook: target => {
-          this.speakLocally(describeObservation(target, id => state.objectStates.get(id)), true);
+        onLook: async target => {
           this.selectVerb('walk');
+          const discovery = target?.kind === 'detail' && target.detail.discovery;
+          const token = this.objectWalkToken;
+          const message = discovery
+            ? await network.examineDetail(state.room.id, discovery.id)
+            : describeObservation(target, id => state.objectStates.get(id));
+          if (token === this.objectWalkToken) this.speakLocally(message, true);
         },
         onDetail: (detail, verb) => {
           const message = detailReply(detail, verb, this.selectedItem);

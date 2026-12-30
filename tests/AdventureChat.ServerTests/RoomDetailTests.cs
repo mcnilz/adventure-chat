@@ -10,8 +10,9 @@ namespace AdventureChat.ServerTests;
 
 public class RoomDetailTests
 {
-    [Test]
-    public async Task EditorUpgradePreservesDetailsInYamlPublishedRoomAndPreview()
+    [TestCase("1.17.0")]
+    [TestCase("1.19.0")]
+    public async Task EditorUpgradePreservesDetailsInYamlPublishedRoomAndPreview(string target)
     {
         var root = Path.Combine(Path.GetTempPath(), $"room-details-{Guid.NewGuid():N}");
         try
@@ -33,18 +34,20 @@ public class RoomDetailTests
             client.DefaultRequestHeaders.Add("X-Author-Token", status.GetProperty("token").GetString());
             var draft = (await client.GetFromJsonAsync<RoomYamlDto>(editorUrl))!;
             var original = await client.GetFromJsonAsync<JsonElement>(contentUrl);
+            var discovery = target == "1.19.0" ? new RoomDiscovery("071", "Der Griff gehörte zum Salzlager.") : null;
             draft.Details =
             [
                 new(605, 0, 35, 40, "Fenster", "Salz hängt in den Ecken.", new() { ["take"] = "Dafür ist es zu fest verbaut." }),
-                new(612, 4, 10, 10, "Griff", "Der Griff ist blank gerieben.")
+                new(612, 4, 10, 10, "Griff", "Der Griff ist blank gerieben.", Discovery: discovery)
             ];
             using var legacySave = await client.PostAsJsonAsync(editorUrl, draft);
             Assert.That(legacySave.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
 
-            using var save = await client.PostAsJsonAsync(editorUrl + "?upgradeFrom=1.6.0&targetFormat=1.17.0", draft);
+            using var save = await client.PostAsJsonAsync(editorUrl + "?upgradeFrom=1.6.0&targetFormat=" + target, draft);
             Assert.That(save.StatusCode, Is.EqualTo(HttpStatusCode.OK), await save.Content.ReadAsStringAsync());
             var persisted = WorldPackage.Load(root).LoadRooms().Single(room => room.Id == "hall");
             Assert.That(persisted.Details!.Select(detail => detail.Name), Is.EqualTo(new[] { "Fenster", "Griff" }));
+            Assert.That(persisted.Details![1].Discovery, Is.EqualTo(discovery));
             var published = await client.GetFromJsonAsync<JsonElement>(contentUrl);
             Assert.That(published.GetProperty("geometry").GetRawText(), Is.EqualTo(original.GetProperty("geometry").GetRawText()));
             Assert.That(published.GetProperty("objects").GetRawText(), Is.EqualTo(original.GetProperty("objects").GetRawText()));

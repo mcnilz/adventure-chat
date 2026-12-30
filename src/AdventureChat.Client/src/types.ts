@@ -217,6 +217,7 @@ export interface DepthScale {
 }
 
 export interface RoomDetail {
+  readonly discovery?: { readonly id: string; readonly knownDescription: string } | null;
   readonly x: number; readonly y: number; readonly width: number; readonly height: number;
   readonly name: string; readonly description: string;
   readonly replies?: Readonly<Partial<Record<'take' | 'open' | 'close' | 'push' | 'pull' | 'use', string>>> | null;

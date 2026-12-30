@@ -1,4 +1,5 @@
 import { EditorObjects } from './ui/editor-objects.js';
+import { EditorDetails } from './ui/editor-details.js';
 import { applyObjectAppearances } from '../state/object-appearance.js';
 import { blocksExit } from './core/editor-interaction-references.js';
 import { roomWithSelectedAppearance } from './core/editor-state-view.js';
@@ -26,6 +27,7 @@ export interface EditorElements extends ToolbarElements, SidebarFormElements, In
 
 export class EditorApp {
   private readonly objectPanel: EditorObjects;
+  private readonly details: EditorDetails;
   private readonly format: EditorFormat;
   private readonly camera: EditorCamera;
   private readonly state: EditorState;
@@ -51,6 +53,7 @@ export class EditorApp {
     this.state = new EditorState();
     this.format = new EditorFormat(() => {
       this.objectPanel.update(this.format.supportsInventory());
+      this.details.update(this.format.supportsDiscoveries());
       this.form.setUnsaved(this.hasUnsavedChanges());
     });
     canvas.addEventListener("object-loaded", () => this.render());
@@ -134,6 +137,7 @@ export class EditorApp {
     });
 
     this.objectPanel = new EditorObjects(this.state, () => this.syncStateAndRender(), (m) => this.setStatus(m, "error"));
+    this.details = new EditorDetails(this.state, () => this.syncStateAndRender());
     this.syncAllViews();
     this.form.clearValidationErrors();
     this.render();
@@ -248,6 +252,7 @@ export class EditorApp {
 
   public async saveRoom(): Promise<boolean> {
     if (this.saving) return false;
+    if (!this.details.validate()) return false;
     if (!this.form.validateDimensions() || !this.objectPanel.interactions.validateFields()) return false;
     this.state.updateProperties(this.form.readEdit());
     this.form.setUnsaved(this.hasUnsavedChanges());
@@ -296,6 +301,7 @@ export class EditorApp {
   }
 
   public async validateRoom(): Promise<boolean> {
+    if (!this.details.validate()) return false;
     if (!this.form.validateDimensions() || !this.objectPanel.interactions.validateFields()) return false;
     this.state.updateProperties(this.form.readEdit());
     this.form.setUnsaved(this.hasUnsavedChanges());
@@ -323,6 +329,7 @@ export class EditorApp {
   }
 
   public async validateWorld(): Promise<boolean> {
+    if (!this.details.validate()) return false;
     this.form.clearValidationErrors();
     this.setStatus('Validiere alle Räume und Übergänge der Welt...', 'info');
 
@@ -346,6 +353,7 @@ export class EditorApp {
 
   public toggleMode(): void {
     if (this.mode === 'edit') {
+      if (!this.details.validate()) return;
       this.mode = 'preview';
       this.camera.configure(this.state.toRoomDefinition(), true);
       this.toolbar.updateModeButton('preview');
@@ -436,6 +444,7 @@ export class EditorApp {
   }
 
   private syncAllViews(): void {
+    this.details.update(this.format.supportsDiscoveries(), true);
     const room = this.state.getRoom();
     this.form.updateFromRoom(room, this.hasUnsavedChanges());
     this.editorRenderer.setBackground(EditorApi.backgroundUrl(room.background));

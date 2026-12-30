@@ -11,6 +11,9 @@ details:
     width: 37
     height: 77
     description: Das Pendel tickt im Takt der Wellen. Oder umgekehrt.
+    discovery:
+      id: wellentakt
+      knownDescription: Da ist er wieder, der Takt der Wellen. Bei jedem vierten Schlag knarrt die Diele.
     replies:
       take: Bis ich die abgehängt habe, ist die Regatta vorbei.
 spawns:

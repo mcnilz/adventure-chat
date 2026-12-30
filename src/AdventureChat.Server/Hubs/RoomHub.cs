@@ -147,6 +147,9 @@ public class RoomHub : Hub
         return new ObjectActionResultDto(result.Success, result.Error, result.ErrorCode, result.Pending);
     }
 
+    public string? ExamineDetail(string roomId, string discoveryId) =>
+        Sessions.ExamineDetail(Context.ConnectionId, roomId, discoveryId);
+
     public void CancelObjectApproach() => Sessions.CancelObjectApproach(Context.ConnectionId);
 
     public NpcDialogueResult RequestNpcDialogue(NpcDialogueRequest request) =>
