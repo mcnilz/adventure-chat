@@ -6,6 +6,8 @@ import type { RoomObjectDto, RoomView } from '../core/editor-types.js';
 import { editNpcReaction, editObjectAction } from './editor-action-fields.js';
 import { editActorAnimation } from './editor-actor-animation-fields.js';
 import { editRequirements } from './editor-requirements.js';
+import type { EditorFormat } from './editor-format.js';
+import { documentProblem } from './editor-document.js';
 import { editObjectState, unusedId } from './editor-state-fields.js';
 import { editObjectTransitions } from './editor-transition-fields.js';
 import { InteractionFields, updateInteractionForm } from './interaction-fields.js';
@@ -20,6 +22,7 @@ export class EditorInteractions {
   private stateId = '';
   private supportsInventory = false;
   private supportsRequirements = false;
+  private supportsDocuments = false;
   private details: RoomView['details'];
   private actionIndex = 0;
 
@@ -43,14 +46,18 @@ export class EditorInteractions {
     return this.object?.interaction?.states.find(state => state.id === this.stateId);
   }
 
-  public update(object: RoomObjectDto | undefined, supportsInventory: boolean, supportsRequirements: boolean): void {
+  public update(object: RoomObjectDto | undefined, format: EditorFormat): void {
+    const supportsInventory = format.supportsInventory();
+    const supportsRequirements = format.supportsRequirements();
+    const supportsDocuments = format.supportsDocuments();
     const room = this.state.getRoom();
     const exits = JSON.stringify(room.exits ?? []);
     if (this.object === object && this.roomId === room.id && this.exitIds === exits
       && this.supportsInventory === supportsInventory && this.supportsRequirements === supportsRequirements
-      && this.details === room.details) return;
+      && this.supportsDocuments === supportsDocuments && this.details === room.details) return;
     this.supportsInventory = supportsInventory;
     this.supportsRequirements = supportsRequirements;
+    this.supportsDocuments = supportsDocuments;
     this.details = room.details;
     if (this.object?.id !== object?.id || this.roomId !== room.id) {
       this.stateId = object?.interaction?.initialState ?? '';
@@ -118,6 +125,14 @@ export class EditorInteractions {
   }
 
   public validateFields(): boolean {
+    const item = this.activeAppearance()?.inventoryItem;
+    if (item?.document && this.supportsDocuments) {
+      const problem = documentProblem(item.document);
+      if (problem) {
+        this.report(problem, undefined, 'inventory-item');
+        return false;
+      }
+    }
     return this.root.querySelector<HTMLInputElement>('input:invalid')?.reportValidity() ?? true;
   }
 
@@ -229,7 +244,7 @@ export class EditorInteractions {
       this.stateId = id;
       replace({ ...active, id });
     });
-    editObjectState(group, active, this.state.getRoom(), this.supportsInventory, replace);
+    editObjectState(group, active, this.state.getRoom(), this.supportsInventory, this.supportsDocuments, replace);
     if (states.length > 1) group.button('Zustand löschen', () => {
       if (referenced()) { this.report('Der Zustand wird als Anfangszustand, in einer Aktion, einer Verknüpfung oder einem Übergang verwendet.'); return; }
       update({ ...interaction, states: states.filter(state => state !== active) });

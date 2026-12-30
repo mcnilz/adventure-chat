@@ -119,7 +119,20 @@ export interface ObjectMovement {
  readonly startTime: number;
  readonly durationMs: number;
 }
-export interface InventoryItem { readonly id: string; readonly name: string; readonly description: string; readonly image: string }
+export interface DocumentPage {
+  readonly text?: string | null;
+  readonly image?: string | null;
+}
+
+export interface ReadingDocument { readonly pages: readonly DocumentPage[] }
+
+export interface InventoryItem {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly image: string;
+  readonly document?: ReadingDocument | null;
+}
 export interface ActionAlternative {
   readonly room?: string | null;
   readonly object?: string | null;
@@ -230,6 +243,7 @@ export interface DepthScale {
 }
 
 export interface RoomDetail {
+  readonly document?: ReadingDocument | null;
   readonly discovery?: { readonly id: string; readonly knownDescription: string } | null;
   readonly x: number; readonly y: number; readonly width: number; readonly height: number;
   readonly name: string; readonly description: string;

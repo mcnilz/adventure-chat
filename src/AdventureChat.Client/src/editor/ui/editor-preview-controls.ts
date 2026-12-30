@@ -1,5 +1,6 @@
 import { ACTION_VERBS } from '../../input/object-action.js';
 import type { InteractionVerb, InventoryItem } from '../../types.js';
+import type { DocumentReader } from '../../ui/document-reader.js';
 
 export class EditorPreviewControls {
   public readonly element = document.querySelector<HTMLElement>('#preview-controls')!;
@@ -7,11 +8,14 @@ export class EditorPreviewControls {
   private readonly status = document.querySelector<HTMLElement>('#preview-result')!;
   private items: readonly InventoryItem[] = [];
 
-  public constructor(onVerbChanged: () => void) {
+  public constructor(onVerbChanged: () => void, private readonly reader: DocumentReader) {
     this.verb.onchange = () => {
       onVerbChanged();
-      this.result(this.description());
-      if (this.verb.value.startsWith('look-item:')) this.verb.value = '';
+      const inspecting = this.verb.value.startsWith('look-item:');
+      const item = inspecting ? this.items.find(item => item.id === this.verb.value.slice(10)) : undefined;
+      this.result(item?.description ?? '');
+      if (inspecting) this.verb.value = '';
+      if (item?.document) this.reader.open(item.name, item.document, item.id);
     };
   }
 
@@ -29,6 +33,7 @@ export class EditorPreviewControls {
   public close(): void { this.element.hidden = true; }
   public inventory(items: readonly InventoryItem[]): void {
     this.items = items;
+    this.reader.inventory(items);
     const current = this.verb.value;
     for (const option of Array.from(this.verb.options))
       if (option.value.includes(':')) option.remove();
@@ -36,11 +41,6 @@ export class EditorPreviewControls {
     for (const item of items) this.verb.add(new Option(`Gib ${item.name} an …`, 'give:' + item.id));
     for (const item of items) this.verb.add(new Option(`Sieh ${item.name} an`, 'look-item:' + item.id));
     this.verb.value = Array.from(this.verb.options).some(option => option.value === current) ? current : '';
-  }
-
-  private description(): string {
-    return this.verb.value.startsWith('look-item:')
-      ? this.items.find(item => item.id === this.verb.value.slice(10))?.description ?? '' : '';
   }
 
   public selectedItem(): string | undefined {

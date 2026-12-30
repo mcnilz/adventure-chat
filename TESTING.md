@@ -1,4 +1,7 @@
 # Qualität und Testgrenzen
+
+Für [Ticket 45](.scratch/adventure-chat/issues/45-documents.md) prüfen `DocumentContentTests` die Welt- und Speichergrenzen einschließlich ungültiger Seiten, fehlender Bilder und älterer Versionen. `DocumentReaderTests` prüfen im Browser zwei Leser, kleine Fenster, Escape, Raumwechsel und Rückgabe eines Funds. `DocumentEditorTests` prüfen die Eingabe, das Speichern, erneutes Öffnen und eine getrennte Vorschau. Die Lesbarkeit der gewählten Inhalte bleibt Teil der Sichtabnahme.
+
 Neue Testgrenzen vor dem jeweiligen Paket bestätigen lassen. Die für Ticket 08 bestätigten Grenzen stehen im Ticket.
 
 | Öffentliche Grenze | Beobachtungen | Was sie nicht absichert |

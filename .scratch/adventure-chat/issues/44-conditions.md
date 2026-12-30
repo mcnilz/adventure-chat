@@ -6,6 +6,8 @@
 
 **Status:** ready-for-human
 
+Lokaler Commit `af7ea5e`. Die Abnahme wurde ausdrücklich auf später verschoben.
+
 ## Acceptance criteria
 
 - [x] Alle nötigen Bedingungen und ausdrücklich alternative Wege werden unabhängig von der Lösungsreihenfolge geprüft. Bei Ablehnung erklärt der erste passende Hinweis das Hindernis.

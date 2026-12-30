@@ -60,7 +60,7 @@ Geplant sind optionale Raumangaben für Draufsicht und feste Figurengröße, hor
 | Weltformat | Raumformat | Unterstützung |
 | --- | --- | --- |
 | `1.0.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben |
-| `1.1.0`–`1.20.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
+| `1.1.0`–`1.21.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
 | andere | beliebig | ausdrücklich abgelehnt |
 
 Das Manifest verwendet `formatVersion`, `id`, `name`, `contentVersion`, `startRoom`, `startSpawn` und `roomFormat`. `rooms` und `assets/images` sind paketrelative Verzeichnisse. Dateiname und Raum-ID stimmen überein; Hintergründe sind vollständige PNG-Dateien mit passenden Abmessungen; PNG-Dateien sind auf 64 MiB, ihre dekodierten Bilddaten auf 128 MiB und einzelne YAML-Dateien auf 1 MiB begrenzt. Absolute Pfade, `..` und symbolische Links/Junctions werden abgewiesen. Der Editor schreibt ausschließlich `version: 1`, prüft vorhandene Dateien vor Überschreiben und behält beim normalen Speichern die Manifestversion bei. Schema-Bündel und ihre lokalen Referenzen bleiben nach Veröffentlichung unverändert. Die ursprünglichen Legacy-Dateien und das ursprüngliche Schema bleiben als Referenz erhalten. `1.0.0` ist die erstmalige Veröffentlichung des Weltvertrags, keine Umdeutung des ganzzahligen Raumversionsfeldes; daher ist kein früheres Weltformat umzuversionieren. Weitere Formatänderungen folgen den Regeln im Kompatibilitätsvertrag.
@@ -167,7 +167,7 @@ Nach Erfolg bleiben weiterhin gültige Wege bestehen. Ungültige Wege werden ab 
 
 Die Editorvorschau prüft Wege, Objektaktionen und Ausgänge mit denselben Serverregeln wie das Spiel. Bei einem interaktiven Objekt verwendet „Automatisch“ die Auswahlregel für „Benutzen“. Über die Verbauswahl lässt sich eine konkrete Aktion testen. Die Vorschau verwendet den Raumdraft beim Start und isolierte Objektzustände, die nach einem Raumwechsel erhalten bleiben. Ein Neustart der Vorschau setzt sie auf die Anfangszustände zurück. Synthetisches Beispiel: `tests/Fixtures/navigation`.
 
-Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.20.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
+Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.21.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
 
 ### Sichtbare Objektübergänge ab 1.9.0
 
@@ -402,3 +402,31 @@ Alle IDs verwenden 1–64 ASCII-Buchstaben, Ziffern, Unterstriche oder Bindestri
 1.20.0 ist eine additive Minor-Version. Aktionen ohne die beiden Felder behalten ihre Bedeutung. Die früheren Schemabündel bleiben unverändert und lehnen beide Felder ab. Im [Manifest](schemas/world/1.20.0/world.schema.json) ändert sich nur die Formatversion. Für ältere Welten ist ein ausdrückliches Upgrade erforderlich, bevor Autoren die neuen Felder speichern können.
 
 Im Solodurchgang muss der Start-Spawn auch nach einer Objektaktion begehbar bleiben. Eine Wirkung, die ihn überdecken würde, wird einschließlich aller zugehörigen Zustandsänderungen abgelehnt. Die Prüfung umfasst auch Wirkungen aus einem anderen Raum. Sie garantiert keine globale Rätsellösbarkeit.
+
+### Dokumente ab 1.21.0
+
+Im [Raumschema 1.21.0](schemas/world/1.21.0/room.schema.json) kann ein Bilddetail oder ein Inventargegenstand das Feld `document` erhalten. Der Name des Details oder Funds dient als Titel. Seine bisherige Beschreibung bleibt erforderlich. Der folgende Ausschnitt zeigt ein Bilddetail. Bei einem Fund steht dasselbe Feld `document` direkt unter `inventoryItem`, neben `id`, `name`, `description` und dem Inventarbild `image`.
+
+```yaml
+details:
+  - x: 120
+    y: 80
+    width: 60
+    height: 40
+    name: Seekarte
+    description: Ein Faltplan der Küste.
+    document:
+      pages:
+        - image: assets/images/kueste.png
+          text: Die gestrichelte Linie zeigt den Weg bei Flut.
+        - text: |-
+            Bei Ebbe am Kai warten.
+
+            Sobald die Glocke läutet, die Leine lösen.
+```
+
+`pages` enthält 1 bis 16 Seiten in Lesereihenfolge. Jede Seite enthält `text`, `image` oder beides. Für `text` sind bis zu 4000 UTF-16-Codeeinheiten Klartext einschließlich Zeilenumbrüchen erlaubt. Reiner Leerraum genügt nicht. Das Bild erscheint über dem Text. Die PNG-Datei muss unter `assets/images/` im selben Weltpaket liegen. Der Weltlader prüft auch Bilder von Gegenständen, die erst später verfügbar werden. Die gesamte Raumdatei darf weiterhin höchstens 1 MiB groß sein.
+
+Die Ansicht beginnt auf der ersten Seite bei 100 Prozent. Seitenwahl und Vergrößerung bis 200 Prozent sind privat. Ein Raumwechsel oder der Verlust des geöffneten Funds schließt die Ansicht. Blättern ändert den Durchgang nicht.
+
+1.21.0 ist eine additive Minor-Version. Ohne `document` bleiben Bedeutung und Bedienung erhalten. Im [Manifest](schemas/world/1.21.0/world.schema.json) ändert sich nur die Formatversion. Ältere Schemabündel bleiben unverändert und lehnen das neue Feld ab. Vor dem Speichern von Dokumenten in einer älteren Welt muss im Editor das Upgrade gewählt werden.

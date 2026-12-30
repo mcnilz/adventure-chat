@@ -79,6 +79,8 @@
 
 **Voraussetzung** ist eine Gruppe von Möglichkeiten, von denen mindestens eine zutreffen muss. Eine Möglichkeit prüft einen Objektzustand, einen Fund im gemeinsamen Inventar oder eine Erkenntnis. Die erste unerfüllte Gruppe einer Aktion liefert den Hinweis.
 
+**Dokument** bezeichnet die geordneten Text- und Bildseiten eines Bilddetails oder Inventargegenstands. Die aktuelle Seite und die Vergrößerung gehören zur privaten Ansicht.
+
 ### Geplante Erweiterungen
 
 **Spielstand** ist der gespeicherte, wiederherstellbare Stand eines Durchgangs. Die Planung sieht dauerhaftes Speichern zunächst für Solospiele vor.

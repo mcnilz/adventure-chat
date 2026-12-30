@@ -1,0 +1,70 @@
+.document-reader[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  margin: auto;
+  width: min(46rem, 96vw);
+  height: min(48rem, 94dvh);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding: 0;
+  background: #193732;
+  color: #fff2cc;
+  border: 2px solid #d5aa62;
+  border-radius: 8px;
+  box-shadow: 0 12px 50px #0009;
+  font: 16px/1.4 system-ui, sans-serif;
+}
+.document-reader::backdrop { background: #071311cc; }
+.document-reader :is(header, footer) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  gap: 6px;
+  min-width: 0;
+}
+.document-reader h2 {
+  margin: 0;
+  padding-left: 6px;
+  font: bold 1.15rem Georgia, serif;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.document-reader button {
+  background: #31534c;
+  border: 1px solid #809d8e;
+  border-radius: 4px;
+  padding: 0 10px;
+  min-width: 36px;
+  min-height: 36px;
+  color: inherit;
+  font: 600 15px system-ui, sans-serif;
+  cursor: pointer;
+}
+.document-reader button:hover:enabled { background: #476d60; }
+.document-reader button:disabled { opacity: .48; cursor: default; }
+.document-reader button:focus-visible { outline: 2px solid #ffc96a; }
+.document-reader footer { display: grid; grid-template-columns: auto auto auto 1fr auto auto; }
+.document-reader footer button:nth-of-type(3) { justify-self: end; }
+.document-reader output { text-align: center; min-width: 4em; font-variant-numeric: tabular-nums; }
+.document-reader article {
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #f7ebcd;
+  color: #30281e;
+  padding: clamp(14px, 4vw, 36px);
+  font: var(--reading-zoom)/1.55 Georgia, serif;
+}
+.document-reader p {
+  margin: 0;
+  font-size: 1.125em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.document-reader img { display: block; width: var(--reading-zoom); max-width: none; image-rendering: pixelated; }
+.document-reader img + p { margin-top: 1em; }
+@media (max-width: 460px) {
+  .document-reader footer { grid-template-columns: 1fr auto 1fr; }
+  .document-reader footer button:nth-of-type(4) { justify-self: start; }
+}

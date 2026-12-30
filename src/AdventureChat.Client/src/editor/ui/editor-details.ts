@@ -1,6 +1,8 @@
 import type { RoomDetail } from '../../types.js';
 import type { EditorState } from '../core/editor-state.js';
 import { InteractionFields, updateInteractionForm } from './interaction-fields.js';
+import { editDocument, documentProblem } from './editor-document.js';
+import type { EditorFormat } from './editor-format.js';
 
 export class EditorDetails {
   private readonly root = document.querySelector<HTMLElement>('#room-details')!;
@@ -8,20 +10,27 @@ export class EditorDetails {
   private readonly error = this.root.querySelector<HTMLElement>('[role="alert"]')!;
   private index = 0;
   private enabled = false;
+  private supportsDocuments = false;
 
   public constructor(private readonly state: EditorState, private readonly changed: () => void) {}
 
-  public update(enabled: boolean, reset = false): void {
+  public update(format: EditorFormat, reset = false): void {
     if (reset) this.index = 0;
-    this.enabled = enabled;
-    this.root.hidden = !enabled;
+    this.enabled = format.supportsDiscoveries();
+    this.supportsDocuments = format.supportsDocuments();
+    this.root.hidden = !this.enabled;
     this.error.hidden = true;
-    if (enabled) this.render();
+    if (this.enabled) this.render();
   }
 
   public validate(): boolean {
     const room = this.state.getRoom();
     const details = room.details ?? [];
+    if (!this.supportsDocuments && details.some(detail => detail.document)) {
+      this.root.hidden = false;
+      if (!this.enabled) this.form.replaceChildren();
+      return this.report('Wähle Weltformat 1.21.0, um die Dokumente zu bearbeiten oder zu entfernen.');
+    }
     if (!this.enabled && details.some(detail => detail.discovery)) {
       this.root.hidden = false;
       this.form.replaceChildren();
@@ -30,7 +39,7 @@ export class EditorDetails {
     if (!this.enabled) return true;
     if (this.form.querySelector<HTMLInputElement>('input:invalid')?.reportValidity() === false) return false;
     for (const [index, detail] of details.entries()) {
-      const problem = detailProblem(detail, room.size, details);
+      const problem = detailProblem(detail, room.size, details) ?? documentProblem(detail.document);
       if (problem) {
         this.index = index;
         this.render();
@@ -79,6 +88,7 @@ export class EditorDetails {
       for (const [key, label] of [['x', 'X'], ['y', 'Y'], ['width', 'Breite'], ['height', 'Höhe']] as const)
         area.number('Bilddetail ' + label, detail[key], value => change({ [key]: value }));
       area.text('Beschreibung', detail.description, description => change({ description }));
+      if (this.supportsDocuments) editDocument(area, detail.document, document => change({ document }));
       const discovery = detail.discovery;
       area.check('Erkenntnis festhalten', !!discovery, enabled =>
         change({ discovery: enabled ? { id: '', knownDescription: '' } : null }));

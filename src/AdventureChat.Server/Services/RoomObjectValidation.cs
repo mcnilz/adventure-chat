@@ -28,16 +28,22 @@ internal static class RoomObjectValidation
         }
     }
 
-    public static void ValidateImages(string root, IReadOnlyList<RoomObjectYamlDto>? objects,
+    public static void ValidateImages(string root, RoomYamlDto room,
         IReadOnlyList<CharacterDefinition> characters)
     {
-        foreach (var obj in objects ?? [])
+        foreach (var detail in room.Details ?? [])
+            ValidatePages(root, detail.Name, detail.Document);
+        foreach (var obj in room.Objects ?? [])
         {
             ValidateImage(root, obj.Id, obj.Image);
             foreach (var state in obj.Interaction?.States ?? [])
             {
                 ValidateImage(root, obj.Id, state.Image);
-                if (state.InventoryItem is { } item) ValidateImage(root, obj.Id, item.Image);
+                if (state.InventoryItem is { } item)
+                {
+                    ValidateImage(root, obj.Id, item.Image);
+                    ValidatePages(root, item.Id, item.Document);
+                }
             }
             foreach (var action in obj.Interaction?.Actions ?? [])
             {
@@ -50,6 +56,14 @@ internal static class RoomObjectValidation
                 }
             }
         }
+    }
+
+    private static void ValidatePages(string root, string source, ReadableDocument? document)
+    {
+        if (document is null) return;
+        for (var index = 0; index < document.Pages.Count; index++)
+            if (document.Pages[index].Image is { } image)
+                ValidateImage(root, $"{source} document.pages[{index}]", image);
     }
 
     private static void ValidateImage(string root, string objectId, string image, int? squareFrames = null)

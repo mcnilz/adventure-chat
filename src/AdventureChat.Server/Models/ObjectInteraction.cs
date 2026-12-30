@@ -35,7 +35,7 @@ public sealed class ObjectState
     public string? TargetName { get; set; }
 }
 
-public sealed record InventoryItem(string Id, string Name, string Description, string Image)
+public sealed record InventoryItem(string Id, string Name, string Description, string Image, ReadableDocument? Document = null)
 {
     public InventoryItem() : this("", "", "", "") { }
 }

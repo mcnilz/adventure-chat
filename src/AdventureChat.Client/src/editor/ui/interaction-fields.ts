@@ -13,6 +13,14 @@ export class InteractionFields {
     return input;
   }
 
+  public multiline(label: string, value: string, update: (value: string) => void): void {
+    const area = document.createElement('textarea');
+    area.rows = 6;
+    area.value = value;
+    area.onchange = event => update((event.currentTarget as HTMLTextAreaElement).value);
+    this.label(label, area);
+  }
+
   public number(label: string, value: number, update: (value: number) => void): void {
     const input = document.createElement('input');
     input.type = 'number';
@@ -78,7 +86,7 @@ export class InteractionFields {
 // Keep controls mounted while committing a field on blur so the next click
 // or keyboard focus still reaches its original target.
 export function updateInteractionForm(current: HTMLElement, next: HTMLElement): void {
-  const selector = 'fieldset, legend, input, select, button';
+  const selector = 'fieldset, legend, input, textarea, select, button';
   const currentFields = Array.from(current.querySelectorAll<HTMLElement>(selector));
   const nextFields = Array.from(next.querySelectorAll<HTMLElement>(selector));
   if (currentFields.length !== nextFields.length ||
@@ -94,6 +102,9 @@ export function updateInteractionForm(current: HTMLElement, next: HTMLElement): 
       field.value = replacement.value;
       field.checked = replacement.checked;
       field.setCustomValidity('');
+    } else if (field instanceof HTMLTextAreaElement && replacement instanceof HTMLTextAreaElement) {
+      field.onchange = replacement.onchange;
+      field.value = replacement.value;
     } else if (field instanceof HTMLSelectElement && replacement instanceof HTMLSelectElement) {
       const value = replacement.value;
       const options = Array.from(replacement.options);

@@ -83,6 +83,16 @@ Editor im Browser aufrufen: `http://localhost:5000/editor.html`
 Planungsannahmen: private Tests statt öffentlichem Dienst, ungefähr zehn gleichzeitige Besucher, Desktopbrowser mit Maus, Punktfigur für Wegfindung ohne Spielerkollision, flüchtige Sitzungen und Nachrichten. Diese Annahmen werden vor dem jeweiligen betroffenen Paket bestätigt. GitHub-Veröffentlichung ist eine spätere Option.
 
 
+## Die letzte Möwenpost (Ticket 45)
+
+In der [Hafenpost](worlds/post/world.yaml) hängt rechts am Regal ein Faltplan. **Schau an** öffnet ihn. Mit **Nimm** holt ihr den Brief bei der Möwe ab. Ein Rechtsklick auf den Fund öffnet ihn für euch. Klickt links auf den Brief und anschließend auf die Möwenpost, um ihn für alle zurückzugeben.
+
+```powershell
+dotnet run --project src/AdventureChat.Server -- --World:Root "$PWD/worlds/post" --authoring
+```
+
+Im Editor lässt sich ab [Format 1.21.0](CONTENT-FORMAT.md#dokumente-ab-1210) unter **Bilddetails** oder beim Inventargegenstand eines Objektzustands **Dokument zum Lesen** aktivieren. Jede Seite braucht Text, ein PNG oder beides. Die acht PNGs der Beispielwelt stammen unverändert aus der [Referenzwelt](worlds/reference/ART-PROVENANCE.md).
+
 ## Die Mondschleuse (Ticket 44)
 
 Die [Beispielwelt](worlds/tide/world.yaml) zeigt Voraussetzungen für Aktionen ab Weltformat 1.20.0. Aus dem Projektverzeichnis lässt sie sich mit dem lokalen Editor starten.

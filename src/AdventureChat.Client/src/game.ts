@@ -44,6 +44,7 @@ export class AdventureGame implements InteractionEvents {
   public onWorldUnavailable?: (message: string) => void;
   public onObjectsChanged?: () => void;
   public onInventorySelectionChanged?: () => void;
+  public onRead?: NonNullable<InteractionEvents['onRead']>;
   public onObjectActionConfirmed?: (action: ConfirmedAction) => void;
   public onVerbSelected?: (verb: InteractionVerb) => void;
   public onDialogueOpened?: (npc: NpcPresence, options: readonly DialogueOption[], choose: ChooseDialogueOption) => void;

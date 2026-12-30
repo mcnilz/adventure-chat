@@ -19,11 +19,12 @@ internal static class EditorFormatUpgrade
     public const string PlayModeTarget = "1.18.0";
     public const string DiscoveryTarget = "1.19.0";
     public const string RequirementsTarget = "1.20.0";
+    public const string DocumentTarget = "1.21.0";
 
     public static bool CanUpgrade(string source, string target) =>
         target is Target or TransitionTarget or ActorAnimationTarget or NpcTarget or DialogueConditionsTarget or NpcWaypointsTarget
             or NpcTourTarget or NpcReactionTarget or SpeechAnimationTarget or InventoryTarget or PlayModeTarget or DiscoveryTarget
-            or RequirementsTarget
+            or RequirementsTarget or DocumentTarget
         && Version.Parse(source) < Version.Parse(target);
 
     public static void Save(WorldPackage world, string sourceVersion, string targetVersion, string roomFile, RoomYamlDto room,
@@ -41,6 +42,7 @@ internal static class EditorFormatUpgrade
         var serializer = new RoomYamlSerializer(schema, Path.GetDirectoryName(roomFile));
         var validator = new RoomValidator(schema);
         var yaml = serializer.Serialize(room);
+        WorldPackage.EnsureYamlSize(yaml);
         foreach (var saved in existing)
         {
             var content = WorldPackage.ReadYaml(WorldPackage.SafePath(world.Root, $"rooms/{saved.Id}.yaml", true));

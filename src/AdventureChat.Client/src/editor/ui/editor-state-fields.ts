@@ -1,9 +1,10 @@
 import type { ObjectAppearance, Point } from '../../types.js';
 import type { RoomView } from '../core/editor-types.js';
 import { InteractionFields } from './interaction-fields.js';
+import { editDocument } from './editor-document.js';
 
 export function editObjectState(fields: InteractionFields, appearance: ObjectAppearance, room: RoomView,
-  supportsInventory: boolean, update: (value: ObjectAppearance) => void): void {
+  supportsInventory: boolean, supportsDocuments: boolean, update: (value: ObjectAppearance) => void): void {
   fields.text('Zustandsname', appearance.name, name => update({ ...appearance, name }));
   if (supportsInventory) fields.text('Abweichender Zielname ab 1.17.0', appearance.targetName ?? '',
     name => update({ ...appearance, targetName: name || null }));
@@ -26,6 +27,8 @@ export function editObjectState(fields: InteractionFields, appearance: ObjectApp
       inventory.text('Beschreibung im Inventar', item.description, description =>
         update({ ...appearance, inventoryItem: { ...item, description } }));
       inventory.text('Inventar-PNG', item.image, image => update({ ...appearance, inventoryItem: { ...item, image } }));
+      if (supportsDocuments) editDocument(inventory, item.document, document =>
+        update({ ...appearance, inventoryItem: { ...item, document } }));
     }
   }
 

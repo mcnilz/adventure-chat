@@ -7,6 +7,7 @@ import { chooseWorld, loadWorlds, showStartupError } from './ui/world-picker.js'
 import { GameViewport } from './ui/game-viewport.js';
 import { VerbBar } from './ui/verb-bar.js';
 import { InventoryPanel } from './ui/inventory.js';
+import { DocumentReader } from './ui/document-reader.js';
 import { NpcDialoguePanel } from './ui/npc-dialogue-panel.js';
 import { NpcTourPanel } from './ui/npc-tour-panel.js';
 import { npcActorId } from './state/npc-cast.js';
@@ -39,7 +40,11 @@ async function initialize(): Promise<void> {
     selection?.playMode, selection?.runCredentials);
   const score = referenceAudio(worlds.find(world => world.id === worldId));
   const audio = score && new GameAudio(score);
-  game.onStopped = () => audio?.dispose();
+  const reader = new DocumentReader();
+  game.onStopped = () => {
+    reader.close();
+    audio?.dispose();
+  };
   if (audio) game.onLocalMotion = (foot, moved, seconds) => audio.advance(foot, moved, seconds);
   game.onObjectActionConfirmed = action => audio?.action(action);
   window.__ADVENTURE_GAME__ = game;
@@ -54,7 +59,10 @@ async function initialize(): Promise<void> {
   const verbBar = new VerbBar(canvas, verb => game.chooseVerb(verb), !legacyFallback);
   if (!legacyFallback) document.getElementById('action-bar')!.title += ' Rechtsklick führt das türkis unterstrichene Verb aus.';
   const inventory = new InventoryPanel(game);
-  game.onObjectsChanged = () => inventory.update();
+  game.onObjectsChanged = () => {
+    reader.inventory(game.state.inventory);
+    inventory.update();
+  };
   game.onInventorySelectionChanged = () => inventory.update();
   game.onVerbSelected = verb => verbBar.setSelected(verb);
   game.inputHandler.onDefaultVerbChanged = verb => verbBar.setDefault(verb);
@@ -81,6 +89,7 @@ async function initialize(): Promise<void> {
 
   const roomLabel = document.getElementById('game-room')!;
   game.onRoomChanged = (room) => {
+    reader.close();
     inventory.update();
     audio?.enter(room.id);
     roomLabel.textContent = room.name;
@@ -95,13 +104,18 @@ async function initialize(): Promise<void> {
   const tour = new NpcTourPanel(() => game.networkClient.cancelNpcTour(), text => game.onActionFeedback?.(text));
   let started = false;
   const hints = bindInteractionHintKey(canvas,
-    () => started && game.connectionStatus === 'connected' && !dialogue.isOpen && !tour.active,
+    () => started && game.connectionStatus === 'connected' && !dialogue.isOpen && !tour.active && !reader.isOpen,
     visible => game.renderer.setInteractionHintsVisible(visible));
+  game.onRead = (title, content, itemId) => {
+    hints.clear();
+    reader.open(title, content, itemId);
+  };
   game.onDialogueOpened = (npc, options, choose) => {
     hints.clear();
     dialogue.open(npc, options, choose);
   };
   game.onConnectionStatusChanged = status => {
+    if (status !== 'connected') reader.close();
     chatUi.setConnectionStatus(status);
     if (status !== 'connected') hints.clear();
   };

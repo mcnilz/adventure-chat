@@ -153,6 +153,7 @@ public sealed class EditorService : IEditorService
         try
         {
             var yaml = _yamlSerializer.Serialize(dto);
+            WorldPackage.EnsureYamlSize(yaml);
             var json = YamlJsonConverter.Convert(yaml);
             var schema = validator.ValidateJson(json);
             if (!schema.IsValid) return schema;
@@ -250,6 +251,7 @@ public sealed class EditorService : IEditorService
         var tempFile = targetFile + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
+            if (_world is not null) WorldPackage.EnsureYamlSize(canonicalYaml);
             File.WriteAllText(tempFile, canonicalYaml);
             // Atomic replace of the destination file
             File.Move(tempFile, targetFile, overwrite: true);

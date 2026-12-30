@@ -3,8 +3,9 @@ import { EditorApi, type PlayMode } from '../core/editor-api.js';
 const PLAY_MODE_FORMAT = '1.18.0';
 const DISCOVERY_FORMAT = '1.19.0';
 const REQUIREMENT_FORMAT = '1.20.0';
+const DOCUMENT_FORMAT = '1.21.0';
 const UPGRADE_FORMATS = ['1.8.0', '1.9.0', '1.10.0', '1.11.0', '1.12.0', '1.13.0', '1.14.0', '1.15.0', '1.16.0', '1.17.0',
-  PLAY_MODE_FORMAT, DISCOVERY_FORMAT, REQUIREMENT_FORMAT];
+  PLAY_MODE_FORMAT, DISCOVERY_FORMAT, REQUIREMENT_FORMAT, DOCUMENT_FORMAT];
 
 export class EditorFormat {
   private readonly selector = document.querySelector<HTMLSelectElement>('#world-format')!;
@@ -42,6 +43,7 @@ export class EditorFormat {
   public supportsInventory(): boolean { return this.supports('1.17.0'); }
   public supportsDiscoveries(): boolean { return this.supports(DISCOVERY_FORMAT); }
   public supportsRequirements(): boolean { return this.supports(REQUIREMENT_FORMAT); }
+  public supportsDocuments(): boolean { return this.supports(DOCUMENT_FORMAT); }
 
   public playModeChange(): PlayMode | '' | undefined {
     if (!this.supports(PLAY_MODE_FORMAT)) return undefined;

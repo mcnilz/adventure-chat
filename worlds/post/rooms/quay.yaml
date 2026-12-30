@@ -1,0 +1,18 @@
+version: 1
+id: quay
+name: Kai
+background: assets/images/harbour.png
+size: { width: 640, height: 360 }
+actorHeight: 96
+spawns:
+  - { id: entry, position: { x: 100, y: 300 } }
+walkable:
+  - id: pier
+    points: [{ x: 0, y: 269 }, { x: 615, y: 269 }, { x: 615, y: 349 }, { x: 0, y: 349 }]
+exits:
+  - id: stairs
+    position: { x: 66, y: 284 }
+    radius: 18
+    bounds: { x: 38, y: 132, width: 58, height: 135 }
+    label: Hafenpost
+    target: { room: office, spawn: stairs }

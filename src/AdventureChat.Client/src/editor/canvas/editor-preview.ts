@@ -17,10 +17,12 @@ import { NpcDialogueFlow } from '../../input/npc-dialogue-flow.js';
 import { NpcCast, npcActorId } from '../../state/npc-cast.js';
 import { targetsAt } from '../../input/interaction-hit.js';
 import { NpcDialoguePanel } from '../../ui/npc-dialogue-panel.js';
+import { DocumentReader } from '../../ui/document-reader.js';
 import { PreviewNpcPlayback } from './preview-npc-playback.js';
 
 export class EditorPreview {
-  private readonly controls = new EditorPreviewControls(() => this.cancelCommand());
+  private readonly reader = new DocumentReader(path => EditorApi.backgroundUrl(path));
+  private readonly controls = new EditorPreviewControls(() => this.cancelCommand(), this.reader);
   private readonly actionFlow: ObjectActionFlow;
   private readonly dialogue: NpcDialoguePanel;
   private readonly dialogueFlow: NpcDialogueFlow;
@@ -135,6 +137,7 @@ export class EditorPreview {
   }
 
   public stop(): void {
+    this.reader.close();
     this.cancelCommand();
     this.clearAnimation();
     this.patrols.reset();
@@ -152,7 +155,7 @@ export class EditorPreview {
   }
 
   public async handleCanvasClick(logicalX: number, logicalY: number): Promise<void> {
-    if (!this.previewCharacter || !this.room) return;
+    if (!this.previewCharacter || !this.room || this.reader.isOpen) return;
     this.cancelCommand();
     const revision = this.requestRevision;
     await this.initialSnapshot;
@@ -169,6 +172,8 @@ export class EditorPreview {
       this.tell(discovery && this.discoveries.has(discovery.id)
         ? discovery.knownDescription : describeObservation(target, stateOf));
       if (discovery) this.discoveries.add(discovery.id);
+      if (target?.kind === 'detail' && target.detail.document)
+        this.reader.open(target.detail.name, target.detail.document);
       return;
     }
     if (target?.kind === 'detail' && verb !== 'walk') {
@@ -340,6 +345,7 @@ export class EditorPreview {
         .map(object => ({ ...object, image: EditorApi.backgroundUrl(object.image) })) };
     this.definition = room;
     if (crossedExit) {
+      this.reader.close();
       character.position = player?.position ?? room.spawnPoint;
       character.speed = room.walkSpeed ?? 130;
       this.previewRenderer?.setRoom(room);

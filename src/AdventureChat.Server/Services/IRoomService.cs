@@ -219,11 +219,15 @@ public sealed class RoomService : IRoomService
         return room with
         {
             BackgroundUrl = background,
+            Details = room.Details?.Select(d => d with { Document = ConvertDocument(d.Document) }).ToList(),
             Objects = room.Objects?.Select(o => o with { Image = Asset(o.Image), Interaction = ConvertInteraction(o.Interaction) }).ToList(),
             SpawnPoint = room.Id == _world.StartRoom ? room.GetSpawnPosition(_world.StartSpawn) : room.SpawnPoint
         };
 
         string Asset(string path) => $"/world-assets/{Uri.EscapeDataString(_world.Id)}/images/{path[prefix.Length..]}";
+        ReadableDocument? ConvertDocument(ReadableDocument? document) => document is null ? null :
+            new(document.Pages.Select(page => page.Image is null ? page : page with { Image = Asset(page.Image) }).ToList());
+
         ObjectInteraction? ConvertInteraction(ObjectInteraction? interaction) => interaction is null ? null : new ObjectInteraction
         {
             Name = interaction.Name, InitialState = interaction.InitialState, UsePoint = interaction.UsePoint,
@@ -232,7 +236,10 @@ public sealed class RoomService : IRoomService
             {
                 Id = s.Id, Name = s.Name, Image = Asset(s.Image), Position = s.Position, Size = s.Size, DepthY = s.DepthY,
                 Obstacles = s.Obstacles, BlockedExits = s.BlockedExits, TargetName = s.TargetName,
-                InventoryItem = s.InventoryItem is { } item ? item with { Image = Asset(item.Image) } : null
+                InventoryItem = s.InventoryItem is { } item ? item with
+                {
+                    Image = Asset(item.Image), Document = ConvertDocument(item.Document)
+                } : null
             }).ToList()
         };
         ObjectAction ConvertAction(ObjectAction action) => new()

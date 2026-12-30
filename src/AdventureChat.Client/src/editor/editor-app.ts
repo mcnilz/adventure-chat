@@ -52,8 +52,8 @@ export class EditorApp {
   ) {
     this.state = new EditorState();
     this.format = new EditorFormat(() => {
-      this.objectPanel.update(this.format.supportsInventory(), this.format.supportsRequirements());
-      this.details.update(this.format.supportsDiscoveries());
+      this.objectPanel.update(this.format);
+      this.details.update(this.format);
       this.form.setUnsaved(this.hasUnsavedChanges());
     });
     canvas.addEventListener("object-loaded", () => this.render());
@@ -389,7 +389,7 @@ export class EditorApp {
     if (this.mode === 'preview') return;
     this.camera.configure(this.state.toRoomDefinition(), false);
 
-    this.objectPanel.update(this.format.supportsInventory(), this.format.supportsRequirements());
+    this.objectPanel.update(this.format);
     const room = this.state.getRoom();
     const selection = this.state.getSelection();
     const state = this.objectPanel.interactions.activeAppearance();
@@ -444,7 +444,7 @@ export class EditorApp {
   }
 
   private syncAllViews(): void {
-    this.details.update(this.format.supportsDiscoveries(), true);
+    this.details.update(this.format, true);
     const room = this.state.getRoom();
     this.form.updateFromRoom(room, this.hasUnsavedChanges());
     this.editorRenderer.setBackground(EditorApi.backgroundUrl(room.background));

@@ -1,0 +1,83 @@
+version: 1
+id: office
+name: Hafenpost
+background: assets/images/v2-workshop.png
+size: { width: 640, height: 360 }
+actorHeight: 64
+details:
+  - name: Faltplan
+    x: 261
+    y: 52
+    width: 36
+    height: 34
+    description: Zwischen zwei Seekarten steckt ein Faltplan.
+    document:
+      pages:
+        - image: assets/images/demo-map.png
+          text: Postweg vom Hof zum alten Wegweiser
+        - text: |-
+            Nachtzustellung
+
+            Vom Tisch im Hof führt der Weg unter der ersten Laterne hindurch. Folge den gelben Blüten bis zur Weggabelung.
+
+            Wer zum Briefkasten will, biegt hier rechts ab. Wer links geht, landet am Nest der Postmöwe.
+
+            Bitte keine Fische einwerfen.
+spawns:
+  - { id: entry, position: { x: 330, y: 210 } }
+  - { id: stairs, position: { x: 80, y: 145 } }
+walkable:
+  - id: floor
+    points: [{ x: 10, y: 105 }, { x: 630, y: 105 }, { x: 630, y: 300 }, { x: 560, y: 345 }, { x: 70, y: 345 }, { x: 10, y: 300 }]
+exits:
+  - id: stairs
+    position: { x: 49, y: 125 }
+    radius: 18
+    bounds: { x: 29, y: 8, width: 40, height: 100 }
+    label: Kai
+    target: { room: quay, spawn: entry }
+objects:
+  - id: door
+    image: assets/images/workshop-door-open.png
+    position: { x: 29, y: 8 }
+    size: { width: 40, height: 100 }
+    depthY: 108
+  - id: postbox
+    image: assets/images/post-gull-letter.png
+    position: { x: 450, y: 100 }
+    size: { width: 104, height: 108 }
+    depthY: 208
+    interaction:
+      name: Möwenpost
+      initialState: delivered
+      usePoint: { x: 492, y: 230 }
+      useRadius: 28
+      states:
+        - { id: delivered, name: Ein Brief für die Nachtschicht! Den kann ich nehmen., image: assets/images/post-gull-letter.png, position: { x: 450, y: 100 }, size: { width: 104, height: 108 }, depthY: 208 }
+        - id: taken
+          name: Hier kann ich den Brief wieder einwerfen.
+          image: assets/images/post-gull-waiting.png
+          position: { x: 450, y: 100 }
+          size: { width: 104, height: 108 }
+          depthY: 208
+          inventoryItem:
+            id: letter
+            name: Brief an die Nachtschicht
+            description: Mit einem Möwenfuß in blauer Tinte unterschrieben.
+            image: assets/images/post-gull-letter.png
+            document:
+              pages:
+                - text: |-
+                    Liebe Nachtschicht,
+
+                    gestern fand ich wieder drei Heringe im Briefkasten. Einer hatte sogar eine Marke auf der Stirn.
+
+                    Ich habe alle drei Sendungen persönlich entgegengenommen. Für die Zustellung fehlt mir nun allerdings die nötige Flughöhe.
+                - text: |-
+                    Bitte hängt den Faltplan am Regal aus. Mein Nest ist links von der Gabelung. Den nächsten Hering bringt ihr am besten gleich dorthin.
+
+                    Mit verbindlichem Dank
+                    Käthe, Luftpost
+      actions:
+        - { id: take, name: Nehmen, from: delivered, to: taken }
+        - { id: return, name: Benutzen, from: taken, to: delivered, useItem: letter }

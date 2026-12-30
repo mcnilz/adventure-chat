@@ -48,3 +48,9 @@ Eine Erkenntnis kann sich auf mehrere Bilddetails in verschiedenen Räumen bezie
 Ab [Format 1.20.0](../../CONTENT-FORMAT.md#voraussetzungen-für-objektaktionen-ab-1200) geben Autoren bis zu acht erforderliche Gruppen mit je bis zu acht Alternativen an. Die zweistufige Form lässt sich mit festen Eingabefeldern bearbeiten. Jeder Gruppe ist genau ein Hinweis zugeordnet. Die erste unerfüllte Gruppe bestimmt die Rückmeldung, auch wenn mehrere Gründe zugleich vorliegen. Die Prüfung umfasst nur positive Aussagen über den Durchgang. Der Weltlader prüft Verweise, eine allgemeine Lösbarkeitsprüfung findet nicht statt.
 
 Der Fund als Voraussetzung verlangt nur seinen Besitz im Durchgang. Die gezielte Benutzung bleibt über `useItem` geregelt. Zum Verbrauch ändert eine direkte Wirkung den bereitstellenden Objektzustand. Die optionale Erkenntnis wird erst bei erfolgreicher Anwendung vergeben. Jede Wirkung weist allein einen Wert zu und kann keine andere Aktion anstoßen.
+
+## Nachtrag vom 30.12.2026 zu Ticket 45
+
+Ab [Format 1.21.0](../../CONTENT-FORMAT.md#dokumente-ab-1210) trägt das Bilddetail oder der Fund die Seiten direkt. Der Server prüft beim Laden auch die Bildpfade später verfügbarer Funde. Ein eigener Katalog und zusätzliche Nachrichten für das Blättern entfallen. Die Sichtbarkeit folgt dem aktuellen Raum und dem gemeinsamen Inventar. Die Seiten sind Teil der ausgelieferten Weltdaten und eignen sich daher nicht für vertrauliche Inhalte.
+
+Spiel und Editorvorschau verwenden denselben modalen HTML-Dialog. So können lange Texte bei kleinen Fenstern umbrechen, während sich das Spielfeld unabhängig davon skaliert. Das Untersuchen eines Bilddetails kann wie bisher eine konfigurierte Erkenntnis auslösen. Seitenwechsel und Zoom bleiben lokal und werden beim Schließen verworfen.

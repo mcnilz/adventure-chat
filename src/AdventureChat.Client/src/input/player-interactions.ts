@@ -2,7 +2,7 @@ import { SPEECH_BUBBLE_DURATION } from '../constants.js';
 import type { RoomNetworkClient } from '../network/room-client.js';
 import type { RoomRenderer } from '../rendering/renderer.js';
 import type { RoomState } from '../state/room-state.js';
-import type { DialogueOption, InteractionVerb, NpcPresence } from '../types.js';
+import type { DialogueOption, InteractionVerb, NpcPresence, ReadingDocument } from '../types.js';
 import { InputHandler } from './input-handler.js';
 import { NpcDialogueFlow, type ChooseDialogueOption } from './npc-dialogue-flow.js';
 import { targetsAt } from './interaction-hit.js';
@@ -14,6 +14,7 @@ import { detailReply } from './room-detail.js';
 import type { PlayerNavigation } from './player-navigation.js';
 
 export interface InteractionEvents {
+  onRead?: (title: string, content: ReadingDocument, itemId?: string) => void;
   onObjectActionConfirmed?: (action: ConfirmedAction) => void;
   onActionChanged?: (actionText: string) => void;
   onActionFeedback?: (text: string) => void;
@@ -150,7 +151,11 @@ export class PlayerInteractions {
           const message = discovery
             ? await network.examineDetail(state.room.id, discovery.id)
             : describeObservation(target, id => state.objectStates.get(id));
-          if (token === this.objectWalkToken) this.speakLocally(message, true);
+          if (token !== this.objectWalkToken) return;
+          this.speakLocally(message, true);
+          if (target?.kind === 'detail' && target.detail.document) {
+            this.events.onRead?.(target.detail.name, target.detail.document);
+          }
         },
         onDetail: (detail, verb) => {
           const message = detailReply(detail, verb, this.selectedItem);
@@ -195,6 +200,7 @@ export class PlayerInteractions {
       this.selectVerb('walk');
       this.speakLocally(item.description, true);
       this.events.onActionFeedback?.(item.description);
+      if (item.document) this.events.onRead?.(item.name, item.document, item.id);
       return;
     }
     this.selectVerb(this.verb === 'give' ? 'give' : 'use', id);

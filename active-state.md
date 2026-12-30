@@ -1,5 +1,5 @@
 # Aktueller Stand
-Revision 117 · 30.12.2026.
+Revision 118 · 30.12.2026.
 
 ## Vorhanden
 - [x] Gespräch in Spezifikation, Architektur, Autorenformat und Tickets überführt.
@@ -32,6 +32,8 @@ Revision 117 · 30.12.2026.
 - [ ] Git-Repository und endgültiger Projektname festgelegt.
 
 ## Aktive Tickets
+
+- **[Ticket 45](.scratch/adventure-chat/issues/45-documents.md) ready-for-human.** Dokumente für Bilddetails und Funde ab 1.21.0 mit Sol und Terra. [Die letzte Möwenpost](http://127.0.0.1:54245/) und [Editor](http://127.0.0.1:54245/editor.html?worldId=post) aus `.scratch/adventure-chat/evidence/45/abnahme/`, Start-PID 13000, eigene Kopie von `worlds/post`. Typprüfung, Build und vollständiger Release-Lauf mit 345 Serverfällen und 219 Browser- und SignalR-Fällen bestanden.
 
 - **[Ticket 44](.scratch/adventure-chat/issues/44-conditions.md) ready-for-human.** Voraussetzungen für Objektaktionen mit Sol und Terra umgesetzt. Format 1.20.0. [Die Mondschleuse](http://127.0.0.1:54244/) mit [Editor](http://127.0.0.1:54244/editor.html?worldId=tide) aus `.scratch/adventure-chat/evidence/44/abnahme/`, Start-PID 24024. Zwei Räume, eigene Kopie der Welt `worlds/tide`, flüchtiger gemeinsamer Fortschritt. Typprüfung, Build, 330 Server- und 214 von 215 Browser-/SignalR-Fällen bestanden. Die zeitabhängige Gestenprobe bestand unverändert im Nachtest mit den fünf neuen Fällen.
 - **[Ticket 43](.scratch/adventure-chat/issues/43-discoveries.md) done.** Erkenntnisse an Bilddetails am 30.12.2026 ausdrücklich abgenommen (`6c80d3b`). Weltformat 1.19.0, Referenzinhalt 7.1.0 mit Pendeluhr in der Lounge. [Spielkopie](http://127.0.0.1:54243/) mit [Editor](http://127.0.0.1:54243/editor.html?worldId=reference).
@@ -75,7 +77,7 @@ Revision 117 · 30.12.2026.
 - Ticket 10 ist `done`, ausdrücklich am 04.11.2026 abgenommen („abegnommen“), Implementierungscommit `28e3b7f`. Tickets 01–09 bleiben `done`.
 
 ## Nächste Aktion
-[Ticket 44 manuell prüfen](.scratch/adventure-chat/issues/44-conditions.md#manuelle-abnahme) und ausdrückliche Abnahme abwarten. Erst danach entfällt der direkte Blocker für Ticket 53. Kein Folgepaket ist freigegeben.
+Der Nutzer hat die Abnahme von [Ticket 44](.scratch/adventure-chat/issues/44-conditions.md#manuelle-abnahme) (`af7ea5e`) verschoben und das unabhängige [Ticket 45](.scratch/adventure-chat/issues/45-documents.md#manuelle-abnahme) beauftragt. Beide Abnahmen sind offen. 44 blockiert weiterhin 53, 45 blockiert 46 und 49. Kein weiteres Paket ist freigegeben.
 
 Die [lokale Testkopie](http://127.0.0.1:54241/) für 41 startete mit PID 19088 aus `.scratch/adventure-chat/evidence/41/abnahme/`. Solodurchgänge bleiben nach Trennung bis zu 30 Minuten erhalten.
 
