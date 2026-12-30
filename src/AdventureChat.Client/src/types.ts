@@ -337,17 +337,20 @@ export interface UserLeftDto {
   readonly roomId: string;
 }
 
-export interface JoinRoomRequestDto {
+export type PlayEntry =
+  | { readonly playMode: 'shared' | null }
+  | { readonly playMode: 'solo'; readonly runId?: string; readonly resumeToken?: string }
+  | { readonly playMode: 'group'; readonly invitationCode?: string };
+
+export type JoinRoomRequestDto = PlayEntry & {
   readonly roomId: string;
   readonly displayName: string;
   readonly worldId?: string | null;
   readonly characterId?: string | null;
-  readonly playMode?: 'solo' | 'shared' | null;
-  readonly runId?: string | null;
-  readonly resumeToken?: string | null;
-}
+};
 
 export interface JoinRoomResultDto {
+  readonly invitationCode?: string | null;
   readonly runId?: string | null;
   readonly resumeToken?: string | null;
   readonly success: boolean;

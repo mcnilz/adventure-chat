@@ -1,0 +1,13 @@
+formatVersion: 1.22.0
+id: crew
+name: Knuts Hafencrew
+contentVersion: 1.0.0
+playMode: solo
+startRoom: workshop
+startSpawn: entry
+roomFormat: legacy-1
+defaultCharacterId: mara
+characters:
+  - { id: mara, name: Mara, image: assets/images/v2-mara.png, frameWidth: 128, frameHeight: 128 }
+  - { id: bruno, name: Bruno, image: assets/images/v2-bruno.png, frameWidth: 128, frameHeight: 128 }
+  - { id: knut, name: Knut, image: assets/images/knut.png, frameWidth: 128, frameHeight: 128, npcOnly: true }

@@ -344,7 +344,7 @@ public static class AppFactory
 
                 if (runtime is not null && Version.Parse(runtime.Package.FormatVersion) >= new Version(1, 6, 0))
                 {
-                    var disconnected = catalog.ResetSolo(runtime.Package.Id);
+                    var disconnected = catalog.ResetRuns(runtime.Package.Id);
                     if (disconnected.Count > 0)
                         await hub.Clients.Clients(disconnected).SendAsync("WorldReset");
                     foreach (var room in runtime.Rooms.GetAllRooms())

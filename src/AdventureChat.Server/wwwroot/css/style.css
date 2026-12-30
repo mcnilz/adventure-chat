@@ -91,6 +91,34 @@ body {
 #game-scale { margin-left: auto; }
 #game-toolbar button:hover, #chat-catch-up:hover { background: #35534b; }
 
+#group-invite { margin-left: 8px; }
+#group-invitation {
+  width: min(28rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: clamp(1rem, 5vw, 1.75rem);
+  border: 1px solid #ae874a;
+  background: #142a29;
+  color: #f3ead5;
+  line-height: 1.5;
+}
+#group-invitation::backdrop { background: #030b0ed9; }
+#group-invitation h2 { color: #f4d18c; font: bold 1.6rem Georgia, serif; }
+#group-invitation p { margin-top: .75rem; }
+#group-invitation p:last-child { color: #d3c7ae; font-size: .9rem; }
+#group-invitation [role=status]:empty { display: none; }
+#group-code, #group-invitation button {
+  margin-top: .75rem;
+  padding: .5rem;
+  background: #0e1c20;
+  color: inherit;
+  border: 1px solid #ae874a;
+  border-radius: 2px;
+}
+#group-code { width: 100%; font: clamp(.72rem, 3.6vw, 1rem) monospace; text-align: center; }
+#group-invitation button { cursor: pointer; font: inherit; }
+#group-invitation button:hover { border-color: #fff; }
+#group-invitation button:first-of-type { background: #f4d18c; color: #191309; margin-right: .5rem; }
+
 #game-container :focus-visible { outline: 2px solid #ffdc83; outline-offset: 1px; }
 #game-canvas:focus-visible, #chat-messages:focus-visible { outline-offset: -2px; }
 

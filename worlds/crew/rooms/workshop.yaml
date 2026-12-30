@@ -1,0 +1,47 @@
+version: 1
+id: workshop
+name: Bootswerkstatt
+background: assets/images/v2-workshop.png
+size: { width: 640, height: 360 }
+actorHeight: 96
+spawns:
+  - { id: entry, position: { x: 300, y: 240 } }
+walkable:
+  - id: floor
+    points: [{ x: 10, y: 105 }, { x: 630, y: 105 }, { x: 630, y: 300 }, { x: 560, y: 345 }, { x: 70, y: 345 }, { x: 10, y: 300 }]
+exits: []
+npcs:
+  - id: knut
+    name: Knut
+    characterId: knut
+    position: { x: 475, y: 195 }
+    talkPoint: { x: 430, y: 210 }
+    options:
+      - id: job
+        text: Was fehlt noch an Bord?
+        reply: Der Bootshaken hängt ganz links an der Wand. Könnt ihr ihn mir geben?
+        replies:
+          - { when: { object: boat-hook, state: taken }, reply: 'Ihr habt den Haken! Gebt ihn mir, dann kann ich ablegen.' }
+          - { when: { object: boat-hook, state: aboard }, reply: Alles an Bord. Danke für die Hilfe! }
+      - id: crew
+        text: Wer darf dir Werkzeug geben?
+        reply: Jeder aus der Crew. Wir teilen uns einen Werkzeugkasten.
+objects:
+  - id: boat-hook
+    image: assets/images/boat-hook-wall.png
+    position: { x: 5, y: 10 }
+    size: { width: 22, height: 86 }
+    depthY: 105
+    interaction:
+      name: Bootshaken
+      initialState: hanging
+      usePoint: { x: 22, y: 133 }
+      useRadius: 16
+      states:
+        - { id: hanging, name: Knut braucht diesen Bootshaken., image: assets/images/boat-hook-wall.png, position: { x: 5, y: 10 }, size: { width: 22, height: 86 }, depthY: 105 }
+        - { id: taken, targetName: Leere Halter, name: Wir haben den Bootshaken eingepackt., image: assets/images/boat-hook-wall-empty.png, position: { x: 5, y: 10 }, size: { width: 22, height: 86 }, depthY: 105, inventoryItem: { id: hook, name: Bootshaken, description: Knut wartet auf diesen Haken., image: assets/images/item-hook.png } }
+        - { id: aboard, targetName: Leere Halter, name: Knut hat den Bootshaken an Bord., image: assets/images/boat-hook-wall-empty.png, position: { x: 5, y: 10 }, size: { width: 22, height: 86 }, depthY: 105 }
+      actions:
+        - { id: take, name: Nehmen, from: hanging, to: taken }
+        - { id: return, name: Benutzen, from: taken, to: hanging, useItem: hook }
+        - { id: deliver, name: Gib, from: taken, to: aboard, useItem: hook, giveToNpc: knut }

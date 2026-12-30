@@ -33,18 +33,26 @@ public class RoomHub : Hub
         if (characterId is not null && (selected is null || !selected.Package.Characters.Any(c => c.Id == characterId && !c.NpcOnly)))
             return new JoinRoomResultDto(false, "Figur nicht verfügbar. Bitte erneut auswählen.", null);
         var playMode = request.PlayMode ?? selected?.Package.PlayMode ?? "shared";
-        if (playMode is not ("solo" or "shared")
-            || (playMode == "solo" && selected?.Package.PlayMode is not ("solo" or "shared"))
-            || (playMode == "shared" && (request.RunId is not null || request.ResumeToken is not null)))
+        if (playMode is not ("solo" or "shared" or "group")
+            || (playMode != "shared" && selected?.Package.PlayMode is not ("solo" or "shared"))
+            || (playMode != "solo" && (request.RunId is not null || request.ResumeToken is not null))
+            || (playMode != "group" && request.InvitationCode is not null))
             return new(false, "Diese Spielart ist für die Welt nicht verfügbar.", null);
 
         string? resumeToken = null;
+        string? invitationCode = null;
         JoinResult result;
         if (playMode == "solo")
         {
             var joined = _worlds.JoinSolo(selected!.Package.Id, Context.ConnectionId, request.DisplayName, characterId,
                 request.RunId, request.ResumeToken);
             (selected, result, resumeToken) = joined;
+        }
+        else if (playMode == "group")
+        {
+            var joined = _worlds.JoinGroup(selected!.Package.Id, Context.ConnectionId, request.DisplayName,
+                characterId, request.InvitationCode);
+            (selected, result, invitationCode) = joined;
         }
         else
         {
@@ -73,7 +81,7 @@ public class RoomHub : Hub
             }
 
             await Clients.OthersInGroup(group).SendAsync("UserJoined", new UserJoinedDto(result.Session.ToDto(), roomId));
-            return new(true, null, snapshot, selected?.RunId, resumeToken);
+            return new(true, null, snapshot, playMode == "solo" ? selected?.RunId : null, resumeToken, invitationCode);
         }
         catch
         {
@@ -198,7 +206,7 @@ public class RoomHub : Hub
         }
         finally
         {
-            if (runtime?.RunId is not null) _worlds.ReleaseSolo(runtime, Context.ConnectionId);
+            if (runtime?.RunId is not null) _worlds.ReleaseRun(runtime, Context.ConnectionId);
             Context.Items.Remove("world");
         }
     }

@@ -33,7 +33,7 @@ public partial class RoomSessionManager
                     navigationRooms.Add(room.Id);
                     var before = _navigation.Geometry(room);
                     var after = proposed.Geometry(room);
-                    if (room.Id == _soloStartRoom && !after.IsWalkable(room.SpawnPoint))
+                    if (room.Id == _protectedStartRoom && !after.IsWalkable(room.SpawnPoint))
                         return "Diese Änderung würde den Startpunkt für den Wiedereinstieg versperren.";
                     foreach (var patrol in UpdateNpcPatrols(room, npcNow))
                     {

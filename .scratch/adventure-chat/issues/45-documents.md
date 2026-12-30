@@ -6,6 +6,8 @@
 
 **Status:** ready-for-human
 
+Lokaler Commit `53e367a`. Die Abnahme wurde ausdrücklich auf später verschoben.
+
 ## Acceptance criteria
 
 - [x] Ein Faltplan und ein Brief lassen sich vergrößern, blättern und schließen. Text bleibt auch in kleinem Spielfenster lesbar.

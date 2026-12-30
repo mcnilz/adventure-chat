@@ -152,7 +152,8 @@ public record JoinRoomRequestDto(
     string? CharacterId = null,
     string? PlayMode = null,
     string? RunId = null,
-    string? ResumeToken = null
+    string? ResumeToken = null,
+    string? InvitationCode = null
 );
 
 public record JoinRoomResultDto(
@@ -160,7 +161,8 @@ public record JoinRoomResultDto(
     string? Error,
     RoomSnapshotDto? Snapshot,
     string? RunId = null,
-    string? ResumeToken = null
+    string? ResumeToken = null,
+    string? InvitationCode = null
 );
 
 public record ChangeRoomRequestDto(string ExitId);

@@ -106,7 +106,7 @@ public class SoloRunHubTests
         Assert.That(result.Success, Is.False);
         Assert.That(result.Error, Does.Contain("Startpunkt"));
         Assert.That(runtime.Sessions.GetSnapshot("first")!.ObjectRevision, Is.EqualTo(revision));
-        catalog.ReleaseSolo(runtime, "first");
+        catalog.ReleaseRun(runtime, "first");
         Assert.That(catalog.JoinSolo(world.Id, "second", "Probe", null, runtime.RunId, joined.ResumeToken).Result.Success, Is.True);
     }
 
@@ -123,19 +123,19 @@ public class SoloRunHubTests
         var active = catalog.JoinSolo(world.Id, "active", "Probe", null);
         Assert.That(first.Result.Success && active.Result.Success, Is.True);
         Assert.That(first.Runtime!.Sessions.SendChatMessage("first", "Fortschritt").Success, Is.True);
-        catalog.ReleaseSolo(first.Runtime, "first");
+        catalog.ReleaseRun(first.Runtime, "first");
         clock.Now += TimeSpan.FromMinutes(30) - TimeSpan.FromMilliseconds(1);
         var resumed = catalog.JoinSolo(world.Id, "second", "Probe", null, first.Runtime.RunId, first.ResumeToken);
         Assert.That(resumed.Result.Success, Is.True);
         Assert.That(resumed.Result.Snapshot!.RecentMessages.Single().Text, Is.EqualTo("Fortschritt"));
-        catalog.ReleaseSolo(resumed.Runtime!, "second");
+        catalog.ReleaseRun(resumed.Runtime!, "second");
         clock.Now += TimeSpan.FromMinutes(30);
         Assert.That(catalog.JoinSolo(world.Id, "third", "Probe", null, first.Runtime.RunId, first.ResumeToken).Result.Success, Is.False);
 
-        catalog.ReleaseSolo(active.Runtime!, "active");
+        catalog.ReleaseRun(active.Runtime!, "active");
         var afterLongSession = catalog.JoinSolo(world.Id, "fourth", "Probe", null, active.Runtime!.RunId, active.ResumeToken);
         Assert.That(afterLongSession.Result.Success, Is.True);
-        Assert.That(catalog.ResetSolo(world.Id), Is.EqualTo(new[] { "fourth" }));
+        Assert.That(catalog.ResetRuns(world.Id), Is.EqualTo(new[] { "fourth" }));
         Assert.That(afterLongSession.Runtime!.Sessions.GetPlayer("fourth"), Is.Null);
         Assert.That(catalog.JoinSolo(world.Id, "fifth", "Probe", null, active.Runtime.RunId, active.ResumeToken).Result.Success, Is.False);
     }

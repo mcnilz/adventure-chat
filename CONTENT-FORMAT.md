@@ -60,7 +60,7 @@ Geplant sind optionale Raumangaben für Draufsicht und feste Figurengröße, hor
 | Weltformat | Raumformat | Unterstützung |
 | --- | --- | --- |
 | `1.0.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben |
-| `1.1.0`–`1.21.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
+| `1.1.0`–`1.22.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
 | andere | beliebig | ausdrücklich abgelehnt |
 
 Das Manifest verwendet `formatVersion`, `id`, `name`, `contentVersion`, `startRoom`, `startSpawn` und `roomFormat`. `rooms` und `assets/images` sind paketrelative Verzeichnisse. Dateiname und Raum-ID stimmen überein; Hintergründe sind vollständige PNG-Dateien mit passenden Abmessungen; PNG-Dateien sind auf 64 MiB, ihre dekodierten Bilddaten auf 128 MiB und einzelne YAML-Dateien auf 1 MiB begrenzt. Absolute Pfade, `..` und symbolische Links/Junctions werden abgewiesen. Der Editor schreibt ausschließlich `version: 1`, prüft vorhandene Dateien vor Überschreiben und behält beim normalen Speichern die Manifestversion bei. Schema-Bündel und ihre lokalen Referenzen bleiben nach Veröffentlichung unverändert. Die ursprünglichen Legacy-Dateien und das ursprüngliche Schema bleiben als Referenz erhalten. `1.0.0` ist die erstmalige Veröffentlichung des Weltvertrags, keine Umdeutung des ganzzahligen Raumversionsfeldes; daher ist kein früheres Weltformat umzuversionieren. Weitere Formatänderungen folgen den Regeln im Kompatibilitätsvertrag.
@@ -167,7 +167,7 @@ Nach Erfolg bleiben weiterhin gültige Wege bestehen. Ungültige Wege werden ab 
 
 Die Editorvorschau prüft Wege, Objektaktionen und Ausgänge mit denselben Serverregeln wie das Spiel. Bei einem interaktiven Objekt verwendet „Automatisch“ die Auswahlregel für „Benutzen“. Über die Verbauswahl lässt sich eine konkrete Aktion testen. Die Vorschau verwendet den Raumdraft beim Start und isolierte Objektzustände, die nach einem Raumwechsel erhalten bleiben. Ein Neustart der Vorschau setzt sie auf die Anfangszustände zurück. Synthetisches Beispiel: `tests/Fixtures/navigation`.
 
-Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.21.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
+Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.22.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
 
 ### Sichtbare Objektübergänge ab 1.9.0
 
@@ -430,3 +430,16 @@ details:
 Die Ansicht beginnt auf der ersten Seite bei 100 Prozent. Seitenwahl und Vergrößerung bis 200 Prozent sind privat. Ein Raumwechsel oder der Verlust des geöffneten Funds schließt die Ansicht. Blättern ändert den Durchgang nicht.
 
 1.21.0 ist eine additive Minor-Version. Ohne `document` bleiben Bedeutung und Bedienung erhalten. Im [Manifest](schemas/world/1.21.0/world.schema.json) ändert sich nur die Formatversion. Ältere Schemabündel bleiben unverändert und lehnen das neue Feld ab. Vor dem Speichern von Dokumenten in einer älteren Welt muss im Editor das Upgrade gewählt werden.
+
+### Gruppenpartien ab 1.22.0
+
+Für die zusätzliche Auswahl **Eigene Gruppe** benötigt das [Manifest](schemas/world/1.22.0/world.schema.json) beide Angaben wie in [Knuts Hafencrew](worlds/crew/world.yaml).
+
+```yaml
+formatVersion: 1.22.0
+playMode: solo
+```
+
+Auch `playMode: shared` bietet die Gruppe an und wählt die bisherige gemeinsame Welt vor. Ohne `playMode` bleibt ausschließlich die gemeinsame Welt verfügbar. `group` ist eine Wahl beim Beitritt und kein gültiger Manifestwert. Einladungen gehören nur zum laufenden Durchgang. Das Startziel muss wie im Solospiel für spätere Beitritte begehbar bleiben.
+
+1.22.0 ist eine additive Minor-Version. Die bisherige Vorauswahl und alle Raumangaben bleiben gültig. Erst mit dem ausdrücklichen Formatwechsel erscheint die zusätzliche Spielart in Welten mit Vorauswahl. Das [Raumschema](schemas/world/1.22.0/room.schema.json) entspricht bis auf die ID der Version 1.21.0. Frühere Schemata und deren Interpretation bleiben unverändert.

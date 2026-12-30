@@ -83,6 +83,20 @@ Editor im Browser aufrufen: `http://localhost:5000/editor.html`
 Planungsannahmen: private Tests statt öffentlichem Dienst, ungefähr zehn gleichzeitige Besucher, Desktopbrowser mit Maus, Punktfigur für Wegfindung ohne Spielerkollision, flüchtige Sitzungen und Nachrichten. Diese Annahmen werden vor dem jeweiligen betroffenen Paket bestätigt. GitHub-Veröffentlichung ist eine spätere Option.
 
 
+## Knuts Hafencrew (Ticket 42)
+
+In der [Bootswerkstatt](worlds/crew/world.yaml) braucht Knut den Bootshaken links an der Wand. Die sieben PNGs stammen unverändert aus der [Referenzwelt](worlds/reference/ART-PROVENANCE.md).
+
+```powershell
+dotnet run --project src/AdventureChat.Server -- --World:Root "$PWD/worlds/crew" --authoring
+```
+
+Wählt **Eigene Gruppe** und **Neue Gruppe gründen**. Im Spiel öffnet **Einladen** den Code. Gebt ihn nur an Personen weiter, die mitspielen dürfen. Jedes Mitglied kann ihn kopieren. Öffnet die gleiche Welt in einem zweiten Fenster und wählt **Eigene Gruppe** und **Mit Code beitreten**. Wer den Haken mit **Nimm** geholt hat, kann einem anderen Mitglied die Übergabe überlassen. Klickt **Gib**, den Haken im Inventar und dann Knut an.
+
+Für einen späteren Wiedereintritt den Code vor dem Verlassen oder Neuladen aufbewahren. Bei automatischer Wiederverbindung verwendet der Client ihn direkt. Eine neue Gruppe beginnt mit eigenem Fortschritt. Nach 30 Minuten ohne Mitglieder, einem Serverneustart oder dem Speichern der Welt im Editor enden die betroffenen Partien. Die reine Vorschau hat ihren eigenen Stand.
+
+Im Editor [Weltformat 1.22.0](CONTENT-FORMAT.md#gruppenpartien-ab-1220) und unter **Spieleinstieg** eine Vorauswahl für Solo oder Gemeinsam einstellen. Nach dem Speichern die Weltwahl neu laden. **Nur gemeinsam (Standard)** behält den klassischen Chat ohne Gruppenauswahl.
+
 ## Die letzte Möwenpost (Ticket 45)
 
 In der [Hafenpost](worlds/post/world.yaml) hängt rechts am Regal ein Faltplan. **Schau an** öffnet ihn. Mit **Nimm** holt ihr den Brief bei der Möwe ab. Ein Rechtsklick auf den Fund öffnet ihn für euch. Klickt links auf den Brief und anschließend auf die Möwenpost, um ihn für alle zurückzugeben.

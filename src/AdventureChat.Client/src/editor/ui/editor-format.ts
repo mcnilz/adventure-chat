@@ -4,8 +4,9 @@ const PLAY_MODE_FORMAT = '1.18.0';
 const DISCOVERY_FORMAT = '1.19.0';
 const REQUIREMENT_FORMAT = '1.20.0';
 const DOCUMENT_FORMAT = '1.21.0';
+const GROUP_FORMAT = '1.22.0';
 const UPGRADE_FORMATS = ['1.8.0', '1.9.0', '1.10.0', '1.11.0', '1.12.0', '1.13.0', '1.14.0', '1.15.0', '1.16.0', '1.17.0',
-  PLAY_MODE_FORMAT, DISCOVERY_FORMAT, REQUIREMENT_FORMAT, DOCUMENT_FORMAT];
+  PLAY_MODE_FORMAT, DISCOVERY_FORMAT, REQUIREMENT_FORMAT, DOCUMENT_FORMAT, GROUP_FORMAT];
 
 export class EditorFormat {
   private readonly selector = document.querySelector<HTMLSelectElement>('#world-format')!;
@@ -79,6 +80,8 @@ export class EditorFormat {
     const changes: string[] = [];
     if (from) changes.push(`Beim Speichern wird das Weltformat von ${from} auf ${this.selector.value} geändert.`);
     if (this.playModeChange() !== undefined) changes.push('Der Spieleinstieg wird mit dem Raum gespeichert.');
+    if (this.supports(GROUP_FORMAT) && this.playModeSelector.value)
+      changes.push('Zusätzlich können Spieler eigene Gruppen per Einladungscode bilden.');
     this.hint.textContent = changes.join(' ');
   }
 }

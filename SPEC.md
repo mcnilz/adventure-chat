@@ -133,6 +133,10 @@ Die Referenzwelt erzählt die Nachtregatta ohne auswendig zu lernende Verbenfolg
 
 Ein Paket kann Solospiele anbieten und den Einstieg voreinstellen. Die bisherige gemeinsame Partie bleibt wählbar. Jede Solopartie trennt Teilnahme, Chat, Bewegung, NPC-Aktivität, Inventar und Objektzustände. Beim Wiederbeitritt innerhalb von 30 Minuten nach Trennung gilt der Start-Spawn mit dem erhaltenen Fortschritt. Der Tab muss den zugehörigen Nachweis vorlegen. Weder eine Durchgangs-ID allein noch die Kopie eines laufenden Tabs dürfen die aktive Verbindung übernehmen. Die Zuordnung ist flüchtig. Getrennte Gruppen, Einladungen und dauerhaftes Speichern folgen in eigenen Tickets.
 
+### Umfang von Ticket 42
+
+Eine dafür eingerichtete Welt erlaubt eigene Gruppen. Wer eine Partie gründet, kann weitere Personen per Code einladen. Später Beigetretene sehen die bereits verteilten Werkzeuge und können sie weitergeben. Ein Mitglied darf eine neue Gruppe beginnen, ohne den Stand der bisherigen Gruppe zu verändern. Eine ungültige oder abgelaufene Einladung führt zur Auswahl zurück. Andere Gruppen, Solospiele, die bisherige gemeinsame Welt und die Editorvorschau bleiben getrennt.
+
 ### Umfang von Ticket 43
 
 Autoren können einem Bilddetail eine benannte Erkenntnis und einen Folgetext zuordnen. Beim ersten ausdrücklichen **Schau an** erscheint die Beschreibung. Jede spätere Untersuchung derselben Erkenntnis im Durchgang liefert den jeweiligen Folgetext, auch nach einem Raumwechsel und für andere Teilnehmer. Nur die untersuchende Person sieht die Antwort. Vorbeilaufen, Zeigen und andere Verben lassen den Fortschritt unverändert. Bilddetails ohne Zuordnung behalten ihr Verhalten. Autoren können ihre Angaben im Editor prüfen, speichern, wieder öffnen und in einer getrennten Vorschau ausprobieren.

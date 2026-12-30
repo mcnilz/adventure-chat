@@ -8,6 +8,7 @@ import { GameViewport } from './ui/game-viewport.js';
 import { VerbBar } from './ui/verb-bar.js';
 import { InventoryPanel } from './ui/inventory.js';
 import { DocumentReader } from './ui/document-reader.js';
+import { GroupInvitation } from './ui/group-invitation.js';
 import { NpcDialoguePanel } from './ui/npc-dialogue-panel.js';
 import { NpcTourPanel } from './ui/npc-tour-panel.js';
 import { npcActorId } from './state/npc-cast.js';
@@ -37,12 +38,14 @@ async function initialize(): Promise<void> {
   const legacyFallback = major < 1 || (major === 1 && minor < 17);
   container.classList.toggle('has-inventory', !legacyFallback);
   const game = new AdventureGame(canvas, undefined, participant?.name, worldId, participant?.characterId, catalog, legacyFallback,
-    selection?.playMode, selection?.runCredentials);
+    selection?.entry);
   const score = referenceAudio(worlds.find(world => world.id === worldId));
   const audio = score && new GameAudio(score);
   const reader = new DocumentReader();
+  let invitation: GroupInvitation | undefined;
   game.onStopped = () => {
     reader.close();
+    invitation?.dispose();
     audio?.dispose();
   };
   if (audio) game.onLocalMotion = (foot, moved, seconds) => audio.advance(foot, moved, seconds);
@@ -147,7 +150,12 @@ async function initialize(): Promise<void> {
       try { await game.networkClient.leaveWorld(); }
       finally { location.reload(); }
     });
-    document.getElementById('game-toolbar')!.prepend(leave);
+    const toolbar = document.getElementById('game-toolbar')!;
+    toolbar.prepend(leave);
+    if (selection?.entry.playMode === 'group') {
+      invitation = new GroupInvitation(leave);
+      game.onGroupJoined = code => invitation?.joined(code);
+    }
   }
   container.hidden = false;
   const viewport = new GameViewport(
@@ -156,7 +164,15 @@ async function initialize(): Promise<void> {
   );
   document.getElementById('game-scale')!.addEventListener('click', () => audio?.uiFeedback());
   try { await game.start(); started = true; }
-  catch (error) { hints.dispose(); viewport.dispose(); game.stop(); container.hidden = true; showStartupError(error); }
+  catch (error) {
+    hints.dispose();
+    viewport.dispose();
+    game.stop();
+    container.hidden = true;
+    if (invitation) game.onWorldUnavailable(error instanceof Error ? error.message : String(error));
+    else showStartupError(error);
+    return;
+  }
 
   console.log('Adventure Chat game initialized with modular architecture.');
 }

@@ -1,4 +1,4 @@
-import { forgetRun, rememberRun, type RunCredentials } from './state/solo-run.js';
+import { forgetRun, rememberRun } from './state/solo-run.js';
 import { npcActorId } from './state/npc-cast.js';
 import { DEFAULT_ROOM } from './constants.js';
 import type { InputHandler } from './input/input-handler.js';
@@ -18,6 +18,7 @@ import type {
   DialogueOption,
   NpcPresence,
   NpcTourStatus,
+  PlayEntry,
   Point,
   RoomDefinition,
   RoomExit,
@@ -42,6 +43,7 @@ export class AdventureGame implements InteractionEvents {
   public onActionChanged?: (actionText: string) => void;
   public onActionFeedback?: (text: string) => void;
   public onWorldUnavailable?: (message: string) => void;
+  public onGroupJoined?: (code: string) => void;
   public onObjectsChanged?: () => void;
   public onInventorySelectionChanged?: () => void;
   public onRead?: NonNullable<InteractionEvents['onRead']>;
@@ -68,8 +70,7 @@ export class AdventureGame implements InteractionEvents {
     private readonly characterId?: string,
     characterCatalog?: CharacterCatalog,
     legacyActionFallback = true,
-    private readonly playMode?: 'solo' | 'shared',
-    private runCredentials?: RunCredentials
+    private entry: PlayEntry = { playMode: null }
   ) {
     this.state = new RoomState(initialRoom, playerName, characterCatalog);
     this.renderer = new RoomRenderer(canvas, this.state.room);
@@ -226,16 +227,22 @@ export class AdventureGame implements InteractionEvents {
       const request = {
         roomId, displayName: this.state.playerName,
         worldId: this.worldId ?? null, characterId: this.characterId ?? null,
-        playMode: this.playMode ?? null, ...this.runCredentials
+        ...this.entry
       };
       let result = await this.networkClient.joinRoom(request);
       // A reload can briefly overlap the old connection's disconnect processing.
-      if (!result.success && this.runCredentials) {
+      if (!result.success && this.entry.playMode === 'solo' && this.entry.runId) {
         await new Promise(resolve => setTimeout(resolve, 750));
         result = await this.networkClient.joinRoom(request);
       }
       if (!result.success) throw new Error(result.error ?? 'Weltbeitritt fehlgeschlagen.');
-      if (this.playMode === 'solo' && this.worldId) this.runCredentials = rememberRun(this.worldId, result);
+      if (this.entry.playMode === 'solo' && this.worldId)
+        this.entry = { playMode: 'solo', ...rememberRun(this.worldId, result) };
+      if (this.entry.playMode === 'group') {
+        if (!result.invitationCode) throw new Error('Der Einladungscode für die Gruppe fehlt.');
+        this.entry = { playMode: 'group', invitationCode: result.invitationCode };
+        this.onGroupJoined?.(result.invitationCode);
+      }
       if (result.snapshot) {
         this.applyRoomSnapshot(result.snapshot);
         this.state.chatMessages.length = 0;

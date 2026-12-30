@@ -13,19 +13,22 @@ public sealed class WorldRuntimeCatalog
     }
 
     public sealed record SoloJoin(Runtime? Runtime, JoinResult Result, string? ResumeToken = null);
+    public sealed record GroupJoin(Runtime? Runtime, JoinResult Result, string? InvitationCode = null);
 
-    private sealed class SoloRun(Runtime runtime, string resumeToken)
+    private sealed class Run(Runtime runtime, string? resumeToken = null, string? invitationCode = null)
     {
         public Runtime Runtime { get; } = runtime;
-        public string ResumeToken { get; } = resumeToken;
-        public string? ConnectionId { get; set; }
+        public string? ResumeToken { get; } = resumeToken;
+        public string? InvitationCode { get; } = invitationCode;
+        public HashSet<string> Connections { get; } = new(StringComparer.Ordinal);
         public DateTimeOffset DetachedAt { get; set; }
     }
 
-    private static readonly TimeSpan SoloIdleLimit = TimeSpan.FromMinutes(30);
+    private static readonly TimeSpan IdleLimit = TimeSpan.FromMinutes(30);
     private readonly Dictionary<string, Runtime> _worlds = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, SoloRun> _solo = new(StringComparer.Ordinal);
-    private readonly object _soloLock = new();
+    private readonly Dictionary<string, Run> _runs = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Run> _invitations = new(StringComparer.OrdinalIgnoreCase);
+    private readonly object _runLock = new();
     private readonly IPathfindingService _pathfinder;
     private readonly TimeProvider _clock;
 
@@ -52,21 +55,18 @@ public sealed class WorldRuntimeCatalog
         if (Find(worldId) is not { } world || world.Package.PlayMode is not ("solo" or "shared"))
             return new(null, new(false, unavailable, null, null));
 
-        lock (_soloLock)
+        lock (_runLock)
         {
             RemoveExpiredRuns();
-            SoloRun run;
+            Run run;
             if (runId is null && resumeToken is null)
             {
-                var rooms = new RoomService(world.Rooms.GetAllRooms());
-                var sessions = new RoomSessionManager(rooms, _pathfinder, _clock, world.Package.StartRoom);
-                var runtime = new Runtime(world.Package, rooms, sessions, Guid.NewGuid().ToString("N"));
-                run = new SoloRun(runtime, Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
+                run = new Run(NewRuntime(world), resumeToken: Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
             }
             else
             {
-                if (runId is null || resumeToken is null || !_solo.TryGetValue(runId, out var existing)
-                    || existing.ConnectionId is not null || existing.Runtime.Package.Id != world.Package.Id
+                if (runId is null || resumeToken is null || !_runs.TryGetValue(runId, out var existing)
+                    || existing.ResumeToken is null || existing.Connections.Count > 0 || existing.Runtime.Package.Id != world.Package.Id
                     || resumeToken.Length != existing.ResumeToken.Length
                     || !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(existing.ResumeToken),
                         Encoding.UTF8.GetBytes(resumeToken)))
@@ -74,44 +74,86 @@ public sealed class WorldRuntimeCatalog
                 run = existing;
             }
 
-            var result = run.Runtime.Sessions.JoinRoom(connectionId, world.Package.StartRoom, displayName,
-                characterId: characterId);
-            if (!result.Success)
-                return new(null, result);
-
-            run.ConnectionId = connectionId;
-            _solo[run.Runtime.RunId!] = run;
-            return new(run.Runtime, result, run.ResumeToken);
+            var result = Join(run, connectionId, displayName, characterId);
+            return result.Success ? new(run.Runtime, result, run.ResumeToken) : new(null, result);
         }
     }
 
-    public void ReleaseSolo(Runtime runtime, string connectionId)
+    public GroupJoin JoinGroup(string worldId, string connectionId, string? displayName, string? characterId,
+        string? invitationCode = null)
     {
-        lock (_soloLock)
+        if (Find(worldId) is not { } world || world.Package.FormatVersion != "1.22.0"
+            || world.Package.PlayMode is not ("solo" or "shared"))
+            return new(null, new(false, "Diese Spielart ist für die Welt nicht verfügbar.", null, null));
+
+        lock (_runLock)
         {
-            if (runtime.RunId is null || !_solo.TryGetValue(runtime.RunId, out var run)
-                || run.ConnectionId != connectionId)
+            RemoveExpiredRuns();
+            Run run;
+            if (invitationCode is null)
+            {
+                var code = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+                run = new Run(NewRuntime(world), invitationCode: code);
+            }
+            else
+            {
+                if (invitationCode.Length != 32 || !_invitations.TryGetValue(invitationCode, out var existing)
+                    || existing.Runtime.Package.Id != world.Package.Id)
+                    return new(null, new(false, "Die Einladung ist ungültig oder abgelaufen.", null, null));
+                run = existing;
+            }
+
+            var result = Join(run, connectionId, displayName, characterId);
+            return result.Success ? new(run.Runtime, result, run.InvitationCode) : new(null, result);
+        }
+    }
+
+    private Runtime NewRuntime(Runtime world)
+    {
+        var rooms = new RoomService(world.Rooms.GetAllRooms());
+        var sessions = new RoomSessionManager(rooms, _pathfinder, _clock, world.Package.StartRoom);
+        return new Runtime(world.Package, rooms, sessions, Guid.NewGuid().ToString("N"));
+    }
+
+    private JoinResult Join(Run run, string connectionId, string? displayName, string? characterId)
+    {
+        var result = run.Runtime.Sessions.JoinRoom(connectionId, run.Runtime.Package.StartRoom, displayName,
+            characterId: characterId);
+        if (!result.Success) return result;
+
+        run.Connections.Add(connectionId);
+        _runs[run.Runtime.RunId!] = run;
+        if (run.InvitationCode is { } code) _invitations[code] = run;
+        return result;
+    }
+
+    public void ReleaseRun(Runtime runtime, string connectionId)
+    {
+        lock (_runLock)
+        {
+            if (runtime.RunId is null || !_runs.TryGetValue(runtime.RunId, out var run)
+                || !run.Connections.Remove(connectionId))
                 return;
             if (run.Runtime.Sessions.GetPlayer(connectionId) is not null)
                 run.Runtime.Sessions.Leave(connectionId);
-            run.DetachedAt = _clock.GetUtcNow();
-            run.ConnectionId = null;
+            if (run.Connections.Count == 0) run.DetachedAt = _clock.GetUtcNow();
         }
     }
 
-    public IReadOnlyList<string> ResetSolo(string worldId)
+    public IReadOnlyList<string> ResetRuns(string worldId)
     {
         var connections = new List<string>();
-        lock (_soloLock)
+        lock (_runLock)
         {
-            foreach (var pair in _solo.Where(pair => string.Equals(pair.Value.Runtime.Package.Id, worldId,
+            foreach (var run in _runs.Values.Where(run => string.Equals(run.Runtime.Package.Id, worldId,
                 StringComparison.OrdinalIgnoreCase)).ToArray())
             {
-                _solo.Remove(pair.Key);
-                var run = pair.Value;
-                if (run.ConnectionId is not { } connectionId) continue;
-                run.Runtime.Sessions.Leave(connectionId);
-                connections.Add(connectionId);
+                RemoveRun(run);
+                foreach (var connectionId in run.Connections)
+                {
+                    run.Runtime.Sessions.Leave(connectionId);
+                    connections.Add(connectionId);
+                }
             }
         }
         return connections;
@@ -119,17 +161,23 @@ public sealed class WorldRuntimeCatalog
 
     internal IReadOnlyList<Runtime> ActiveRuntimes()
     {
-        lock (_soloLock)
+        lock (_runLock)
         {
             RemoveExpiredRuns();
-            return [.. _worlds.Values, .. _solo.Values.Where(run => run.ConnectionId is not null).Select(run => run.Runtime)];
+            return [.. _worlds.Values, .. _runs.Values.Where(run => run.Connections.Count > 0).Select(run => run.Runtime)];
         }
     }
 
     private void RemoveExpiredRuns()
     {
-        var cutoff = _clock.GetUtcNow() - SoloIdleLimit;
-        foreach (var pair in _solo.Where(pair => pair.Value.ConnectionId is null && pair.Value.DetachedAt <= cutoff).ToArray())
-            _solo.Remove(pair.Key);
+        var cutoff = _clock.GetUtcNow() - IdleLimit;
+        foreach (var run in _runs.Values.Where(run => run.Connections.Count == 0 && run.DetachedAt <= cutoff).ToArray())
+            RemoveRun(run);
+    }
+
+    private void RemoveRun(Run run)
+    {
+        _runs.Remove(run.Runtime.RunId!);
+        if (run.InvitationCode is { } code) _invitations.Remove(code);
     }
 }
