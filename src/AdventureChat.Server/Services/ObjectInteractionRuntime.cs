@@ -70,6 +70,21 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
     public static Point2D AnimationPoint(RoomObject obj, ObjectActorAnimation animation) => UsePoints(obj)[animation.Point];
     public static bool AtAnimationPoint(Point2D actor, Point2D point) => actor.DistanceTo(point) <= 1;
 
+    internal SavedObject[] SaveObjects() => _states.Select(pair =>
+        new SavedObject(pair.Key.Room, pair.Key.Object, pair.Value)).ToArray();
+
+    internal bool RestoreObjects(IEnumerable<SavedObject> saved)
+    {
+        foreach (var state in saved)
+        {
+            var room = rooms.GetRoom(state.Room);
+            var obj = room?.Objects?.FirstOrDefault(candidate => candidate.Id == state.Object);
+            if (obj?.Interaction is not { } interaction || !interaction.States.Any(s => s.Id == state.State) ||
+                !_states.TryAdd((room!.Id, obj.Id), state.State)) return false;
+        }
+        return true;
+    }
+
     public void RestorePreview(IReadOnlyList<PreviewObjectStates> restored)
     {
         foreach (var group in restored)

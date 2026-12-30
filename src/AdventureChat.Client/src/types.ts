@@ -267,7 +267,14 @@ export interface RoomDetail {
   readonly replies?: Readonly<Partial<Record<'take' | 'open' | 'close' | 'push' | 'pull' | 'use', string>>> | null;
 }
 
+export interface RoomAudio {
+  readonly music?: string | null;
+  readonly ambience?: string | null;
+  readonly actions?: readonly { objectId: string; actionId: string; sound: string }[] | null;
+}
+
 export interface RoomDefinition {
+  readonly audio?: RoomAudio | null;
   readonly details?: readonly RoomDetail[] | null;
   readonly npcs?: readonly NpcPresence[] | null;
   readonly npcSample?: number;
@@ -356,7 +363,7 @@ export interface UserLeftDto {
 
 export type PlayEntry =
   | { readonly playMode: 'shared' | null }
-  | { readonly playMode: 'solo'; readonly runId?: string; readonly resumeToken?: string }
+  | { readonly playMode: 'solo'; readonly runId?: string; readonly resumeToken?: string; readonly savedGame?: string }
   | { readonly playMode: 'group'; readonly invitationCode?: string };
 
 export type JoinRoomRequestDto = PlayEntry & {
@@ -373,6 +380,11 @@ export interface JoinRoomResultDto {
   readonly success: boolean;
   readonly error: string | null;
   readonly snapshot: RoomSnapshotDto | null;
+}
+
+export interface SoloSaveResultDto {
+  readonly savedGame: string | null;
+  readonly error: string | null;
 }
 
 export interface ChangeRoomRequestDto {

@@ -1,5 +1,9 @@
 # Qualität und Testgrenzen
 
+Für [Ticket 56](.scratch/adventure-chat/issues/56-audio.md) prüfen die Serverfälle in `PackageAudioTests` Versionsgrenzen, Zuordnungen und WAV-Dateien. Die Browserfälle beobachten die tatsächliche Medienwiedergabe bei zwei Teilnehmern, zwei Paketen mit gleichnamigen Räumen und Dateien, Raumwechsel, Wiederverbindung, verweigerter Wiedergabe und verspätet abgeschlossenen Gesten. `PackageAudioEditorTests` deckt die getrennte Vorschau nach Speichern und erneutem Laden ab. Für die Klangwirkung bleibt die [Hörprobe](docs/audio.md#klang-der-gezeiten).
+
+Für [Ticket 59](.scratch/adventure-chat/issues/59-continue.md) prüft `SoloSaveTests` einen Neustart von Chromium mit persistentem Profil und des ASP.NET-Hosts auf gleicher Adresse. Hinzu kommen beschädigte und fremde Spielstände, Versions- und Raumwechsel, Überschreibschutz, ausgefallener Browserspeicher und die Abgrenzung zu gemeinsamen Partien.
+
 Für [Ticket 54](.scratch/adventure-chat/issues/54-animation.md) prüft `FrameTransitionTests` unter anderem fehlende Bilder, Figurenraster, Zeiten, Versionsgrenzen und den Fortschritt bei späterem Beitritt. `SailTests` vergleicht sichtbare Canvas-Pixel mit dem Segel und jeder zugehörigen Figurenpose und prüft Ablehnung, Ziel und Unterbrechung. `TransitionFramesEditorTests` prüft Reihenfolge, Dauer und Figurenbilder über Speichern und Neuladen sowie die getrennte Vorschau in einer anderen Welt. Die visuelle Wirkung bleibt Teil der manuellen Abnahme.
 
 Für [Ticket 47](.scratch/adventure-chat/issues/47-dialogue.md) prüfen die Serverfälle in `DialogueTopicTests` u. a. Ziele, Erreichbarkeit, ausgeschlossene automatische Schleifen, Limits und veraltete Auswahlen. Die gleichnamigen Browserfälle prüfen zwei Personen bei derselben Figur, Sprecherwechsel, lange Zeilen, Rücksprung, Ende, Escape und Raumwechsel. `DialogueTopicsEditorTests` prüft eine zweite Welt mit Formatwechsel, Speichern, Neuladen und isolierter Vorschau.

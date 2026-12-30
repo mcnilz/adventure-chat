@@ -19,6 +19,9 @@ internal sealed class RoomActivityUpdates(WorldRuntimeCatalog worlds, IHubContex
                     foreach (var change in result.Changes)
                         await hub.Clients.Group(world.Group(change.RoomId))
                             .SendAsync("ObjectStatesChanged", change, stoppingToken);
+                    if (result.Sound is { } sound)
+                        await hub.Clients.Client(connectionId).SendAsync("ActionSound",
+                            sound.RoomId, sound.ObjectId, sound.ActionId, stoppingToken);
                     if (result.Error is { } error && sessions.GetPlayer(connectionId) is not null)
                         await hub.Clients.Client(connectionId).SendAsync("ObjectActionFeedback",
                             new ObjectActionFeedbackDto(roomId, error), stoppingToken);

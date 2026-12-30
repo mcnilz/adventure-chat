@@ -6,6 +6,8 @@
 
 **Status:** ready-for-human
 
+Lokaler Commit `fb828a9`. Die Abnahme wurde ausdrücklich auf später verschoben.
+
 ## Acceptance criteria
 
 - [x] Autoren legen Reihenfolge, Dauer und Endbild fest. Eine abgewiesene Aktion startet die Folge nicht.

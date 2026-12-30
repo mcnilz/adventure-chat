@@ -1,6 +1,7 @@
 import { EditorObjects } from './ui/editor-objects.js';
 import { EditorDetails } from './ui/editor-details.js';
 import { EditorDialogues } from './ui/editor-dialogues.js';
+import { EditorAudio } from './ui/editor-audio.js';
 import { applyObjectAppearances } from '../state/object-appearance.js';
 import { blocksExit } from './core/editor-interaction-references.js';
 import { roomWithSelectedAppearance } from './core/editor-state-view.js';
@@ -30,6 +31,7 @@ export class EditorApp {
   private readonly objectPanel: EditorObjects;
   private readonly details: EditorDetails;
   private readonly dialogues: EditorDialogues;
+  private readonly audio: EditorAudio;
   private readonly format: EditorFormat;
   private readonly camera: EditorCamera;
   private readonly state: EditorState;
@@ -57,6 +59,7 @@ export class EditorApp {
       this.objectPanel.update(this.format);
       this.details.update(this.format);
       this.dialogues.update(this.format);
+      this.audio.update(this.format);
       this.form.setUnsaved(this.hasUnsavedChanges());
     });
     canvas.addEventListener("object-loaded", () => this.render());
@@ -139,7 +142,11 @@ export class EditorApp {
       if (this.hasUnsavedChanges()) e.preventDefault();
     });
 
-    this.objectPanel = new EditorObjects(this.state, () => this.syncStateAndRender(), (m) => this.setStatus(m, "error"));
+    this.audio = new EditorAudio(this.state, () => this.syncStateAndRender());
+    this.objectPanel = new EditorObjects(this.state, () => {
+      this.audio.update(this.format);
+      this.syncStateAndRender();
+    }, (m) => this.setStatus(m, "error"));
     this.details = new EditorDetails(this.state, () => this.syncStateAndRender());
     this.dialogues = new EditorDialogues(this.state, () => this.syncStateAndRender());
     this.syncAllViews();
@@ -256,7 +263,7 @@ export class EditorApp {
 
   public async saveRoom(): Promise<boolean> {
     if (this.saving) return false;
-    if (!this.details.validate() || !this.dialogues.validate()) return false;
+    if (!this.validateRoomContent()) return false;
     if (!this.form.validateDimensions() || !this.objectPanel.interactions.validateFields()) return false;
     this.state.updateProperties(this.form.readEdit());
     this.form.setUnsaved(this.hasUnsavedChanges());
@@ -305,7 +312,7 @@ export class EditorApp {
   }
 
   public async validateRoom(): Promise<boolean> {
-    if (!this.details.validate() || !this.dialogues.validate()) return false;
+    if (!this.validateRoomContent()) return false;
     if (!this.form.validateDimensions() || !this.objectPanel.interactions.validateFields()) return false;
     this.state.updateProperties(this.form.readEdit());
     this.form.setUnsaved(this.hasUnsavedChanges());
@@ -333,7 +340,7 @@ export class EditorApp {
   }
 
   public async validateWorld(): Promise<boolean> {
-    if (!this.details.validate() || !this.dialogues.validate()) return false;
+    if (!this.validateRoomContent()) return false;
     this.form.clearValidationErrors();
     this.setStatus('Validiere alle Räume und Übergänge der Welt...', 'info');
 
@@ -355,9 +362,13 @@ export class EditorApp {
     }
   }
 
+  private validateRoomContent(): boolean {
+    return this.details.validate() && this.dialogues.validate() && this.audio.validate();
+  }
+
   public toggleMode(): void {
     if (this.mode === 'edit') {
-      if (!this.details.validate() || !this.dialogues.validate()) return;
+      if (!this.validateRoomContent()) return;
       this.mode = 'preview';
       this.camera.configure(this.state.toRoomDefinition(), true);
       this.toolbar.updateModeButton('preview');
@@ -385,6 +396,7 @@ export class EditorApp {
     }
     const deleted = this.state.deleteSelected();
     if (deleted) {
+      if (selection.type === 'object') this.audio.update(this.format);
       this.syncStateAndRender();
     }
   }
@@ -450,6 +462,7 @@ export class EditorApp {
   private syncAllViews(): void {
     this.details.update(this.format, true);
     this.dialogues.update(this.format, true);
+    this.audio.update(this.format, true);
     const room = this.state.getRoom();
     this.form.updateFromRoom(room, this.hasUnsavedChanges());
     this.editorRenderer.setBackground(EditorApi.backgroundUrl(room.background));

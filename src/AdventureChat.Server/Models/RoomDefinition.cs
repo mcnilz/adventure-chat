@@ -49,7 +49,8 @@ public sealed record RoomDefinition(
     IReadOnlyList<RoomObject>? Objects = null,
     RoomDepthScale? DepthScale = null,
     IReadOnlyList<NpcDefinition>? Npcs = null,
-    IReadOnlyList<RoomDetail>? Details = null
+    IReadOnlyList<RoomDetail>? Details = null,
+    RoomAudio? Audio = null
 )
 {
     public IReadOnlyList<RoomSpawn> Spawns { get; init; } = Spawns ?? new List<RoomSpawn> { new("entry", SpawnPoint) };

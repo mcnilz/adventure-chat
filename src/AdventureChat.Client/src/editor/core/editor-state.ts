@@ -1,4 +1,4 @@
-import type { RoomDefinition, RoomDetail } from '../../types.js';
+import type { RoomAudio, RoomDefinition, RoomDetail } from '../../types.js';
 import { deleteSelected, editSelected } from './editor-entities.js';
 import { EditorGeometry } from './editor-geometry.js';
 import { applyRoomProperties, clampPosition, createRoomObject, validRoomObject } from './editor-room-properties.js';
@@ -54,6 +54,12 @@ export class EditorState {
   public setDetails(details: readonly RoomDetail[]): void {
     if (details.length) this.currentRoom.details = [...details];
     else delete this.currentRoom.details;
+    this.changed();
+  }
+
+  public setAudio(audio: RoomAudio): void {
+    if (audio.music || audio.ambience || audio.actions?.length) this.currentRoom.audio = audio;
+    else delete this.currentRoom.audio;
     this.changed();
   }
 

@@ -3,7 +3,7 @@ using System.Text;
 
 namespace AdventureChat.Server.Services;
 
-public sealed class WorldRuntimeCatalog
+public sealed partial class WorldRuntimeCatalog
 {
     public sealed record Runtime(WorldPackage Package, IRoomService Rooms, IRoomSessionManager Sessions, string? RunId = null)
     {
@@ -82,7 +82,7 @@ public sealed class WorldRuntimeCatalog
     public GroupJoin JoinGroup(string worldId, string connectionId, string? displayName, string? characterId,
         string? invitationCode = null)
     {
-        if (Find(worldId) is not { } world || world.Package.FormatVersion is not ("1.22.0" or "1.23.0" or "1.24.0")
+        if (Find(worldId) is not { } world || world.Package.FormatVersion is not ("1.22.0" or "1.23.0" or "1.24.0" or "1.25.0")
             || world.Package.PlayMode is not ("solo" or "shared"))
             return new(null, new(false, "Diese Spielart ist für die Welt nicht verfügbar.", null, null));
 
@@ -115,10 +115,10 @@ public sealed class WorldRuntimeCatalog
         return new Runtime(world.Package, rooms, sessions, Guid.NewGuid().ToString("N"));
     }
 
-    private JoinResult Join(Run run, string connectionId, string? displayName, string? characterId)
+    private JoinResult Join(Run run, string connectionId, string? displayName, string? characterId, SoloCheckpoint? save = null)
     {
-        var result = run.Runtime.Sessions.JoinRoom(connectionId, run.Runtime.Package.StartRoom, displayName,
-            characterId: characterId);
+        var result = run.Runtime.Sessions.JoinRoom(connectionId, save?.RoomId ?? run.Runtime.Package.StartRoom,
+            displayName, save?.Position, characterId);
         if (!result.Success) return result;
 
         run.Connections.Add(connectionId);

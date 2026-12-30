@@ -58,10 +58,10 @@ Stand vom 30.12.2026. Maßgeblich für laufende Arbeiten ist der Status im jewei
 | [53 (draft)](.scratch/adventure-chat/issues/53-phases.md) | Räume mit dem Handlungsfortschritt verändern | 44 |
 | [54 (ready-for-human)](.scratch/adventure-chat/issues/54-animation.md) | Objekte und Figuren mit Bildfolgen animieren | keine |
 | [55 (draft)](.scratch/adventure-chat/issues/55-scenes.md) | Eine Szene am Einstieg und nach einem Fund ansehen | 43, 54 |
-| [56 (draft)](.scratch/adventure-chat/issues/56-audio.md) | Eigene Musik und Geräusche im Weltpaket verwenden | keine |
+| [56 (ready-for-human)](.scratch/adventure-chat/issues/56-audio.md) | Eigene Musik und Geräusche im Weltpaket verwenden | keine |
 | [57 (draft)](.scratch/adventure-chat/issues/57-scene-audio.md) | Ton mit Szenen und Phasen wechseln | 53, 55, 56 |
 | [58 (draft)](.scratch/adventure-chat/issues/58-finish.md) | Ein Abenteuer beenden und die Welt weiter besuchen | 41, 44, 53, 55 |
-| [59 (draft)](.scratch/adventure-chat/issues/59-continue.md) | Ein Solospiel speichern und fortsetzen | 41 |
+| [59 (ready-for-human)](.scratch/adventure-chat/issues/59-continue.md) | Ein Solospiel speichern und fortsetzen | 41 |
 | [60 (draft)](.scratch/adventure-chat/issues/60-resume-story.md) | Eine Geschichte nach einer Pause korrekt fortsetzen | 48, 52, 53, 58, 59, 62, 63 |
 | [61 (draft)](.scratch/adventure-chat/issues/61-sample.md) | Ein kurzes eigenständiges Beispielabenteuer durchspielen | 42, 46, 48, 50, 57, 60, 62, 63 |
 | [62 (draft)](.scratch/adventure-chat/issues/62-timed-actions.md) | Geräteaktionen für das nächste Zeitfenster vormerken | 50 |
@@ -88,7 +88,7 @@ Beispiele möglichst in vorhandene Räume und Stationen integrieren. Ein zusätz
 
 [Ticket 40](.scratch/adventure-chat/issues/40-adventure-epic.md) bündelt die User Stories, die gemeinsamen Abnahmekriterien und die direkten Abhängigkeiten. Die [Testgrenzen](TESTING.md#epic-40-und-tickets-4161) sind für die Planung bestätigt. Alle Funktionspakete schließen ihre Vorführung und die jeweils betroffenen Autorenfunktionen ein.
 
-Die Abnahmen von 42, 44, 45, 47 und 54 wurden verschoben. 55 wartet auf die Abnahme von 54. Die Tickets 56 und 59 haben keine offenen Blocker und erfordern jeweils eine eigene Paketfreigabe. Der Abschluss des Epics erfordert die separate Abnahme aller Pakete einschließlich des unabhängigen Beispielabenteuers.
+Die Tickets 42, 44, 45, 47, 54, 56 und 59 warten auf menschliche Abnahme. Die übrigen Pakete haben offene Blocker. Die Abnahme von 45 gibt 46, 49 und 51 frei. Die Abnahme von 44 gibt 53 frei, die von 54 gibt 55 frei. Der Abschluss des Epics erfordert die separate Abnahme aller Pakete einschließlich des unabhängigen Beispielabenteuers.
 
 ## Vorgezogene Testoptimierung
 

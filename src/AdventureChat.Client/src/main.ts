@@ -1,5 +1,6 @@
 import { AdventureGame } from './game.js';
 import { GameAudio } from './audio/game-audio.js';
+import { PackageAudio } from './audio/package-audio.js';
 import { referenceAudio } from './audio/reference-audio.js';
 import { ChatUiController } from './ui/chat-ui.js';
 import type { ChatMessageDto } from './types.js';
@@ -9,6 +10,7 @@ import { VerbBar } from './ui/verb-bar.js';
 import { InventoryPanel } from './ui/inventory.js';
 import { DocumentReader } from './ui/document-reader.js';
 import { GroupInvitation } from './ui/group-invitation.js';
+import { saveSlot } from './state/solo-save.js';
 import { NpcDialoguePanel } from './ui/npc-dialogue-panel.js';
 import { NpcTourPanel } from './ui/npc-tour-panel.js';
 import { npcActorId } from './state/npc-cast.js';
@@ -39,17 +41,23 @@ async function initialize(): Promise<void> {
   container.classList.toggle('has-inventory', !legacyFallback);
   const game = new AdventureGame(canvas, undefined, participant?.name, worldId, participant?.characterId, catalog, legacyFallback,
     selection?.entry);
-  const score = referenceAudio(worlds.find(world => world.id === worldId));
+  const world = worlds.find(world => world.id === worldId);
+  const packageAudio = world?.hasAudio ? new PackageAudio(path =>
+    `/world-assets/${encodeURIComponent(world.id)}/audio/${path.slice('assets/audio/'.length)}`) : undefined;
+  const score = packageAudio ? undefined : referenceAudio(world);
   const audio = score && new GameAudio(score);
   const reader = new DocumentReader();
   let invitation: GroupInvitation | undefined;
+  let soloSave: HTMLButtonElement | undefined;
   game.onStopped = () => {
     reader.close();
     invitation?.dispose();
     audio?.dispose();
+    packageAudio?.dispose();
   };
   if (audio) game.onLocalMotion = (foot, moved, seconds) => audio.advance(foot, moved, seconds);
   game.onObjectActionConfirmed = action => audio?.action(action);
+  game.onActionSound = (object, action) => packageAudio?.confirmed(object, action);
   window.__ADVENTURE_GAME__ = game;
 
   const chatUi = new ChatUiController(
@@ -95,6 +103,7 @@ async function initialize(): Promise<void> {
     reader.close();
     inventory.update();
     audio?.enter(room.id);
+    packageAudio?.enter(room.audio);
     roomLabel.textContent = room.name;
     roomLabel.title = room.name;
     chatUi.appendSystemMessage(`Raum gewechselt: ${room.name}`);
@@ -118,6 +127,7 @@ async function initialize(): Promise<void> {
     dialogue.open(npc, options, choose);
   };
   game.onConnectionStatusChanged = status => {
+    if (soloSave) soloSave.disabled = status !== 'connected';
     if (status !== 'connected') reader.close();
     chatUi.setConnectionStatus(status);
     if (status !== 'connected') hints.clear();
@@ -137,6 +147,7 @@ async function initialize(): Promise<void> {
 
   game.onWorldUnavailable = message => {
     audio?.dispose();
+    packageAudio?.dispose();
     sessionStorage.setItem('world-selection-error', message);
     location.reload();
   };
@@ -147,11 +158,28 @@ async function initialize(): Promise<void> {
     leave.addEventListener('click', async () => {
       leave.disabled = true;
       audio?.dispose();
+      packageAudio?.dispose();
       try { await game.networkClient.leaveWorld(); }
       finally { location.reload(); }
     });
     const toolbar = document.getElementById('game-toolbar')!;
     toolbar.prepend(leave);
+    if (selection?.entry.playMode === 'solo') {
+      const save = document.createElement('button');
+      soloSave = save;
+      save.disabled = true;
+      save.id = 'solo-save';
+      save.textContent = 'Speichern';
+      save.title = 'Solospiel in diesem Browser speichern';
+      save.onclick = async () => {
+        save.disabled = leave.disabled = true;
+        const status = await saveSlot(worldId, game.character.characterId ?? null, () => game.networkClient.saveSolo());
+        game.onActionFeedback?.(status);
+        leave.disabled = false;
+        save.disabled = game.connectionStatus !== 'connected';
+      };
+      leave.after(save);
+    }
     if (selection?.entry.playMode === 'group') {
       invitation = new GroupInvitation(leave);
       game.onGroupJoined = code => invitation?.joined(code);
@@ -169,7 +197,8 @@ async function initialize(): Promise<void> {
     viewport.dispose();
     game.stop();
     container.hidden = true;
-    if (invitation) game.onWorldUnavailable(error instanceof Error ? error.message : String(error));
+    if (invitation || (selection?.entry.playMode === 'solo' && selection.entry.savedGame !== undefined))
+      game.onWorldUnavailable(error instanceof Error ? error.message : String(error));
     else showStartupError(error);
     return;
   }

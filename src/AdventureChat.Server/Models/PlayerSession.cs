@@ -96,7 +96,8 @@ public record RoomDefinitionDto(
     RoomDepthScale? DepthScale = null,
     IReadOnlyList<NpcPresence>? Npcs = null,
     long NpcSample = 0,
-    IReadOnlyList<RoomDetail>? Details = null
+    IReadOnlyList<RoomDetail>? Details = null,
+    RoomAudio? Audio = null
 );
 
 public record RoomSnapshotDto(
@@ -153,8 +154,11 @@ public record JoinRoomRequestDto(
     string? PlayMode = null,
     string? RunId = null,
     string? ResumeToken = null,
-    string? InvitationCode = null
+    string? InvitationCode = null,
+    string? SavedGame = null
 );
+
+public record SoloSaveResultDto(string? SavedGame, string? Error);
 
 public record JoinRoomResultDto(
     bool Success,
@@ -229,7 +233,8 @@ public static class RoomDtoExtensions
             )).ToList(),
             room.Perspective, room.ActorHeight, room.WalkSpeed, room.Viewport, room.Objects, room.DepthScale,
             room.Npcs?.Select(npc => new NpcPresence(npc.Id, npc.Name, npc.CharacterId, npc.Position, npc.TalkPoint)).ToList(),
-            Details: room.Details
+            Details: room.Details,
+            Audio: room.Audio
         );
     }
 }

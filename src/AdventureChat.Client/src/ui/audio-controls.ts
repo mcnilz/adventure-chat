@@ -1,8 +1,6 @@
 type Levels = { music: number; effects: number };
 type Preferences = { music: boolean; effects: boolean; musicVolume: number; effectsVolume: number };
-const storageKey = 'adventure-chat-audio';
-
-function loadPreferences(): Preferences {
+function loadPreferences(storageKey: string): Preferences {
   const defaults: Preferences = { music: false, effects: false, musicVolume: 0.5, effectsVolume: 0.5 };
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
@@ -16,8 +14,11 @@ function loadPreferences(): Preferences {
   } catch { return defaults; }
 }
 
-export function bindAudioControls(onChange: (levels: Levels) => void): { ready(): void; unavailable(): void; dispose(): void } {
-  const preferences = loadPreferences();
+export function bindAudioControls(onChange: (levels: Levels) => void, toolbar?: HTMLElement): {
+  ready(): void; unavailable(): void; dispose(): void
+} {
+  const storageKey = toolbar ? 'adventure-chat-preview-audio' : 'adventure-chat-audio';
+  const preferences = loadPreferences(storageKey);
   const details = document.createElement('details');
   details.id = 'audio-controls';
   details.innerHTML = `<summary>Ton</summary><div class="audio-panel" role="group" aria-label="Audioeinstellungen">
@@ -30,7 +31,7 @@ export function bindAudioControls(onChange: (levels: Levels) => void): { ready()
     <input id="audio-effects-volume" aria-label="Effektlautstärke" type="range" min="0" max="100" disabled>
     <span aria-hidden="true"></span>
   </div>`;
-  document.getElementById('game-toolbar')!.append(details);
+  (toolbar ?? document.getElementById('game-toolbar')!).append(details);
   const music = details.querySelector<HTMLInputElement>('#audio-music')!;
   const effects = details.querySelector<HTMLInputElement>('#audio-effects')!;
   const musicVolume = details.querySelector<HTMLInputElement>('#audio-music-volume')!;

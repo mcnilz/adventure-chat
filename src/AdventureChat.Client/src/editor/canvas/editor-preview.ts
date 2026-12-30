@@ -18,11 +18,13 @@ import { NpcCast, npcActorId } from '../../state/npc-cast.js';
 import { targetsAt } from '../../input/interaction-hit.js';
 import { NpcDialoguePanel } from '../../ui/npc-dialogue-panel.js';
 import { DocumentReader } from '../../ui/document-reader.js';
+import { PackageAudio } from '../../audio/package-audio.js';
 import { PreviewNpcPlayback } from './preview-npc-playback.js';
 
 export class EditorPreview {
   private readonly reader = new DocumentReader(path => EditorApi.backgroundUrl(path));
   private readonly controls = new EditorPreviewControls(() => this.cancelCommand(), this.reader);
+  private audio: PackageAudio | undefined;
   private readonly actionFlow: ObjectActionFlow;
   private readonly dialogue: NpcDialoguePanel;
   private readonly dialogueFlow: NpcDialogueFlow;
@@ -89,6 +91,7 @@ export class EditorPreview {
     this.targetFormat = targetFormat;
     this.supportsInventory = supportsInventory;
     this.controls.open(draft.name, supportsInventory);
+    this.enterAudio(draft);
     const blockedExitIds = new Set(roomDef.objects?.flatMap(object => {
       const interaction = object.interaction;
       return interaction?.states.find(state => state.id === interaction.initialState)?.blockedExits?.map(id => id.toLowerCase()) ?? [];
@@ -137,6 +140,8 @@ export class EditorPreview {
   }
 
   public stop(): void {
+    this.audio?.dispose();
+    this.audio = undefined;
     this.reader.close();
     this.cancelCommand();
     this.clearAnimation();
@@ -256,6 +261,16 @@ export class EditorPreview {
     return this.objectStates.find(state => state.roomId === this.room?.id)?.states ?? [];
   }
 
+  private enterAudio(room: RoomView): void {
+    const worldId = EditorApi.worldId;
+    if (room.audio && worldId && !this.audio) {
+      this.audio = new PackageAudio(path =>
+        `/world-assets/${encodeURIComponent(worldId)}/audio/${encodeURIComponent(path.slice('assets/audio/'.length))}`,
+        this.controls.element);
+    }
+    this.audio?.enter(room.audio);
+  }
+
   private location(): PreviewLocation {
     const patrols = this.patrols.checkpoint;
     return {
@@ -283,7 +298,9 @@ export class EditorPreview {
         const { durationMs, elapsedMs } = this.previewCharacter.actorAnimation;
         if (durationMs !== null) void this.finishGesture(command, durationMs - elapsedMs);
       }
-      return { ...result, pending: this.previewCharacter?.actorAnimation?.durationMs != null };
+      const pending = this.previewCharacter?.actorAnimation?.durationMs != null;
+      if (result.success && !pending) this.audio?.confirmed(objectId, actionId);
+      return { ...result, pending };
     } catch (error) {
       return { success: false, error: error instanceof Error ? error.message : String(error) };
     }
@@ -297,6 +314,7 @@ export class EditorPreview {
       if (this.activeAnimation !== command) return;
       this.clearAnimation();
       this.renderSnapshot(result);
+      if (result.success) this.audio?.confirmed(command.objectId, command.actionId);
       this.tell(result.success ? 'Aktion ausgeführt.' : result.error ?? 'Aktion abgelehnt.');
     } catch (error) {
       if (this.activeAnimation !== command) return;
@@ -321,6 +339,7 @@ export class EditorPreview {
       this.clearAnimation();
       this.room = room;
       this.renderSnapshot(result, true);
+      this.enterAudio(room);
       this.tell(`Raum: ${room.name}`);
     } catch (error) {
       if (revision === this.requestRevision) this.tell(error instanceof Error ? error.message : String(error));

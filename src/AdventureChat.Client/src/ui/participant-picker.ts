@@ -5,6 +5,7 @@ export interface Participant { name: string; characterId?: string | undefined; }
 
 export function participantFields(showPreview: boolean): {
   element: HTMLElement; preview: HTMLElement; setCatalog: (catalog: CharacterCatalog | undefined) => void;
+  lockCharacter: (id: string | null) => void;
   setPerspective: (perspective: RoomDefinition['perspective']) => void;
   valid: () => boolean; value: () => Participant;
 } {
@@ -28,6 +29,7 @@ export function participantFields(showPreview: boolean): {
   note.className = 'entrance-character-name';
   portrait.append(preview, note);
   let catalog: CharacterCatalog | undefined;
+  let savedCharacter: string | null = null;
   let topDown = false;
   let revision = 0;
   const draw = (): void => {
@@ -69,6 +71,14 @@ export function participantFields(showPreview: boolean): {
   return {
     element,
     preview: portrait,
+    lockCharacter: id => {
+      savedCharacter = id;
+      select.disabled = id !== null;
+      if (id !== null) {
+        select.value = id;
+        draw();
+      }
+    },
     setPerspective: perspective => {
       const nextTopDown = perspective === 'top-down';
       if (topDown === nextTopDown) return;
@@ -82,7 +92,7 @@ export function participantFields(showPreview: boolean): {
       for (const character of characters) {
         const option = document.createElement('option'); option.value = character.id; option.textContent = character.name; select.append(option);
       }
-      select.value = catalog?.defaultCharacterId ?? '';
+      select.value = savedCharacter ?? catalog?.defaultCharacterId ?? '';
       label.hidden = select.hidden = characters.length === 0;
       draw();
     },

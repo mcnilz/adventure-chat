@@ -1,5 +1,6 @@
 using AdventureChat.Server.Models;
 using AdventureChat.Server.Services;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.SignalR;
 
 namespace AdventureChat.Server.Hubs;
@@ -8,16 +9,25 @@ public class RoomHub : Hub
 {
     private readonly IRoomSessionManager _legacySessions;
     private readonly WorldRuntimeCatalog _worlds;
+    private readonly IDataProtectionProvider _protection;
     private WorldRuntimeCatalog.Runtime? CurrentWorld => Context.Items.TryGetValue("world", out var value) ? value as WorldRuntimeCatalog.Runtime : null;
     private IRoomSessionManager Sessions => CurrentWorld?.Sessions ?? _legacySessions;
     private string Group(string roomId) => CurrentWorld?.Group(roomId) ?? roomId;
     private readonly WorldPackage? _world;
 
-    public RoomHub(IRoomSessionManager sessionManager, WorldRuntimeCatalog worlds, WorldPackage? world = null)
+    public RoomHub(IRoomSessionManager sessionManager, WorldRuntimeCatalog worlds,
+        IDataProtectionProvider protection, WorldPackage? world = null)
     {
         _legacySessions = sessionManager;
         _worlds = worlds;
+        _protection = protection;
         _world = world;
+    }
+
+    public SoloSaveResultDto SaveSolo()
+    {
+        var (save, error) = _worlds.CaptureSolo(CurrentWorld, Context.ConnectionId);
+        return save is null ? new(null, error) : SoloSaveProtection.Protect(_protection, Context.GetHttpContext(), save);
     }
 
     public async Task<JoinRoomResultDto> JoinRoom(JoinRoomRequestDto request)
@@ -36,13 +46,20 @@ public class RoomHub : Hub
         if (playMode is not ("solo" or "shared" or "group")
             || (playMode != "shared" && selected?.Package.PlayMode is not ("solo" or "shared"))
             || (playMode != "solo" && (request.RunId is not null || request.ResumeToken is not null))
+            || (request.SavedGame is not null && (playMode != "solo" || request.RunId is not null || request.ResumeToken is not null))
             || (playMode != "group" && request.InvitationCode is not null))
             return new(false, "Diese Spielart ist für die Welt nicht verfügbar.", null);
 
         string? resumeToken = null;
         string? invitationCode = null;
         JoinResult result;
-        if (playMode == "solo")
+        if (request.SavedGame is { } token)
+        {
+            var save = SoloSaveProtection.Read(_protection, Context.GetHttpContext(), token);
+            if (save is null) return new(false, "Der Spielstand ist beschädigt oder gehört zu einem anderen Browserprofil oder Server.", null);
+            (selected, result, resumeToken) = _worlds.LoadSolo(selected!, Context.ConnectionId, request.DisplayName, save);
+        }
+        else if (playMode == "solo")
         {
             var joined = _worlds.JoinSolo(selected!.Package.Id, Context.ConnectionId, request.DisplayName, characterId,
                 request.RunId, request.ResumeToken);
@@ -152,6 +169,8 @@ public class RoomHub : Hub
             await Clients.Group(Group(move.RoomId!)).SendAsync("PlayerMoved", move.ToMovementDto());
         foreach (var change in result.Changes)
             await Clients.Group(Group(change.RoomId)).SendAsync("ObjectStatesChanged", change);
+        if (result.Sound is { } sound)
+            await Clients.Caller.SendAsync("ActionSound", sound.RoomId, sound.ObjectId, sound.ActionId);
         return new ObjectActionResultDto(result.Success, result.Error, result.ErrorCode, result.Pending);
     }
 

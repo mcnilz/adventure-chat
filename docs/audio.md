@@ -2,6 +2,14 @@
 
 In der Referenzwelt **Ton** öffnen. Musik und Soundeffekte getrennt einschalten. Die Pfeiltasten ändern den fokussierten Pegel. Escape schließt das Menü. Die Schalter und Pegel bleiben pro Browser und Ursprung unter `adventure-chat-audio` gespeichert. Nach einem Neuladen startet die Wiedergabe erst mit **Ton aktivieren** oder einer neuen Bedienung im Mixer. Ohne lokalen Speicher funktioniert die aktuelle Sitzung weiter.
 
+## Klang der Gezeiten
+
+Die [Welt chimes](../worlds/chimes/world.yaml) bringt vier lokale PCM-Dateien mit. Das [Erzeugungsskript](../scripts/generate-chimes.mjs) erzeugt sie mit `node scripts/generate-chimes.mjs` ohne Fremdaufnahmen. Zwei Varianten derselben zwölfsekündigen Musik verwenden fünf Schläge pro Takt. In der Werkstatt antwortet eine zweite Stimme auf die hohen Töne vom Kai. Am Kai überlagern sich zwei unterschiedlich schnelle Wellen. Die Glocke setzt sich aus drei abklingenden Teiltönen zusammen.
+
+Für die Hörprobe zunächst nur **Soundeffekte** einschalten. Das Wasser rauscht, die Musik bleibt aus. **Drücke** auf die Glocke bleibt ohne Signal, bis **Schau an** auf den Vollmond angewendet wurde. Dann erneut drücken. **Ziehe** setzt die Glocke zurück. Die zweite Person hört weiterhin nur das Wasser. **Musik** einschalten und durch die Tür links in die Werkstatt gehen. Dort verstummt das Wasser und das musikalische Motiv verändert sich. Beide Pegel unabhängig prüfen.
+
+[Raumklänge im Weltformat](../CONTENT-FORMAT.md#raumklänge-ab-1250) beschreibt Ressourcen und Grenzen. Maximal vier Einzelklänge können sich überlagern. Ein fehlgeschlagener Wiedergabestart blockiert keine Spielhandlung.
+
 ## „Lanterns from the Tide“
 
 Das Stück spielt im Dreivierteltakt bei 105 Schlägen pro Minute. Das Leitmotiv steigt von D über F und A bis H und fällt auf A zurück. Sechs viertaktige Phrasen ergeben rund 41 Sekunden. Jede Szene hat einen eigenen Einstieg, eine weitere Phrasenvariation und eine eigene Mischung. Die Musikerstimmen teilen sich die Uhr. Der ausgeschaltete Musikkanal läuft nach Aktivierung lautlos mit, damit der Wiedereinstieg die Position behält.
@@ -36,12 +44,12 @@ Die [Materialzuordnung](../src/AdventureChat.Client/src/audio/reference-audio.ts
 
 ## Zuständigkeiten und Grenzen
 
-- Die Zuordnung gilt für `reference` mit Inhaltsversion `7.1.0`, `7.0.0` und `6.1.0`. Version `6.0.1` behält ihre Musik und bisherigen 13 Effekte ohne Schritte und Uhr. Beim nächsten Inhaltsrelease die Zuordnung und die Tests prüfen. Kopien mit gleicher Identität erhalten denselben Ton. Andere Versionen, fremde Welt-IDs, Legacy-Betrieb und Editor laden keine Musik.
+- Die Zuordnung gilt für `reference` mit Inhaltsversion `7.1.0`, `7.0.0` und `6.1.0`. Version `6.0.1` behält ihre Musik und bisherigen 13 Effekte ohne Schritte und Uhr. Beim nächsten Inhaltsrelease die Zuordnung und die Tests prüfen. Kopien mit gleicher Identität erhalten denselben Ton. Andere Versionen, fremde Welt-IDs, Legacy-Betrieb und Editor laden diese Referenzmusik nicht. Eigene Raumklänge im Weltpaket haben Vorrang.
 - [Wiedergabe](../src/AdventureChat.Client/src/audio/game-audio.ts) lädt die lokalen Bundles vor und ruft `play()` aus der Bedienung auf. Erst dann startet das Worklet. Ein fehlender Effekt bleibt stumm. Fällt das Stück, die Bibliothek oder das Worklet aus, bleibt das Spiel benutzbar. Weltwechsel, Spielstopp und Verlassen der Seite geben den Player frei.
 - Bei Objektaktionen lösen erst endgültig bestätigte eigene Handlungen `playSfx` und gegebenenfalls `playCue` aus. Der Stuhl knarrt beim ersten bestätigten Einnehmen der Sitzpose. Eine laufende Annäherung oder Geste reicht dafür nicht aus. Weder verknüpfte Nebenwirkungen noch fremde Aktionen lösen einen zweiten Ton aus. Die Größenumschaltung gibt eine leise lokale Bestätigung, sofern kein Effekt aktiv ist.
 - Schritte und Pendel laufen über `player.playSfx(song, { tailSeconds: 0.1 })` im selben Worklet wie die übrigen Geräusche. Die 100 ms gelten ab dem musikalischen Ende. Für Aktionen und Bedientöne bleibt der Standardausklang von zwei Sekunden erhalten. Der Effekteregler steuert alle Geräusche.
 - Der Mixer hat vier Plätze. Der Client zählt Schritt und Tick desselben Bildes gemeinsam und hält nach dem zuletzt gemeldeten Stand einen Platz für eine Aktion frei. Die Meldung kommt asynchron. Bei Überlast kann der Mixer einen weiteren Effekt ablehnen. Die Musik läuft weiter. Bei unterbrochenem Audiokontext, im Hintergrund und nach langen Bildpausen werden keine Schritte oder Uhrschläge nachgeholt.
-- Die Zuordnung gehört zum Client. Es werden keine Pfade aus Weltpaketen für Musik geöffnet. In 7.0.0 sind die Einschübe an das Bergen des Schlüssels, das Öffnen der Truhe und den erfolgreichen Start am Horn gebunden. Die alten Fassungen behalten die Klangzuordnung ihrer früheren Aktionen.
+- Die Zuordnung der ChipCadence-Stücke gehört zum Client. Weltpakete mit eigenen WAV-Dateien nutzen die separate Medienwiedergabe. In 7.0.0 sind die Einschübe an das Bergen des Schlüssels, das Öffnen der Truhe und den erfolgreichen Start am Horn gebunden. Die alten Fassungen behalten die Klangzuordnung ihrer früheren Aktionen.
 
 ## Komponieren und prüfen
 
@@ -50,7 +58,7 @@ Im Verzeichnis `src/AdventureChat.Client` mit Node 22, 24 oder 26 arbeiten. Nach
 1. Für ein neues Stück einen eigenen Unterordner in `audio/` mit `rooms.yaml` und `instruments/` anlegen. Die [Partitur](../src/AdventureChat.Client/audio/reference/rooms.yaml) zeigt die Struktur. Dokumente tragen `version: "1.1.0"` und `kind: song` oder `kind: instrument`. Instrumente relativ zur Songdatei referenzieren. Tracks mit Instrument, Pegel, Panorama und Layer versehen. Die Reihenfolge der Patterns in `sequence` und den wiederholten Bereich in `loop` angeben. Der Endindex ist exklusiv.
 2. Für eine neue Variante ein Pattern gleicher Zeilenzahl schreiben. In der Partitur bedeutet `"5 F4 2 0.66"` ab Zeile 5 zwei Sechzehntel auf F4 mit Anschlagsstärke 0,66. Bei vier Zeilen pro Schlag ergeben zwölf Zeilen einen Takt. Unter `scenes` die Raum-ID, `variations`, `layers`, `fadeSeconds` und eine eigene `bridge` anlegen. Unter `exits` Taktmarker im Loop mit passenden `target`-Markern verbinden. Die Raum-ID auch in die Szenenliste der Zuordnung und in den Raumtest aufnehmen.
 3. Für einen Effekt unter `audio/reference/sfx/` einen kurzen Song ohne Loop und bei Bedarf ein Instrument unter `sfx/instruments/` anlegen. Den Dateistamm in `effects` und beim passenden Objekt und Zielzustand eintragen. Der Build bündelt alle Songs direkt im Ordner. Der Name `rooms` ist für die Partitur reserviert. Den Rendertest erweitern. Ein musikalischer Einschub ist dagegen ein eigenes Pattern der Partitur. Dessen Namen als `cue` beim Zielzustand ergänzen und Rückkehr und Taktlage testen.
-4. Bei einem zweiten Soundtrack auch [Buildpfade](../src/AdventureChat.Client/scripts/bundle-audio.mjs), Auswahl in `main.ts` und die Zuordnung für dessen Welt und Inhaltsversion ergänzen. Eigene gleichnamige Räume in fremden Welten dürfen keinen Ton aus der Referenzwelt auslösen.
+4. Bei einem weiteren fest eingebauten ChipCadence-Soundtrack auch [Buildpfade](../src/AdventureChat.Client/scripts/bundle-audio.mjs), Auswahl in `main.ts` und die Zuordnung für dessen Welt und Inhaltsversion ergänzen. Eigene gleichnamige Räume in fremden Welten dürfen keinen Ton aus der Referenzwelt auslösen.
 
 ```powershell
 npm run typecheck

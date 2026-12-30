@@ -89,6 +89,7 @@ export class EditorGeometry {
       walkSpeed: r.walkSpeed ?? 130,
       viewport: r.viewport ?? null,
       objects: r.objects ?? [],
+      audio: r.audio ?? null,
       details: r.details ?? [],
       npcs: r.npcs ?? [],
       geometry: {

@@ -23,8 +23,8 @@ public sealed class TestServerFixture : IAsyncDisposable
 
     public async Task StartAsync()
     {
-        var port = GetFreePort();
-        BaseUrl = $"http://127.0.0.1:{port}";
+        // A restart of this fixture keeps the same browser origin.
+        if (BaseUrl.Length == 0) BaseUrl = $"http://127.0.0.1:{GetFreePort()}";
 
         var solutionDir = FindSolutionDirectory();
         var serverDir = Path.Combine(solutionDir, "src", "AdventureChat.Server");

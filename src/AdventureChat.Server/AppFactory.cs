@@ -137,6 +137,7 @@ public static class AppFactory
         app.MapWorldContent(worlds);
         app.MapGet("/api/world/start", () => Results.Ok(new { roomId = world?.StartRoom ?? "lounge", external = world is not null }));
 
+        app.UseSoloProfiles(worlds);
         app.MapHub<RoomHub>("/hub/room");
 
         app.MapGet("/api/rooms/{id}", (string id, IRoomService roomService) => WorldContentEndpoints.RoomContent(roomService.GetRoom(id)));

@@ -14,6 +14,7 @@ public record ObjectActionResult(bool Success, string? Error, IReadOnlyList<Obje
     bool Pending = false, MoveResult? Move = null)
 {
     internal ObjectNpcReaction? NpcReaction { get; init; }
+    internal (string RoomId, string ObjectId, string ActionId)? Sound { get; init; }
 }
 
 public interface IRoomSessionManager

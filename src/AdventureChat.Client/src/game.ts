@@ -48,6 +48,7 @@ export class AdventureGame implements InteractionEvents {
   public onInventorySelectionChanged?: () => void;
   public onRead?: NonNullable<InteractionEvents['onRead']>;
   public onObjectActionConfirmed?: (action: ConfirmedAction) => void;
+  public onActionSound?: (objectId: string, actionId: string) => void;
   public onVerbSelected?: (verb: InteractionVerb) => void;
   public onDialogueOpened?: (npc: NpcPresence, options: readonly DialogueOption[], choose: ChooseDialogueOption) => void;
   public onDialogueClosed?: () => void;
@@ -103,6 +104,9 @@ export class AdventureGame implements InteractionEvents {
       onNpcTourStatus: status => this.tour.update(status),
       onNpcTourRoomChanging: () => this.tour.beginRoomChange(),
       onNpcTourRoomChanged: snapshot => this.tour.finishRoomChange(snapshot),
+      onActionSound: (room, object, action) => {
+        if (this.room.id === room) this.onActionSound?.(object, action);
+      },
       onObjectActionFeedback: ({ roomId, message }) => {
         if (this.room.id !== roomId) return;
         this.interactions.objectFeedback(message);
@@ -226,7 +230,7 @@ export class AdventureGame implements InteractionEvents {
       const roomId = this.worldId || start.external ? start.roomId : this.state.room.id;
       const request = {
         roomId, displayName: this.state.playerName,
-        worldId: this.worldId ?? null, characterId: this.characterId ?? null,
+        worldId: this.worldId ?? null, characterId: this.state.character.characterId ?? this.characterId ?? null,
         ...this.entry
       };
       let result = await this.networkClient.joinRoom(request);

@@ -92,6 +92,9 @@ body {
 #game-toolbar button:hover, #chat-catch-up:hover { background: #35534b; }
 
 #group-invite { margin-left: 8px; }
+#solo-save { margin-left: 8px; }
+#solo-save ~ #game-room { position: static; flex: 1; min-width: 0; }
+#solo-save ~ #game-room::before, #solo-save ~ #game-room::after { margin-inline: 8px; }
 #group-invitation {
   width: min(28rem, calc(100vw - 2rem));
   margin: auto;

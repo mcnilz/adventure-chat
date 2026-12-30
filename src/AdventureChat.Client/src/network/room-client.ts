@@ -3,6 +3,7 @@ import type {
   ChatMessageDto,
   JoinRoomRequestDto,
   JoinRoomResultDto,
+  SoloSaveResultDto,
   MoveResultDto,
   PlayerMovedDto,
   Point,
@@ -35,6 +36,7 @@ export interface RoomClientEvents {
   onNpcTourStatus: (dto: NpcTourStatus) => void;
   onNpcTourRoomChanging: () => void;
   onNpcTourRoomChanged: (snapshot: RoomSnapshotDto) => void;
+  onActionSound: (room: string, object: string, action: string) => void;
   onObjectActionFeedback: (dto: ObjectActionFeedbackDto) => void;
   onWorldReset: () => void;
 }
@@ -79,6 +81,7 @@ export class RoomNetworkClient {
       this.hubConnection.on('NpcTourStatus', this.events.onNpcTourStatus);
       this.hubConnection.on('NpcTourRoomChanging', this.events.onNpcTourRoomChanging);
       this.hubConnection.on('NpcTourRoomChanged', this.events.onNpcTourRoomChanged);
+      this.hubConnection.on('ActionSound', this.events.onActionSound);
       this.hubConnection.on('ObjectActionFeedback', (dto: ObjectActionFeedbackDto) => this.events.onObjectActionFeedback(dto));
       this.hubConnection.on('WorldReset', () => this.events.onWorldReset());
 
@@ -142,6 +145,14 @@ export class RoomNetworkClient {
       this.setStatus('disconnected');
       return { success: false, error: String(e), snapshot: null };
     }
+  }
+
+  public async saveSolo(): Promise<SoloSaveResultDto> {
+    if (this.hubConnection && this.connectionStatus === 'connected') {
+      try { return await this.hubConnection.invoke<SoloSaveResultDto>('SaveSolo'); }
+      catch { return { savedGame: null, error: 'Speichern fehlgeschlagen. Bitte erneut versuchen.' }; }
+    }
+    return { savedGame: null, error: 'Zum Speichern bitte die Verbindung wiederherstellen.' };
   }
 
   public async changeRoom(exitId: string): Promise<ChangeRoomResultDto> {

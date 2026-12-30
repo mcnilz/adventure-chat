@@ -7,8 +7,10 @@ const DOCUMENT_FORMAT = '1.21.0';
 const GROUP_FORMAT = '1.22.0';
 const TOPICS_FORMAT = '1.23.0';
 const FRAMES_FORMAT = '1.24.0';
+const AUDIO_FORMAT = '1.25.0';
 const UPGRADE_FORMATS = ['1.8.0', '1.9.0', '1.10.0', '1.11.0', '1.12.0', '1.13.0', '1.14.0', '1.15.0', '1.16.0', '1.17.0',
-  PLAY_MODE_FORMAT, DISCOVERY_FORMAT, REQUIREMENT_FORMAT, DOCUMENT_FORMAT, GROUP_FORMAT, TOPICS_FORMAT, FRAMES_FORMAT];
+  PLAY_MODE_FORMAT, DISCOVERY_FORMAT, REQUIREMENT_FORMAT, DOCUMENT_FORMAT, GROUP_FORMAT, TOPICS_FORMAT, FRAMES_FORMAT,
+  AUDIO_FORMAT];
 
 export class EditorFormat {
   private readonly selector = document.querySelector<HTMLSelectElement>('#world-format')!;
@@ -49,6 +51,7 @@ export class EditorFormat {
   public supportsDocuments(): boolean { return this.supports(DOCUMENT_FORMAT); }
   public supportsTopics(): boolean { return this.supports(TOPICS_FORMAT); }
   public supportsFrames(): boolean { return this.supports(FRAMES_FORMAT); }
+  public supportsAudio(): boolean { return this.supports(AUDIO_FORMAT); }
 
   public playModeChange(): PlayMode | '' | undefined {
     if (!this.supports(PLAY_MODE_FORMAT)) return undefined;

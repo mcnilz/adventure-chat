@@ -44,6 +44,7 @@ public sealed partial class RoomValidator : IRoomValidator
     private readonly bool _supportsNpcReactions;
     private readonly bool _supportsInventory;
     private readonly bool _supportsDetails;
+    private readonly bool _supportsAudio;
     private readonly bool _supportsDiscoveries;
     private readonly bool _supportsDocuments;
     private readonly bool _supportsActionRequirements;
@@ -76,6 +77,7 @@ public sealed partial class RoomValidator : IRoomValidator
             _supportsStateNavigation = interaction?["states"]?["items"]?["properties"]?["obstacles"] is not null;
             _supportsInventory = interaction?["states"]?["items"]?["properties"]?["inventoryItem"] is not null;
             _supportsDetails = room?["details"] is not null;
+            _supportsAudio = room?["audio"] is not null;
             _supportsDiscoveries = room?["details"]?["items"]?["properties"]?["discovery"] is not null;
             _supportsDocuments = schema?["$defs"]?["document"] is not null;
             _supportsActionRequirements = schema?["$defs"]?["actionRequirement"] is not null;
@@ -221,6 +223,7 @@ public sealed partial class RoomValidator : IRoomValidator
             _supportsTransitions, _supportsFrames, _supportsInventory, errors);
         if (errors.Count == 0) DocumentValidation.Validate(dto, _supportsDocuments, errors);
         if (errors.Count == 0) ActionRequirementValidation.ValidateRoom(dto, _supportsActionRequirements, errors);
+        if (errors.Count == 0) PackageAudio.Validate(dto, _supportsAudio, errors);
         if (errors.Count == 0) ObjectActorAnimationValidation.Validate(dto, _supportsActorAnimations, errors);
         if (errors.Count == 0) ObjectNavigationValidation.Validate(dto, _supportsStateNavigation, _pathfinder, errors);
 

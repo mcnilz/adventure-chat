@@ -1,0 +1,20 @@
+version: 1
+id: workshop
+name: Uhrwerk
+background: assets/images/v2-workshop.png
+size: { width: 640, height: 360 }
+actorHeight: 64
+audio:
+  music: assets/audio/gears.wav
+spawns:
+  - { id: entry, position: { x: 140, y: 160 } }
+walkable:
+  - id: floor
+    points: [{ x: 10, y: 105 }, { x: 630, y: 105 }, { x: 630, y: 300 }, { x: 560, y: 345 }, { x: 70, y: 345 }, { x: 10, y: 300 }]
+exits:
+  - id: stairs
+    position: { x: 49, y: 125 }
+    radius: 18
+    bounds: { x: 29, y: 8, width: 40, height: 100 }
+    label: Glockenkai
+    target: { room: quay, spawn: stairs }

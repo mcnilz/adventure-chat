@@ -24,3 +24,9 @@ Für Gruppen ohne Benutzerkonten genügt der Besitz des weltgebundenen Einladung
 
 Eine Gruppe bleibt auch nach dem Austritt der gründenden Person bestehen. Sind alle Verbindungen getrennt, bleiben 30 Minuten zum Wiederbeitritt. Ein Neustart oder das erfolgreiche Speichern der betreffenden Welt beendet ihre Durchgänge. Das Öffnen der Editorvorschau berührt sie nicht.
 
+## Paketklänge und Solospielstände vom 30.12.2026
+
+[Ticket 56](../../.scratch/adventure-chat/issues/56-audio.md) verwendet einen begrenzten PCM-WAV-Vertrag und die Medienwiedergabe des Browsers. So kann die Anwendung Weltpakete ohne Kompositionswerkzeuge auf dem Server nutzen. Die Referenzmusik bleibt in ihrer bisherigen Werkzeugkette. Der Server meldet einen zugeordneten Aktionsklang nach erfolgreicher Ausführung einmalig an die handelnde Verbindung. Momentaufnahmen enthalten keinen Wiedergabeauftrag.
+
+[Ticket 59](../../.scratch/adventure-chat/issues/59-continue.md) verwendet einen explizit gespeicherten, durch ASP.NET Core Data Protection geschützten Stand pro Welt und Browserprofil. Der Browser ersetzt den lokalen Eintrag in einem Schreibvorgang. Der Server prüft den Stand beim Laden gegen Profil und Weltfassung und eröffnet erst nach erfolgreicher Prüfung einen unabhängigen Durchgang. Damit bleibt die bestehende kurzzeitige Wiederaufnahme pro Tab erhalten. [Grenzen und Voraussetzungen](../solo-save.md) umfassen die Verfügbarkeit des Server-Schlüsselbunds und der lokalen Websitedaten.
+

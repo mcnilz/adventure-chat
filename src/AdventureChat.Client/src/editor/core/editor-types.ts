@@ -65,6 +65,7 @@ export interface AuthoredNpc extends Omit<import('../../types.js').NpcPresence, 
 }
 
 export interface RoomYamlDto {
+  audio?: import('../../types.js').RoomAudio | null;
   details?: import('../../types.js').RoomDetail[] | null;
   npcs?: AuthoredNpc[] | null;
   depthScale?: import('../../types.js').DepthScale | null;

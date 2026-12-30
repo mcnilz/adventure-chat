@@ -87,7 +87,13 @@ public partial class RoomSessionManager
             _interactions.SetRevision(roomId, result.Revision);
             changes.Add(CurrentObjectView(roomId, inventory));
         }
-        return new(true, null, changes) { NpcReaction = result.NpcReaction };
+        var sounds = _roomService.GetRoom(actor.RoomId)?.Audio?.Actions;
+        return new(true, null, changes)
+        {
+            NpcReaction = result.NpcReaction,
+            Sound = sounds?.Any(s => s.ObjectId == request.ObjectId && s.ActionId == request.ActionId) == true
+                ? (actor.RoomId, request.ObjectId, request.ActionId) : null
+        };
     }
 
     private ObjectStatesChangedDto CurrentObjectView(string roomId, IReadOnlyList<InventoryItem>? inventory = null)

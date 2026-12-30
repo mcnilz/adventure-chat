@@ -1,0 +1,55 @@
+version: 1
+id: quay
+name: Glockenkai
+background: assets/images/harbour.png
+size: { width: 640, height: 360 }
+actorHeight: 96
+audio:
+  music: assets/audio/lights.wav
+  ambience: assets/audio/tide.wav
+  actions:
+    - { objectId: bell, actionId: press, sound: assets/audio/bell.wav }
+details:
+  - name: Vollmond
+    x: 465
+    y: 4
+    width: 62
+    height: 60
+    description: Vollmond! Jetzt darf ich die Hafenglocke läuten.
+    discovery: { id: full-moon, knownDescription: Zeit für das Hafensignal. }
+spawns:
+  - { id: entry, position: { x: 370, y: 312 } }
+  - { id: stairs, position: { x: 100, y: 308 } }
+walkable:
+  - id: pier
+    points: [{ x: 0, y: 269 }, { x: 615, y: 269 }, { x: 615, y: 349 }, { x: 0, y: 349 }]
+exits:
+  - id: stairs
+    position: { x: 66, y: 284 }
+    radius: 18
+    bounds: { x: 38, y: 132, width: 58, height: 135 }
+    label: Werkstatt
+    target: { room: workshop, spawn: entry }
+objects:
+  - id: bell
+    image: assets/images/lounge-bell-ready.png
+    position: { x: 187, y: 224 }
+    size: { width: 32, height: 51 }
+    depthY: 272
+    interaction:
+      name: Hafenglocke
+      initialState: ready
+      usePoint: { x: 203, y: 297 }
+      useRadius: 18
+      states:
+        - { id: ready, name: Die Hafenglocke erklingt nur bei Vollmond., image: assets/images/lounge-bell-ready.png, position: { x: 187, y: 224 }, size: { width: 32, height: 51 }, depthY: 272 }
+        - { id: rung, name: Das Signal ist gegeben. Ziehe zum Zurücksetzen., image: assets/images/lounge-bell-rung.png, position: { x: 187, y: 224 }, size: { width: 32, height: 51 }, depthY: 272 }
+      actions:
+        - id: press
+          name: Drücken
+          from: ready
+          to: rung
+          requirements:
+            - hint: Schau zuerst den Vollmond an.
+              anyOf: [{ discovery: full-moon }]
+        - { id: pull, name: Ziehen, from: rung, to: ready }

@@ -4,7 +4,7 @@ import { entranceScene } from './entrance-scene.js';
 import { participantFields, type Participant } from './participant-picker.js';
 import type { CharacterCatalog, PlayEntry } from '../types.js';
 
-export interface WorldSummary { readonly id: string; readonly name: string; readonly contentVersion: string; readonly formatVersion?: string; readonly playMode?: 'solo' | 'shared' | null; }
+export interface WorldSummary { readonly hasAudio?: boolean; readonly id: string; readonly name: string; readonly contentVersion: string; readonly formatVersion?: string; readonly playMode?: 'solo' | 'shared' | null; }
 
 export function showStartupError(error: unknown): void {
   const panel = document.createElement('section');
@@ -59,8 +59,8 @@ export function chooseWorld(worlds: WorldSummary[], includeParticipant = true): 
   button.type = 'submit';
   button.textContent = 'Welt betreten';
   button.disabled = worlds.length === 0;
-  const modes = new PlayModePicker();
   const fields = participantFields(includeParticipant);
+  const modes = new PlayModePicker(fields.lockCharacter);
   fields.element.hidden = !includeParticipant;
   const scene = includeParticipant ? entranceScene(fields.preview, fields.setPerspective) : undefined;
   const layout = document.createElement('div');

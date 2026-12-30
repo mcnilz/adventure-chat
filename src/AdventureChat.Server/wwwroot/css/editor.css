@@ -667,3 +667,8 @@
 }
 #preview-controls { margin: 8px 0; }
 #preview-controls:not([hidden]) { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#preview-controls .audio-panel { top: auto; bottom: 32px; }
+#preview-controls #audio-activate {
+  border: 1px solid #aa8b50; border-radius: 2px; padding: 6px;
+  background: #203d39; color: #f3e5c4; cursor: pointer;
+}

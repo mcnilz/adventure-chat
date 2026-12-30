@@ -7,6 +7,7 @@
 | Room state / Raumzustand | Flüchtige Teilnehmer und bestätigte Bewegungen |
 | Actor / Figur | Sichtbare Repräsentation einer Teilnehmersitzung |
 | Bildfolge | Zeitlich geordnete Zwischenbilder eines Objektübergangs. Optionale Figurenbilder folgen denselben Zeiten. Am Ende gilt das Bild des Zielzustands. |
+| Raumklänge | Optionale Musik, Umgebungsgeräusche und Klänge bestätigter eigener Objektaktionen aus dem Weltpaket. |
 | NPC | Computergesteuerte Figur in der Welt |
 | Session / Sitzung | Serverseitig gebundene aktuelle Teilnahme |
 | Spawn | Benannter gültiger Startpunkt in einem Raum |
@@ -88,6 +89,6 @@
 
 ### Geplante Erweiterungen
 
-**Spielstand** ist der gespeicherte, wiederherstellbare Stand eines Durchgangs. Die Planung sieht dauerhaftes Speichern zunächst für Solospiele vor.
+**Spielstand** ist der ausdrücklich gespeicherte Stand eines Solodurchgangs. Beim Laden entsteht ein neuer Durchgang mit der gespeicherten Figur, ihrem Standort und Fortschritt. Der flüchtige Wiedereinstieg im selben Tab bleibt unabhängig davon möglich.
 
 **Phase** ist die vom Handlungsfortschritt abhängige Fassung der Spielumgebung.

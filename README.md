@@ -83,6 +83,22 @@ Editor im Browser aufrufen: `http://localhost:5000/editor.html`
 Planungsannahmen: private Tests statt öffentlichem Dienst, ungefähr zehn gleichzeitige Besucher, Desktopbrowser mit Maus, Punktfigur für Wegfindung ohne Spielerkollision, flüchtige Sitzungen und Nachrichten. Diese Annahmen werden vor dem jeweiligen betroffenen Paket bestätigt. GitHub-Veröffentlichung ist eine spätere Option.
 
 
+## Klang der Gezeiten (Ticket 56)
+
+```powershell
+dotnet run --project src/AdventureChat.Server -- --World:Root "$PWD/worlds/chimes" --authoring
+```
+
+Am [Glockenkai](worlds/chimes/rooms/quay.yaml) im Menü **Ton** Musik und Soundeffekte einschalten. **Schau an** auf den Vollmond rechts oben anwenden. Mit **Drücke** die Messingglocke links am Kai läuten. Durch die Tür links gelangt ihr zur zweiten Musikvariante in der Werkstatt. Im Editor unter **Raumklänge** könnt ihr [eigene WAV-Dateien zuordnen](CONTENT-FORMAT.md#raumklänge-ab-1250) und die Vorschau separat freigeben. Die [Hörprobe und Herkunft der vier Aufnahmen](docs/audio.md#klang-der-gezeiten) sind dokumentiert. Die Bilder stammen aus der [Referenzwelt](worlds/reference/ART-PROVENANCE.md).
+
+## Solospiel speichern (Ticket 59)
+
+```powershell
+dotnet run --project src/AdventureChat.Server -- --World:Root "$PWD/worlds/crew" --urls http://127.0.0.1:54259
+```
+
+In **Knuts Hafencrew** als Solospieler den Bootshaken nehmen und **Speichern** wählen. Nach dem Neustart im selben Browserprofil unter derselben Adresse **Solo** und **Spielstand laden** wählen. Jeder Welt steht ein Platz zur Verfügung. Ein neues Spiel lässt diesen Platz unverändert. [Bedienung und Grenzen](docs/solo-save.md) erklären die Bindung an Browserdaten, Server und Weltfassung.
+
 ## Das Mondsegel (Ticket 54)
 
 Am [Mondkai](worlds/sail/rooms/quay.yaml) zuerst **Öffne** auf das Rad am Mast anwenden. Das Segel bleibt eingerollt. Mit **Schau an** den Vollmond rechts oben betrachten und erneut öffnen. Mara oder Bruno hebt die Hand, während sich das Segel in drei Schritten entfaltet. **Schließe** holt es auch mitten in der Bewegung wieder ein.
@@ -153,7 +169,7 @@ dotnet run --project src\AdventureChat.Server -- --World:Root C:\AdventureWorld 
 
 **Solospiel ab Weltformat 1.18.0.** Im lokalen Editor das Weltformat 1.18.0 auswählen, unter **Spieleinstieg** die Vorgabe **Solo vorauswählen** oder **Gemeinsam vorauswählen** setzen und den Raum speichern. Anschließend die Weltwahl neu laden. **Nur gemeinsam (Standard)** lässt die Spielartenauswahl entfallen.
 
-Im Solospiel gehört der Fortschritt zum jeweiligen Durchgang. Im selben Tab nach dem Neuladen die Welt, **Solo** und **Spiel fortsetzen** wählen. Bei automatischer Wiederverbindung erfolgt diese Zuordnung direkt. Beide Wege führen am Start-Spawn mit dem bisherigen Fortschritt weiter. Ein duplizierter Tab kann eine aktive Partie nicht übernehmen. Dort **Neues Spiel** wählen. Ein neuer Solostart ersetzt die bisherige Wiederaufnahmemöglichkeit des Tabs für diese Welt.
+Im Solospiel gehört der Fortschritt zum jeweiligen Durchgang. Im selben Tab nach dem Neuladen die Welt, **Solo** und **Laufendes Spiel fortsetzen** wählen. Bei automatischer Wiederverbindung erfolgt diese Zuordnung direkt. Beide Wege führen am Start-Spawn mit dem bisherigen Fortschritt weiter. Ein duplizierter Tab kann eine aktive Partie nicht übernehmen. Dort **Neues Spiel** wählen. Ein neuer Solostart ersetzt die bisherige Wiederaufnahmemöglichkeit des Tabs für diese Welt.
 
 Der Server hält eine getrennte Partie höchstens 30 Minuten ab Verbindungsende. Der Tab benötigt seinen lokalen Wiederaufnahmenachweis. Ein Serverneustart oder erfolgreiches Speichern eines Raums der betroffenen Welt beendet die flüchtige Partie. Die Editorvorschau bleibt getrennt.
 

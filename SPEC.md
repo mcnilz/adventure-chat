@@ -153,3 +153,11 @@ Ein Gespräch kann nach einer Frage und Antwort weitere Zeilen beider Sprecher e
 ### Umfang von Ticket 54
 
 Nach einer erfolgreichen Aktion kann sich ein Objekt in mehreren Bildern verändern. Die handelnde Figur kann synchron reagieren. Autoren bestimmen Reihenfolge, Dauer und Zielbild. Ein späterer Beitritt zeigt den aktuellen Stand. Eine weitere Zustandsänderung löst die Bildfolge ab. Spiel und getrennte Editorvorschau verwenden dieselbe Darstellung.
+
+### Umfang von Ticket 56
+
+Ein Weltpaket kann jedem Raum eigene Musik, Umgebung und Klänge für erfolgreich ausgeführte Objektaktionen zuordnen. Musik und Soundeffekte werden getrennt freigegeben und geregelt. Aktionsklänge hört nur die handelnde Person. Wiedereinstieg und Zustandsabgleich lösen keine Wiederholung aus. Der Editor unterstützt Bearbeiten, Prüfen, Speichern, erneutes Öffnen und eine getrennte Hörprobe.
+
+### Umfang von Ticket 59
+
+Solospieler können pro Welt im Browserprofil einen Stand ausdrücklich speichern und nach einem Neustart von Browser und Server laden. Der neue Durchgang stellt Figur, Raum, Standort, Objektzustände, Inventar und Erkenntnisse wieder her. Ein neues Spiel und fehlgeschlagene Schreibvorgänge erhalten den letzten Stand. Ersetzen verlangt eine Bestätigung. Unpassende oder beschädigte Stände führen mit einer Erklärung zur Weltwahl zurück. Gruppen und Vorschau verwenden den Platz nicht.

@@ -2,7 +2,7 @@
 Status: Das bestehende Raumformat und schemas/room.schema.json sind implementiert. Weltpakete aus Ticket 09 sind implementiert; Darstellungserweiterungen 11–13 bleiben Planung.
 
 ## Dateien
-Jeder Raum besteht aus einer YAML-Datei und referenzierten PNG-Dateien. Figuren benutzen transparente PNG-Sprite-Sheets mit beschreibenden Metadaten. Alle Ressourcenpfade sind relativ zum Inhaltsprojekt; IDs bleiben unabhängig vom Anzeigenamen stabil.
+Jeder Raum besteht aus einer YAML-Datei und referenzierten PNG-Dateien sowie optionalen WAV-Dateien. Figuren benutzen transparente PNG-Sprite-Sheets mit beschreibenden Metadaten. Alle Ressourcenpfade sind relativ zum Inhaltsprojekt; IDs bleiben unabhängig vom Anzeigenamen stabil.
 
 ## Illustratives Beispiel
 Maßgeblich für gültige Dateien sind das bestehende Schema und die fachliche Prüfung.
@@ -60,7 +60,7 @@ Geplant sind optionale Raumangaben für Draufsicht und feste Figurengröße, hor
 | Weltformat | Raumformat | Unterstützung |
 | --- | --- | --- |
 | `1.0.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben |
-| `1.1.0`–`1.24.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
+| `1.1.0`–`1.25.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
 | andere | beliebig | ausdrücklich abgelehnt |
 
 Das Manifest verwendet `formatVersion`, `id`, `name`, `contentVersion`, `startRoom`, `startSpawn` und `roomFormat`. `rooms` und `assets/images` sind paketrelative Verzeichnisse. Dateiname und Raum-ID stimmen überein; Hintergründe sind vollständige PNG-Dateien mit passenden Abmessungen; PNG-Dateien sind auf 64 MiB, ihre dekodierten Bilddaten auf 128 MiB und einzelne YAML-Dateien auf 1 MiB begrenzt. Absolute Pfade, `..` und symbolische Links/Junctions werden abgewiesen. Der Editor schreibt ausschließlich `version: 1`, prüft vorhandene Dateien vor Überschreiben und behält beim normalen Speichern die Manifestversion bei. Schema-Bündel und ihre lokalen Referenzen bleiben nach Veröffentlichung unverändert. Die ursprünglichen Legacy-Dateien und das ursprüngliche Schema bleiben als Referenz erhalten. `1.0.0` ist die erstmalige Veröffentlichung des Weltvertrags, keine Umdeutung des ganzzahligen Raumversionsfeldes; daher ist kein früheres Weltformat umzuversionieren. Weitere Formatänderungen folgen den Regeln im Kompatibilitätsvertrag.
@@ -167,7 +167,7 @@ Nach Erfolg bleiben weiterhin gültige Wege bestehen. Ungültige Wege werden ab 
 
 Die Editorvorschau prüft Wege, Objektaktionen und Ausgänge mit denselben Serverregeln wie das Spiel. Bei einem interaktiven Objekt verwendet „Automatisch“ die Auswahlregel für „Benutzen“. Über die Verbauswahl lässt sich eine konkrete Aktion testen. Die Vorschau verwendet den Raumdraft beim Start und isolierte Objektzustände, die nach einem Raumwechsel erhalten bleiben. Ein Neustart der Vorschau setzt sie auf die Anfangszustände zurück. Synthetisches Beispiel: `tests/Fixtures/navigation`.
 
-Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.24.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
+Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.25.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
 
 ### Sichtbare Objektübergänge ab 1.9.0
 
@@ -503,3 +503,22 @@ transitions:
 Die Bildfolge beginnt erst, wenn die Aktion den Zustand tatsächlich geändert hat. Eine vorhandene befristete `actorAnimation` läuft vor diesem Zeitpunkt. Die Figur reagiert nur am direkt bedienten Objekt. Weitere durch `effects` geänderte Objekte zeigen ihre eigene Bildfolge ohne Figurenreaktion. Der Zielzustand gilt sofort für Bewegung und Bedienung. Wer später hinzukommt, sieht die verbleibende Zeit der laufenden Folge oder bereits das Endbild. Eine erneute erfolgreiche Zustandsänderung ersetzt eine laufende Bildfolge sofort. Abgelehnte Aktionen starten keine Folge.
 
 1.24.0 ist eine additive Minor-Version. Ohne `frames` gelten die bisherigen Regeln für Positionsübergänge. Ein weiterer Zustandswechsel desselben Objekts muss dann bis zum Ende der Bewegung warten. Das [Raumschema](schemas/world/1.24.0/room.schema.json) ergänzt die optionalen Felder `frames` und `sprites`. Im [Manifest](schemas/world/1.24.0/world.schema.json) ändert sich nur die Formatversion. Ältere Schemabündel bleiben unverändert und lehnen die neuen Angaben ab.
+
+### Raumklänge ab 1.25.0
+
+Das optionale Feld `audio` gehört zum Raum. Das Beispiel stammt vom [Glockenkai](worlds/chimes/rooms/quay.yaml).
+
+```yaml
+audio:
+  music: assets/audio/lights.wav
+  ambience: assets/audio/tide.wav
+  actions:
+    - { objectId: bell, actionId: press, sound: assets/audio/bell.wav }
+```
+
+- Mindestens ein Eintrag ist erforderlich. `music` und `ambience` laufen als Schleifen. Eine in beiden Räumen identische Spur läuft beim Wechsel weiter. Eine fehlende Spur verstummt.
+- Bis zu 64 Einträge in `actions` ordnen jeweils einem vorhandenen Objekt und einer seiner Aktionen genau einen Klang zu. Alle Zustandsvarianten derselben Aktions-ID verwenden denselben Klang. Erst die bestätigte Ausführung löst den Klang bei der handelnden Person aus.
+- Lege die Dateien direkt in `assets/audio` ab. Verwende 1–64 ASCII-Buchstaben, Ziffern, Bindestriche oder Unterstriche und die Endung `.wav`. Erlaubt sind bis zu 8 MiB je Datei, unkomprimiertes PCM mit 16 Bit, einem oder zwei Kanälen und 8000 bis 48000 Hz. Exportiere RIFF/WAVE mit 16 Byte langem `fmt `-Block und anschließend einem `data`-Block ohne weitere Metadaten.
+- Der Editor bietet die Zuordnung unter **Raumklänge**. Der Mixer der Vorschau hat eigene Einstellungen. In beiden Oberflächen steuert **Musik** die Musik und **Soundeffekte** die Umgebung und Einzelklänge.
+
+1.25.0 ist eine additive Minor-Version. Das [Raumschema](schemas/world/1.25.0/room.schema.json) erweitert den Raum optional. Das [Manifest](schemas/world/1.25.0/world.schema.json) benennt die neue Version. Frühere Bündel und ihre Interpretation bleiben unverändert. Ohne eigene Zuordnungen behalten die unterstützten Referenzinhalte ihre bisherige Musik. Andere Pakete bleiben dann stumm.

@@ -19,7 +19,24 @@ internal static class WorldContentEndpoints
             }
             catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException) { return Results.NotFound(); }
         });
-        app.MapGet("/api/worlds", () => Results.Ok(worlds.Select(w => new { w.Id, w.Name, w.ContentVersion, w.FormatVersion, w.PlayMode })));
+        app.MapGet("/world-assets/{id}/audio/{file}", (string id, string file, HttpContext context) =>
+        {
+            var selected = worlds.Find(w => string.Equals(w.Id, id, StringComparison.OrdinalIgnoreCase));
+            if (selected is null) return Results.NotFound();
+            try
+            {
+                var path = PackageAudio.CheckFile(selected.Root, "assets/audio/" + file);
+                context.Response.Headers.CacheControl = "no-store";
+                return Results.File(path, "audio/wav", enableRangeProcessing: true);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
+            { return Results.NotFound(); }
+        });
+        app.MapGet("/api/worlds", (WorldRuntimeCatalog catalog) => Results.Ok(worlds.Select(w => new
+        {
+            w.Id, w.Name, w.ContentVersion, w.FormatVersion, w.PlayMode,
+            hasAudio = catalog.Find(w.Id)?.Rooms.GetAllRooms().Any(room => room.Audio is not null) == true
+        })));
         app.MapGet("/api/worlds/{id}/characters", (string id) =>
         {
             var world = worlds.Find(w => string.Equals(w.Id, id, StringComparison.OrdinalIgnoreCase));
@@ -76,7 +93,7 @@ internal static class WorldContentEndpoints
                 label = e.Label,
                 target = new { room = e.TargetRoomId, spawn = e.TargetSpawnId }
             }),
-            room.DepthScale, room.Objects, room.Perspective, room.ActorHeight, room.WalkSpeed, room.Viewport, room.Details,
+            room.DepthScale, room.Objects, room.Perspective, room.ActorHeight, room.WalkSpeed, room.Viewport, room.Details, room.Audio,
             notes = room.Notes
         });
     }
