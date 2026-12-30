@@ -4,7 +4,9 @@
 
 **Blocked by:** Keine fachlichen Blocker. Kleine Optimierung am Ende der geplanten Arbeiten. Kein Blocker für Ticket 42 oder den Abschluss von Epic 40.
 
-**Status:** ready-for-human
+**Status:** done
+
+Am 30.12.2026 ausdrücklich abgenommen („Ticket 41 und 41b sind abgenommen.“). Umsetzungscommit `b2706e6`.
 
 ## Anlass
 
@@ -23,7 +25,7 @@ Die bestehende Prüfung über das geladene Weltpaket und die öffentliche Begehb
 
 ## Umsetzung und Prüfung · 30.12.2026
 
-Auf ausdrücklichen Auftrag „ticket 41b umsetzen“ vorgezogen. NUnit lädt das Paket einmal pro Testklasse über `OneTimeSetUp`. Die fünf Koordinatenfälle und der Hin- und Rückweg lesen dieselben Raumdefinitionen von Garten und Werkstatt. Die Koordinaten und Erwartungen bleiben unverändert. Kein globaler Cache, keine Änderungen an Produktcode, Welt, Format, Fixtures oder Abhängigkeiten. Die menschliche Abnahme steht aus.
+Auf ausdrücklichen Auftrag „ticket 41b umsetzen“ vorgezogen. NUnit lädt das Paket einmal pro Testklasse über `OneTimeSetUp`. Die fünf Koordinatenfälle und der Hin- und Rückweg lesen dieselben Raumdefinitionen von Garten und Werkstatt. Die Koordinaten und Erwartungen bleiben unverändert. Kein globaler Cache, keine Änderungen an Produktcode, Welt, Format, Fixtures oder Abhängigkeiten.
 
 | Fünf Türschwellenfälle | Lauf 1 | Lauf 2 | Lauf 3 | Median |
 | --- | ---: | ---: | ---: | ---: |

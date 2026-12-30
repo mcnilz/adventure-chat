@@ -4,7 +4,9 @@
 
 **Blocked by:** Keine.
 
-**Status:** ready-for-human
+**Status:** done
+
+Am 30.12.2026 ausdrücklich abgenommen („Ticket 41 und 41b sind abgenommen.“). Umsetzungscommit `74a6bc3`.
 
 ## Acceptance criteria
 
@@ -30,12 +32,12 @@ Der Benutzer bestätigte „Ticket 41 so umsetzen“. Pro Tab und Welt ein eigen
 
 ## Prüfbelege · 30.12.2026
 
-Die markierten Kriterien bezeichnen den technisch geprüften Stand. Eine menschliche Abnahme ist noch offen.
+Die markierten Kriterien bezeichnen den technisch geprüften Stand.
 
 - TypeScript-Typcheck und Clientbuild bestanden. 301 Servertests im abschließenden Release-Lauf bestanden. Keine Änderungen an alten Schemas oder Referenzfixtures. Diffprüfung ohne Befund.
 - Zwischenstand der vollständigen Release-Browsersuite mit 204 von 206 bestandenen Fällen. Der Test für duplizierte Tabs erwartete die neue Meldung beim bereits gestarteten Server mit älterem Wortlaut. Die Gestenprobe im Editor sah im 350-ms-Fenster nur eine Handposition.
 - Auf dem korrigierten Stand bestanden alle sechs neuen bzw. erweiterten Solofälle im Debug- und Release-Nachtest einschließlich echtem Verbindungsabbruch, Startpunkt und Editor-Reset. Die Gestenprobe schlug im ersten gemeinsamen Release-Nachtest noch einmal fehl und bestand anschließend isoliert unverändert. Im abschließenden gemeinsamen Release-Nachtest bestanden alle sieben Fälle. Kein zweiter kompletter Browserlauf. Der zeitabhängige Gestentest bleibt zu beobachten.
-- Die drei vom Gesamtlauf erzeugten Bildänderungen an den Belegen von Ticket 21 wurden auf ihren ursprünglichen Stand zurückgesetzt. Ticket 41b ist ausschließlich geplant.
+- Die drei vom Gesamtlauf erzeugten Bildänderungen an den Belegen von Ticket 21 wurden auf ihren ursprünglichen Stand zurückgesetzt.
 
 ## Manuelle Abnahme
 
@@ -45,4 +47,4 @@ Die markierten Kriterien bezeichnen den technisch geprüften Stand. Eine menschl
 4. Über **Zur Weltwahl** die Referenzwelt wählen. Die bisherige gemeinsame Welt hat keine zusätzliche Spielartenauswahl. Bei **Solo-Probe** kann auch **Gemeinsam** gewählt werden.
 5. [Abnahmeeditor öffnen](http://127.0.0.1:54241/editor.html?worldId=solo). Die Vorschau lässt die laufende Partie unberührt. Erst zum Schluss in der Testkopie den Spieleinstieg wechseln, einen Raum speichern und erneut öffnen. Die Weltwahl zeigt nach Neuladen den neuen Standard. Das Speichern beendet die laufenden Durchgänge dieser Testwelt. Danach wieder **Solo vorauswählen** einstellen und speichern.
 
-Grenzen der Kopie: lokale, flüchtige Abnahmeumgebung mit separaten Weltdateien. Die Kopie mit eigener Welt-ID verwendet keine Musikzuordnung der Referenzwelt. Es gibt keine Speicherung über Serverneustarts. Die menschliche Abnahme steht aus.
+Grenzen der Kopie: lokale, flüchtige Abnahmeumgebung mit separaten Weltdateien. Die Kopie mit eigener Welt-ID verwendet keine Musikzuordnung der Referenzwelt. Es gibt keine Speicherung über Serverneustarts.
