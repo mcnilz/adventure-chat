@@ -4,7 +4,9 @@
 
 **Blocked by:** Keine. Nutzt Objekte und NPCs aus den abgenommenen Tickets 20–23 und 25–33. Die UI von Ticket 34 ist lokal implementiert.
 
-**Status:** ready-for-human
+**Status:** done
+
+Am 30.12.2026 bestätigte der Benutzer nach seinem Spieltest die Abnahme aller umgesetzten Tickets mit „Alles umgesetzte“.
 
 ## Nacharbeit vom 22.12.2026
 

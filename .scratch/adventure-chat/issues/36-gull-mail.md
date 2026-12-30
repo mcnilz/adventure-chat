@@ -4,7 +4,9 @@
 
 **Blocked by:** Keine. Nutzt die abgenommenen Übergänge, Objektwirkungen und Dialogbedingungen. „Ansehen“ und die Leertaste aus Ticket 35 sind lokal verfügbar.
 
-**Status:** ready-for-human
+**Status:** done
+
+Am 30.12.2026 bestätigte der Benutzer nach seinem Spieltest die Abnahme aller umgesetzten Tickets mit „Alles umgesetzte“.
 
 ## Nacharbeit vom 22.12.2026
 
@@ -79,7 +81,7 @@ Die Inhaltsversion wechselt auf **6.0.0**, weil der frühere direkte Hafenüberg
 
 ## Prüfung der Nachtregatta
 
-- Die abschließende Release-Suite `regatta-final` beendete am 19.12.2026 um 20:06 Uhr alle 440 Prüfungen erfolgreich. 273 Serverfälle und 167 Chromium-Fälle, kein Fehler und kein übersprungener Test. Der Nutzer hatte für den Abschluss etwas Zeit nach 20 Uhr eingeräumt. Die durch den Testlauf neu geschriebenen Aufnahmen aus Ticket 21 sind wieder auf dem ursprünglichen Stand. Diffprüfung bestanden. Menschliche Abnahme ausstehend.
+- Die abschließende Release-Suite `regatta-final` beendete am 19.12.2026 um 20:06 Uhr alle 440 Prüfungen erfolgreich. 273 Serverfälle und 167 Chromium-Fälle, kein Fehler und kein übersprungener Test. Der Nutzer hatte für den Abschluss etwas Zeit nach 20 Uhr eingeräumt. Die durch den Testlauf neu geschriebenen Aufnahmen aus Ticket 21 sind wieder auf dem ursprünglichen Stand. Diffprüfung bestanden. Die menschliche Abnahme stand zu diesem Zeitpunkt noch aus.
 - Lokaler Umsetzungscommit `2a0ab4d`. Der erste Gesamtlauf bestand 273 Server- und 166 von 167 Browserfällen. Die Prüfung von Nelas Winkgeste erwartete noch den früheren zweiten Satz. Nach dem Abgleich mit der neuen Antwort zur Nachtregatta bestanden alle 16 Prüfungen unter `regatta-dialogue`, darunter der betroffene Test. Die Messung der Hand- und Mundbewegungen blieb unverändert.
 - Sol und Terra haben Geschichte, Verbindungen und Browserabläufe geprüft und Teile der Änderungen umgesetzt. Ein weiterer Sol-Review fand den fehlenden nächsten Lauf und die einseitig schließende Werkstatttür. Beide Fälle sind korrigiert und mit Chromium geprüft.
 - Der erste Weltladeversuch zeigte einen unquotierten Dialog mit Komma. Zusätzlich war der Tafeltext ein Zeichen zu lang. Beides korrigiert. Typcheck und Clientbuild bestanden. 273 Servertests bestanden, einschließlich einer neuen Prüfung von Zielnamen und dem jeweils nächsten Rückweg.
@@ -140,7 +142,7 @@ Der Nutzer hat am 18.12.2026 eine weitere eigenständige Runde für Rätsel, Hum
 
 - TypeScript-Typcheck, Clientbuild, Release-Build und Diff-Prüfung bestanden. Im Gesamtlauf `harbour36-final` waren alle 268 Serverprüfungen und 161 der 166 E2E-Prüfungen grün. Vier Prüfungen für historische Editor-Upgrades entfernten Knuts Figurenblatt aus ihren temporären Weltkopien, ließen aber seinen Dialog stehen. Die rückgestuften Kopien starten nun ohne Hafen-NPC. Der fünfte Test prüft die unveränderten Anforderungen an Fußpunkt und pixelgenaue Wiedergabe jetzt auch für Knut. Die veröffentlichten älteren Referenzdateien blieben unverändert.
 - Nach der Korrektur des Kartenwegs und der Tests bestanden unter `path36` alle 268 Serverprüfungen und 16 ausgewählte E2E-Prüfungen einschließlich der fünf betroffenen Fälle. Unter `curve36` waren die 268 Serverprüfungen sowie die beiden Prüfungen für Rundreise und Editor erneut grün. Die abschließende Anpassung der Pfeile wurde unter `signs36` mit allen 268 Serverprüfungen und acht E2E-Prüfungen für Klicks, Hinweise und Rundreise geprüft. Ein weiterer vollständiger Browserlauf hätte das Zeitfenster bis 20 Uhr überschritten.
-- Die drei Ansichten der Gehflächen wurden in Chromium geprüft. Die lokale Kopie antwortete mit HTTP 200 und lieferte die beiden zuletzt gebauten Wegweisermodule unverändert aus. Die gestalterische Abnahme steht aus.
+- Die drei Ansichten der Gehflächen wurden in Chromium geprüft. Die lokale Kopie antwortete mit HTTP 200 und lieferte die beiden zuletzt gebauten Wegweisermodule unverändert aus. Die gestalterische Abnahme stand zu diesem Zeitpunkt noch aus.
 
 
 Die ursprüngliche Spielkopie auf Port 53440 dokumentiert die frühere Hafenpost. Für die aktuelle Abnahme gilt die Nachtregatta auf Port 53814.

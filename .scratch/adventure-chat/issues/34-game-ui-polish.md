@@ -4,7 +4,9 @@
 
 **Blocked by:** Keine. Baut auf den abgenommenen Tickets 14, 18, 27 und 33 auf.
 
-**Status:** ready-for-human
+**Status:** done
+
+Am 30.12.2026 bestätigte der Benutzer nach seinem Spieltest die Abnahme aller umgesetzten Tickets mit „Alles umgesetzte“.
 
 Der Nutzer beauftragt am 18.12.2026 eigenständigen Feinschliff mit kleinen Sol- oder Terra-Agenten in höchstens zwei Stunden. Auswahl und Gestaltungsdetails liegen in diesem Auftrag beim umsetzenden Team. Epic 24 bleibt separat offen.
 
@@ -27,7 +29,7 @@ Keine neuen Spielregeln, Serververträge, Abhängigkeiten, Grafiken oder Änderu
 
 ## Prüfung am 18.12.2026
 
-- Lokaler Umsetzungscommit `a07fdfd`. Menschliche Abnahme ausstehend.
+- Lokaler Umsetzungscommit `a07fdfd`. Zur menschlichen Abnahme siehe Status.
 - Locked Restore, TypeScript-Typcheck und Clientbuild bestanden. Sechs neue Browserfälle in `WorldEntranceTests`, `ChatReadingTests` und `ResponsiveLayoutTests` bestanden. Bestehende Prüfungen für Fenstergrößen und Raumwechsel um sichtbare Elemente ergänzt.
 - Im ersten Durchlauf erwartete der neue Test für Welt B noch die Pixelfarbe von Welt A. Farbwert am zweiten Testbild überprüft und korrigiert. Die Prüfung skalierter Schaltflächen toleriert Rundung der sichtbaren Fläche auf 99,9 %. Der bestehende Rastertest sah einmal den blauen Platzhalter. Er wartet nun über `renderer.prepare` auf das tatsächliche Sprite statt zehn Millisekunden. Seine Pixelanforderungen bleiben unverändert.
 - Abschließender vollständiger Release-Lauf von `dotnet test AdventureChat.slnx -c Release --no-restore` mit 268 Server- und 148 Browserfällen bestanden. Keine übersprungenen Tests. Lokale TRX-Berichte unter `tests/AdventureChat.ServerTests/TestResults` und `tests/AdventureChat.E2ETests/TestResults` mit Präfix `ui34-final`. Die drei im Lauf neu erzeugten Belege von Ticket 21 wurden auf ihren ursprünglichen Stand zurückgesetzt.

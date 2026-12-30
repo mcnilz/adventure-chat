@@ -4,7 +4,9 @@
 
 **Blocked by:** Keine.
 
-**Status:** ready-for-human
+**Status:** done
+
+Am 30.12.2026 bestätigte der Benutzer nach seinem Spieltest die Abnahme aller umgesetzten Tickets mit „Alles umgesetzte“.
 
 Der Benutzer meldete am 19.12.2026 falsche Wege mit Screenshot vom Panorama-Hügelweg und bestätigte die Prüfung aller sieben Räume. Der Screenshot zeigt, wie die Gehfläche rechts neben den Stufen über die Stützmauer verläuft. Der laufende Server lieferte die rechte Treppenmitte (1060,222) als gesperrt und die Stützmauer (960,209) als begehbar. Eine zweite Abweichung war an der linken Treppe reproduzierbar.
 

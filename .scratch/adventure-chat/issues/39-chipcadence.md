@@ -7,7 +7,9 @@ Freigegeben am 20.12.2026 nach dem Abschluss der Randausgänge (Basis db019ef). 
 Keine. Der vorausgehende Chat hat seine Änderungen committed.
 
 ## Status
-ready-for-human · ChipCadence 0.3.1 integriert. Hör- und Gesamtabnahme ausstehend.
+done · ChipCadence 0.3.1 integriert.
+
+Am 30.12.2026 bestätigte der Benutzer nach seinem Spieltest die Abnahme aller umgesetzten Tickets mit „Alles umgesetzte“.
 
 ## ChipCadence 0.3.1 vom 22.12.2026
 
@@ -19,7 +21,7 @@ Ein frischer Restore in einer separaten Kopie scheiterte zunächst ebenfalls mit
 
 Die separate Spielkopie enthält alle 20 JavaScript-Module und die Lizenz bytegleich zum installierten Paket. Chromium bestätigte Version 0.3.1, einen Audiokontext und Signale für Schritte, Pendel und Musik beim Gang von der Lounge über den Garten zum Waldweg. Im Worklet-Test bei 44,1 und 48 kHz starteten je 63 Schritte, 30 Pendelschläge und eine Klingel. Maximal drei gleichzeitige Effekte, am Ende keiner. Keine Diagnosefehler.
 
-Lokaler Commit `b3677e4`. Im Release-Lauf bestanden alle 273 Serverfälle und die 24 gezielten Chromium-Audiofälle (`TestResults/chip031/*.trx`). Die übrigen Browserfälle wurden für dieses Update nicht ausgeführt. Eigenprüfung von Paket, Funktion und Diff ohne offenen Befund. Die Hörabnahme bleibt offen.
+Lokaler Commit `b3677e4`. Im Release-Lauf bestanden alle 273 Serverfälle und die 24 gezielten Chromium-Audiofälle (`TestResults/chip031/*.trx`). Die übrigen Browserfälle wurden für dieses Update nicht ausgeführt. Eigenprüfung von Paket, Funktion und Diff ohne offenen Befund. Die Hörabnahme war zu diesem Zeitpunkt offen.
 
 ## ChipCadence 0.3.0 vom 20.12.2026
 
@@ -102,4 +104,4 @@ Der vollständige Release-Lauf bestand mit 273 Server- und 180 Chromium-Fällen 
 5. Am Nebelhorn **Öffnen → Ziehen → Drücken → Ziehen → Ziehen → Drücken**. Erst kurz, dann lang. Die Regatta beginnt mit dem Licht am Turm und einem musikalischen Einschub. Über das Gitter in die Werkstatt zurückkehren.
 6. Im Gespräch mit Nela **Ton** per Tastatur öffnen und mit Escape schließen. Das Gespräch bleibt bestehen. Raumchat und Weltwechsel prüfen.
 
-**Hörgrenze** Technisch geprüft wurden Audiosignal, Pegel, Zeitraster, Schleifen, Mixer und Ereignisse. Keine eigene akustische Beurteilung über Lautsprecher oder Kopfhörer. Die menschliche Hör- und Spielabnahme steht aus.
+**Hörgrenze** Technisch geprüft wurden Audiosignal, Pegel, Zeitraster, Schleifen, Mixer und Ereignisse. Keine eigene akustische Beurteilung über Lautsprecher oder Kopfhörer. Für die spätere Sammelabnahme siehe Status.

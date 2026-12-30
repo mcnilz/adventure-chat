@@ -4,7 +4,9 @@
 
 **Blocked by:** Keine für die Planung. Umsetzung und Abnahme erfolgen über die verlinkten Pakete mit ihren jeweiligen Blockern.
 
-**Status:** draft
+**Status:** done
+
+Am 30.12.2026 bestätigte der Benutzer die Gesamtabnahme ausdrücklich mit „Epic 24 ist damit auch abgenommen.“ Die verlinkten Tickets 25–33 enthalten ihre jeweiligen Prüfbelege und Einzelabnahmen.
 
 ## Arbeitspakete
 
@@ -22,12 +24,12 @@
 
 ## Acceptance criteria
 
-- [ ] Die Funktionstickets spezifizieren konfigurierbare Fähigkeiten für verschiedene Objekte und Welten. Schreibtisch, Sitzplatz, Tafel und Klingel sind Beispiele für die Abnahme. Die Führung beginnt freiwillig und lässt sich unterwegs jederzeit beenden.
-- [ ] Mindestens ein Wechsel eines schon vorhandenen Objektzustands beeinflusst ein Gespräch sichtbar. Der Umfang eigenen Dialogfortschritts wird separat entschieden.
-- [ ] Bei sichtbarer Sprechblase bewegen Spielerfiguren und NPCs den Mund, soweit das Gesicht zu sehen ist. Eine NPC-Antwort zeigt eine Geste. Die neue NPC-Figur der Referenzwelt ist im Stil des Design Guides gestaltet und von den Spielerfiguren klar zu unterscheiden.
-- [ ] Autoren können Beispiele über den vorhandenen Inhaltsweg anlegen und in einer von der Live-Welt isolierten Vorschau prüfen. Die Reihenfolge für YAML und Browsereditor wird pro Paket festgelegt.
-- [ ] Jede umgesetzte Funktion hat im selben Paket ein auffindbares Beispiel in der Referenzwelt. Bestehende Räume und kurze Wege ab Einstieg haben Vorrang. Falls separate Räume sinnvoll sind, kommt ein zentraler Startraum mit direkten Zugängen infrage. Der kombinierte Ablauf ist separat abnehmbar.
-- [ ] Eigene Checks und menschliche Abnahmen sind je Paket nachvollziehbar. Ältere Weltformate werden gegen unveränderte Referenzfixtures geprüft, sobald der Autorenvertrag erweitert wird.
+- [x] Die Funktionstickets spezifizieren konfigurierbare Fähigkeiten für verschiedene Objekte und Welten. Schreibtisch, Sitzplatz, Tafel und Klingel sind Beispiele für die Abnahme. Die Führung beginnt freiwillig und lässt sich unterwegs jederzeit beenden.
+- [x] Mindestens ein Wechsel eines schon vorhandenen Objektzustands beeinflusst ein Gespräch sichtbar. Der Umfang eigenen Dialogfortschritts wird separat entschieden.
+- [x] Bei sichtbarer Sprechblase bewegen Spielerfiguren und NPCs den Mund, soweit das Gesicht zu sehen ist. Eine NPC-Antwort zeigt eine Geste. Die neue NPC-Figur der Referenzwelt ist im Stil des Design Guides gestaltet und von den Spielerfiguren klar zu unterscheiden.
+- [x] Autoren können Beispiele über den vorhandenen Inhaltsweg anlegen und in einer von der Live-Welt isolierten Vorschau prüfen. Die Reihenfolge für YAML und Browsereditor wird pro Paket festgelegt.
+- [x] Jede umgesetzte Funktion hat im selben Paket ein auffindbares Beispiel in der Referenzwelt. Bestehende Räume und kurze Wege ab Einstieg haben Vorrang. Falls separate Räume sinnvoll sind, kommt ein zentraler Startraum mit direkten Zugängen infrage. Der kombinierte Ablauf ist separat abnehmbar.
+- [x] Eigene Checks und menschliche Abnahmen sind je Paket nachvollziehbar. Ältere Weltformate werden gegen unveränderte Referenzfixtures geprüft, sobald der Autorenvertrag erweitert wird.
 
 ## Umfang und Reihenfolge
 

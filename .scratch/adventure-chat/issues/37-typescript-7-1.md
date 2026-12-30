@@ -4,7 +4,9 @@
 
 **Blocked by:** Keine.
 
-**Status:** ready-for-human
+**Status:** done
+
+Am 30.12.2026 bestätigte der Benutzer nach seinem Spieltest die Abnahme aller umgesetzten Tickets mit „Alles umgesetzte“.
 
 Der Benutzer hat am 19.12.2026 Version, Paketumfang und Testgrenzen bestätigt. Geprüft werden der Restore aus dem npm-Lockfile, der Typcheck, der Clientbuild und bestehende Chromium-Tests für Spiel und Raumeditor.
 
