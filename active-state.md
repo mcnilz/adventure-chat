@@ -1,5 +1,5 @@
 # Aktueller Stand
-Revision 113 · 30.12.2026.
+Revision 114 · 30.12.2026.
 
 ## Vorhanden
 - [x] Gespräch in Spezifikation, Architektur, Autorenformat und Tickets überführt.
@@ -34,7 +34,7 @@ Revision 113 · 30.12.2026.
 ## Aktive Tickets
 
 - **[Ticket 41](.scratch/adventure-chat/issues/41-solo.md) ready-for-human.** Nur der flüchtige Solodurchgang wurde zur Umsetzung freigegeben. [Epic 40](.scratch/adventure-chat/issues/40-adventure-epic.md) und 42–61 bleiben draft. Aufteilung und Testgrenzen der Adventure-Planung sind bestätigt.
-- **[Ticket 41b](.scratch/adventure-chat/issues/41b-reference-threshold-tests.md) draft.** Kleine Optimierung zum Abschluss, nur angelegt. Fünf Prüfungen der Türschwelle mit einmalig geladener Referenzgeometrie. Kein Blocker für das Epic.
+- **[Ticket 41b](.scratch/adventure-chat/issues/41b-reference-threshold-tests.md) ready-for-human.** Auf ausdrücklichen Wunsch vorgezogen. Fünf Prüfungen der Türschwelle mit einmalig geladener Referenzgeometrie. Kein Blocker für das Epic.
 - **Sammelabnahme 34–39.** Am 30.12.2026 bestätigte der Benutzer nach seinem Spieltest die Abnahme aller umgesetzten Tickets mit „Alles umgesetzte“.
 - **[Ticket 39 – Adaptive Musik und Geräusche](.scratch/adventure-chat/issues/39-chipcadence.md) ist done.** ChipCadence auf 0.3.1 aktualisiert (`b3677e4`). Alle 33 WAV-Proben sind bytegleich mit 0.3.0. Restore mit leerem Cache, Typcheck, Clientbuild, 31 Node-Audiotests, 273 Serverfälle und 24 gezielte Chromium-Audiofälle bestanden. Referenzinhalt 6.1.0 und Weltformat 1.16.0 unverändert.
 - **[Ticket 38 – Gehflächen und Randausgänge](.scratch/adventure-chat/issues/38-reference-walkable-areas.md) ist done.** Mit Sol und Terra 36 Ausgänge in 18 Räumen geprüft, 21 Übergänge in zwölf Räumen korrigiert. Commit `005abea`. Referenzwelt 6.0.1, Karten- und Scrollwelt 1.1.1 bei unveränderten Formaten. Typcheck, Clientbuild, 273 Serverprüfungen und alle elf gezielten Chromium-Tests bestanden. Im Debug-Gesamtlauf bestanden 164 von 167 Browserfällen. Die drei Editorfehler traten auch mit dem vorherigen Stand auf und bestanden im Release-Nachtest. Die Prüfkopie auf Port 53816 ist beendet.
@@ -73,6 +73,8 @@ Revision 113 · 30.12.2026.
 - Ticket 10 ist `done`, ausdrücklich am 04.11.2026 abgenommen („abegnommen“), Implementierungscommit `28e3b7f`. Tickets 01–09 bleiben `done`.
 
 ## Nächste Aktion
+Ticket 41b separat anhand der Prüfschritte im Ticket abnehmen. Die Abnahme von Ticket 41 bleibt unabhängig davon offen.
+
 [Ticket 41](.scratch/adventure-chat/issues/41-solo.md) mit der [lokalen Testkopie](http://127.0.0.1:54241/) prüfen. Der Server startete mit PID 19088 aus `.scratch/adventure-chat/evidence/41/abnahme/`. Der Solodurchgang bleibt nach Trennung bis zu 30 Minuten erhalten. Eine menschliche Abnahme steht aus. Erst danach entfällt der Blocker für 42. Kein Folgepaket automatisch beginnen.
 
 Die Reviewpunkte aus [Ticket 09](.scratch/adventure-chat/issues/09-world-packages.md#klärung-der-reviewpunkte--30122026) sind geklärt. Bei der Weltvalidierung ist das vollständige Neuladen pro Raum entfallen. Der bestehende lokale PNG-Hintergrundupload gehört zum Autorenmodus. Uploads durch Spieler und Uploads vollständiger Weltpakete sind ausgeschlossen.
@@ -83,6 +85,7 @@ Lokaler Abnahmeeditor unter http://127.0.0.1:54235/editor.html?worldId=reference
 Privater Testbetrieb, ca. zehn Personen, Desktop-Mausbedienung; keine kollidierenden Figuren; Reconnect als frischer Eintritt.
 
 ## Checks
+- Ticket 41b, 30.12.2026. Einzelfall 1/1, Klasse 6/6, Release-Serversuite 301/301. Median der fünf Türschwellenfälle in je drei Läufen von 2814 auf 1743 ms gesunken. Nur Testvorbereitung und Dokumentation geändert.
 - Ticket 41, 30.12.2026. Typcheck und Build bestanden. 301 Serverfälle grün. Browser-Gesamtlauf 204/206, beide betroffenen Fälle im Release-Nachtest bestanden. Details, Grenzen und Abnahmeschritte im Ticket. Neues optionales Weltformat 1.18.0, Referenzwelt unverändert.
 - Planung 40–61, 30.12.2026. Nummerierung, Pflichtfelder, 21 bestätigte Testgrenzen-Abschnitte, direkte Blocker, Übereinstimmung mit PLAN.md und 127 lokale Verweise geprüft. Ausschließlich Markdown im Hauptprojekt. Keine Produktänderung und kein Funktionslauf.
 - Planung 24–32, 19.11.2026. Pflichtfelder, Status, Nummerierung, lokale Markdown-Verweise, Abhängigkeiten und Diff geprüft. Funktionstickets auf motivunabhängigen Umfang und eigene Referenzbeispiele geprüft. Reine Planungsdokumentation, keine Produktänderung oder Funktionssuite.

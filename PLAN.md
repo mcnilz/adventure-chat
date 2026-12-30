@@ -88,9 +88,9 @@ Beispiele möglichst in vorhandene Räume und Stationen integrieren. Ein zusätz
 
 Ticket 41 eröffnet die Umsetzung. Die Tickets 43, 45, 47, 54 und 56 haben keine offenen Blocker und erfordern jeweils eine eigene Paketfreigabe. Der Abschluss des Epics erfordert die separate Abnahme aller Pakete einschließlich des unabhängigen Beispielabenteuers.
 
-## Kleine Optimierung zum Abschluss
+## Vorgezogene Testoptimierung
 
-[41b – Referenzwelt für die Türschwellenprüfungen einmal laden](.scratch/adventure-chat/issues/41b-reference-threshold-tests.md) steht auf draft. Das separate Paket bleibt außerhalb der Abhängigkeiten von Epic 40. Alle fünf Koordinatenfälle sollen einzeln erhalten bleiben.
+[41b – Referenzwelt für die Türschwellenprüfungen einmal laden](.scratch/adventure-chat/issues/41b-reference-threshold-tests.md) steht auf ready-for-human. Das separate Paket bleibt außerhalb der Abhängigkeiten von Epic 40. Alle fünf Koordinatenfälle bleiben einzeln erhalten.
 
 ## Meilensteine
 M1 nach 02: Bewegung und Geometrie funktionieren an einem Beispiel.
