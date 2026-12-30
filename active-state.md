@@ -1,5 +1,5 @@
 # Aktueller Stand
-Revision 121 · 30.12.2026.
+Revision 122 · 30.12.2026.
 
 ## Vorhanden
 - [x] Gespräch in Spezifikation, Architektur, Autorenformat und Tickets überführt.
@@ -33,6 +33,7 @@ Revision 121 · 30.12.2026.
 
 ## Aktive Tickets
 
+- **[Ticket 54](.scratch/adventure-chat/issues/54-animation.md) ready-for-human.** Bildfolgen und synchrone Figurenreaktionen ab 1.24.0 mit Sol und Terra. [Das Mondsegel](http://127.0.0.1:54254/) und [Editor](http://127.0.0.1:54254/editor.html?worldId=sail) aus `.scratch/adventure-chat/evidence/54/abnahme/`, Start-PID 39372, separate Kopie von `worlds/sail`. Typprüfung, Client-Build und vollständiger Release-Lauf mit 382 Serverfällen und 233 Browser- und SignalR-Fällen bestanden.
 - **[Ticket 47](.scratch/adventure-chat/issues/47-dialogue.md) ready-for-human.** Mehrstufige Gespräche ab 1.23.0 mit Sol und Terra. [Die Nachtfähre](http://127.0.0.1:54247/) und [Editor](http://127.0.0.1:54247/editor.html?worldId=ferry) aus `.scratch/adventure-chat/evidence/47/abnahme/`, Start-PID 31188, separate Kopie von `worlds/ferry`. Typprüfung, Build und vollständiger Release-Lauf mit 362 Serverfällen und 230 Browser- und SignalR-Fällen bestanden.
 
 - **[Epic 40](.scratch/adventure-chat/issues/40-adventure-epic.md) · Planung ergänzt.** [62 Zeitfenster](.scratch/adventure-chat/issues/62-timed-actions.md) und [63 Einzelbilder](.scratch/adventure-chat/issues/63-frame-playback.md) sind draft. Die gemeinsame Probe in [61](.scratch/adventure-chat/issues/61-sample.md) umfasst Bildbeweise, Figurenwissen, Geräte, Wiederaufnahme und das Gruppenfinale. Keine neue Implementierungsfreigabe.
@@ -75,7 +76,7 @@ Revision 121 · 30.12.2026.
 - **Ticket 16: done.** Menschlich am 09.11.2026 ausdrücklich abgenommen („Ticket 16 neues design wurde umgesetzt, ist abgenommen“). Native128-Lieferung am 05.11.2026 eingebunden: gelieferte Mara-/Bruno-Sheets bytegleich, Raster 128 x 128 bei Raumhoehe 128, sichtbarer Koerper 125 Pixel; keine Vergroesserung mehr im Renderer. Inhalt 2.0.2, Format 1.4.0 unveraendert. Typcheck/Clientbuild und Vollsuite 234 Tests (0 Warnungen) bestanden; drei gezielte Browserfaelle und pixelgenauer Vergleich aller 40 Richtungs-/Phasenansichten gruen. Beide separaten Subagent-Reviewachsen gegen 382a83f ohne offene Befunde. Lieferquellen und Originale erhalten; Python-Lieferwerkzeug bleibt lokal/unversioniert und wird nicht benoetigt. Die bisher offene menschliche Sichtabnahme ist damit abgeschlossen. Aktuelle Screenshots und Details im Ticket 16; lokaler Commit Integrate native128 reference characters.
 - **Ticket 15: done.** Menschlich am 04.11.2026 nach Start der Testwelt foreground abgenommen („funktioniert“). Implementierungscommit e485525. Am 04.11.2026 mit „ok“ für Umfang, Datenvertrag und Testgrenzen bestätigt und umgesetzt: Vordergrundobjekte mit PNG-Alpha/Tiefenlinie, gemeinsamer Spiel-/Editorrenderer, Objektverwaltung/Upload/Alt-Klick. Format 1.4.0 additive Minor-Erweiterung; alte Schemas/Fixtures und Benutzerbilder unverändert. Typcheck/Build, Vollsuite 230 Tests (0 Warnungen), 14 gezielte Inhaltsfälle und drei Objekt-Browsertests einschließlich Reviewnachträgen erfolgreich. Beide Reviewachsen nach Korrekturen ohne offene Funktions-/Standardsbefunde. Abnahme und Details im Ticket 15.
 - **Ticket 14: `done`.** Menschlich am 04.11.2026 abgenommen („funktioniert“). Name/Figur vor Eintritt, Katalog 1.3.0, gemeinsamer Renderer und Editor umgesetzt. Typcheck/Build, 213 Tests (0 Warnungen), beide Reviewachsen ohne offene Befunde. Implementierungscommit `8761c42`. Details im Ticket 14. Ticket 15 ist done; Ticket 16 ist done.
-- **Reihenfolge:** Tickets 01–39, 41, 41b und 43 sind done. Ohne offene Blocker folgen 54, 56 und 59.
+- **Reihenfolge:** Tickets 01–39, 41, 41b und 43 sind done. Ohne offene Blocker folgen 56 und 59.
 - **Benutzerdateien:** gelieferte Lounge-/Garten- und Figurenoriginale unverändert erhalten; Design-Guide-Integrationshinweise aktualisiert. Spielkopien und Tischmasken gesondert in Ticket 16 erzeugt. Alte Referenzwelt aus b3d0b83 unter `tests/Fixtures/reference-v1` bytegetreu erhalten. Benutzer-Arbeitskopie `.scratch/foreground-demo` unangetastet und nicht mitcommittiert.
 - **Ticket 12: `done`.** Benutzer hat am 04.11.2026 ausdrücklich klargestellt: „ticket 12 (scrolling) hatte ich schon abgenommen.“ Abnahme einschließlich dokumentiertem Randsprechblasen-Nachtrag nachgetragen. Implementierungscommits `6dd96c7` und `a046edb`. Horizontale Kamera, Format 1.2.0, Editor und Scrollwelt implementiert; abschließende Nachtrags-Vollsuite 192 Tests, 0 Warnungen; Typcheck/Build, beide Reviewachsen und Diffprüfung bestanden. Details im Ticket 12.
 
@@ -83,7 +84,7 @@ Revision 121 · 30.12.2026.
 - Ticket 10 ist `done`, ausdrücklich am 04.11.2026 abgenommen („abegnommen“), Implementierungscommit `28e3b7f`. Tickets 01–09 bleiben `done`.
 
 ## Nächste Aktion
-Die Abnahmen von [Ticket 42](.scratch/adventure-chat/issues/42-groups.md#manuelle-abnahme) (`701e6ae`), [Ticket 44](.scratch/adventure-chat/issues/44-conditions.md#manuelle-abnahme) (`af7ea5e`) und [Ticket 45](.scratch/adventure-chat/issues/45-documents.md#manuelle-abnahme) (`53e367a`) wurden verschoben. Auch [Ticket 47](.scratch/adventure-chat/issues/47-dialogue.md#manuelle-abnahme) braucht ausdrückliche Abnahme. 48 wartet auf 44, 46 und 47. Kein weiteres Paket ist freigegeben.
+Die Abnahmen von [Ticket 42](.scratch/adventure-chat/issues/42-groups.md#manuelle-abnahme) (`701e6ae`), [Ticket 44](.scratch/adventure-chat/issues/44-conditions.md#manuelle-abnahme) (`af7ea5e`) und [Ticket 45](.scratch/adventure-chat/issues/45-documents.md#manuelle-abnahme) (`53e367a`) wurden verschoben. [Ticket 47](.scratch/adventure-chat/issues/47-dialogue.md#manuelle-abnahme) (`3d1ae73`) und [Ticket 54](.scratch/adventure-chat/issues/54-animation.md#manuelle-abnahme) sind ebenfalls zur späteren Abnahme vorgemerkt. 55 wartet auf 54. 48 wartet auf 44, 46 und 47. Kein weiteres Paket ist freigegeben.
 
 Die [lokale Testkopie](http://127.0.0.1:54241/) für 41 startete mit PID 19088 aus `.scratch/adventure-chat/evidence/41/abnahme/`. Solodurchgänge bleiben nach Trennung bis zu 30 Minuten erhalten.
 

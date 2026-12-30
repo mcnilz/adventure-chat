@@ -6,6 +6,8 @@
 
 **Status:** ready-for-human
 
+Lokaler Commit `3d1ae73`. Die Abnahme wurde ausdrücklich auf später verschoben.
+
 ## Acceptance criteria
 
 - [x] Ein Reisender kann nach einem Weg fragen, zum Ausgangsthema zurückkehren und ein weiteres Thema wählen. Auch längere Gespräche bleiben übersichtlich.

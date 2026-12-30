@@ -60,3 +60,9 @@ Spiel und Editorvorschau verwenden denselben modalen HTML-Dialog. So können lan
 Das [Format 1.23.0](../../CONTENT-FORMAT.md#mehrstufige-gespräche-ab-1230) behält die Liste der Fragen je Figur. Ein Thema fasst Fragen zusammen. Die Menge der Themen ergibt sich aus den Fragen, sodass Autoren keine zweite Liste pflegen müssen. Ein Rücksprung verlangt eine neue Auswahl. Die Zeilen nach einer Antwort haben keine Sprungziele und ihre Anzahl ist begrenzt. Automatische Schleifen sind damit ausgeschlossen.
 
 Der Server merkt sich das Thema für die jeweilige Verbindung und Ansprache. Er prüft die gewählte Frage mit der aktuell verfügbaren Antwort und den Zusatzzeilen. Die Vorschau rekonstruiert das Thema aus der gewählten Frage des Entwurfs. Beide Oberflächen nutzen dieselbe Darstellung. Erst spätere Tickets behandeln Weltwirkungen einer Gesprächsentscheidung.
+
+## Nachtrag vom 30.12.2026 zu Ticket 54
+
+Das [Format 1.24.0](../../CONTENT-FORMAT.md#bildfolgen-für-objektübergänge-ab-1240) ergänzt den vorhandenen Übergang um eine einmalige Bildfolge. Der Server bestätigt den Zielzustand sofort und überträgt Beginn, verstrichene Zeit und beim direkt bedienten Objekt die Sitzung der handelnden Figur. Das genügt auch bei späterem Beitritt. Spiel und Vorschau leiten aus derselben Zeit das Objektbild und die Spalte der optionalen Figurenreaktion ab. Einzelbilder brauchen keine eigenen Nachrichten.
+
+Bei einer neuen Zustandsänderung endet die vorige Bildfolge sofort. Der Zielzustand liefert das dauerhafte Bild. Reine Positionsübergänge behalten ihre bisherige Sperre. Gehen und bestehende Posen der Figur haben Vorrang vor der kurzen Reaktion.

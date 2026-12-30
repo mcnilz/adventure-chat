@@ -111,7 +111,7 @@ public record RoomSnapshotDto(
     public IReadOnlyList<InventoryItem> Inventory { get; init; } = [];
 }
 
-public record ObjectTransitionDto(string From, long StartedAtMs, int DurationMs, int ElapsedMs);
+public record ObjectTransitionDto(string From, long StartedAtMs, int DurationMs, int ElapsedMs, string? ActorId = null);
 public record ObjectStateDto(string ObjectId, string StateId, ObjectTransitionDto? Transition = null);
 public record ObjectStatesChangedDto(string RoomId, long Revision, IReadOnlyList<ObjectStateDto> States,
     RoomGeometryDto? Geometry = null, IReadOnlyList<RoomExitDto>? Exits = null,

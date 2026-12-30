@@ -162,8 +162,8 @@ public class ObjectTransitionTests
         page.WaitForFunctionAsync($"() => {{ const height = ({PlateHighlight})(); return height > 138 && height < 175; }}",
             null, new() { Timeout = 6000 });
 
-    private static Task ChairAt(IPage editor, int x) =>
-        editor.WaitForFunctionAsync($"expected => ({ChairLeftEdge})() === expected", x);
+    internal static Task ChairAt(IPage page, int x) =>
+        page.WaitForFunctionAsync($"expected => ({ChairLeftEdge})() === expected", x);
 
     private static Task ChairInMotion(IPage editor) =>
         editor.WaitForFunctionAsync($"() => {{ const x = ({ChairLeftEdge})(); return x > 155 && x < 195; }}",

@@ -56,7 +56,7 @@ Stand vom 30.12.2026. Maßgeblich für laufende Arbeiten ist der Status im jewei
 | [51 (draft)](.scratch/adventure-chat/issues/51-journal.md) | Spuren und Belege im Journal nachlesen | 43, 45 |
 | [52 (draft)](.scratch/adventure-chat/issues/52-hints.md) | Hilfen stufenweise und privat abrufen | 51 |
 | [53 (draft)](.scratch/adventure-chat/issues/53-phases.md) | Räume mit dem Handlungsfortschritt verändern | 44 |
-| [54 (draft)](.scratch/adventure-chat/issues/54-animation.md) | Objekte und Figuren mit Bildfolgen animieren | keine |
+| [54 (ready-for-human)](.scratch/adventure-chat/issues/54-animation.md) | Objekte und Figuren mit Bildfolgen animieren | keine |
 | [55 (draft)](.scratch/adventure-chat/issues/55-scenes.md) | Eine Szene am Einstieg und nach einem Fund ansehen | 43, 54 |
 | [56 (draft)](.scratch/adventure-chat/issues/56-audio.md) | Eigene Musik und Geräusche im Weltpaket verwenden | keine |
 | [57 (draft)](.scratch/adventure-chat/issues/57-scene-audio.md) | Ton mit Szenen und Phasen wechseln | 53, 55, 56 |
@@ -88,7 +88,7 @@ Beispiele möglichst in vorhandene Räume und Stationen integrieren. Ein zusätz
 
 [Ticket 40](.scratch/adventure-chat/issues/40-adventure-epic.md) bündelt die User Stories, die gemeinsamen Abnahmekriterien und die direkten Abhängigkeiten. Die [Testgrenzen](TESTING.md#epic-40-und-tickets-4161) sind für die Planung bestätigt. Alle Funktionspakete schließen ihre Vorführung und die jeweils betroffenen Autorenfunktionen ein.
 
-Die Abnahmen von 42, 44 und 45 wurden verschoben. Ticket 47 wurde separat beauftragt. Die Tickets 54, 56 und 59 haben keine offenen Blocker und erfordern jeweils eine eigene Paketfreigabe. Der Abschluss des Epics erfordert die separate Abnahme aller Pakete einschließlich des unabhängigen Beispielabenteuers.
+Die Abnahmen von 42, 44, 45, 47 und 54 wurden verschoben. 55 wartet auf die Abnahme von 54. Die Tickets 56 und 59 haben keine offenen Blocker und erfordern jeweils eine eigene Paketfreigabe. Der Abschluss des Epics erfordert die separate Abnahme aller Pakete einschließlich des unabhängigen Beispielabenteuers.
 
 ## Vorgezogene Testoptimierung
 

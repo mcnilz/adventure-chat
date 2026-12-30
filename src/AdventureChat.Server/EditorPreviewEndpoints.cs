@@ -85,6 +85,7 @@ internal static class EditorPreviewEndpoints
         catch (ArgumentException ex) { return Results.BadRequest(new { errors = new[] { ex.Message } }); }
         var joined = manager.JoinRoom("preview", roomId, "Tester", position, command.CharacterId);
         if (!joined.Success) return Results.BadRequest(new { errors = new[] { joined.Error } });
+        joined.Session!.SessionId = PreviewRoomService.PlayerId;
         return run(manager, roomId, definitions);
     }
 

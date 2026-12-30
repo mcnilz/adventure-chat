@@ -16,7 +16,7 @@ internal static class ObjectInteractionValidation
     }
 
     public static void ValidateRoom(RoomYamlDto room, bool supported, bool supportsUsePoints, bool supportsTransitions,
-        bool supportsInventory, List<string> errors)
+        bool supportsFrames, bool supportsInventory, List<string> errors)
     {
         var geometry = new RoomGeometry(
             new Polygon(room.Walkable[0].Points.Select(p => new Point2D(p.X, p.Y)).ToList()),
@@ -96,11 +96,12 @@ internal static class ObjectInteractionValidation
             }
             if (!double.IsFinite(interaction.UseRadius) || interaction.UseRadius <= 0 || interaction.UseRadius > 200)
                 errors.Add($"Object '{obj.Id}': use radius must be within 0–200.");
-            ValidateTransitions(obj.Id, interaction, supportsTransitions, errors);
+            ValidateTransitions(obj.Id, interaction, supportsTransitions, supportsFrames, errors);
         }
     }
 
-    private static void ValidateTransitions(string objectId, ObjectInteraction interaction, bool supported, List<string> errors)
+    private static void ValidateTransitions(string objectId, ObjectInteraction interaction, bool supported,
+        bool supportsFrames, List<string> errors)
     {
         if (interaction.Transitions is not { } transitions)
         {
@@ -121,12 +122,37 @@ internal static class ObjectInteractionValidation
             var to = interaction.States.Find(s => s?.Id == transition.To);
             if (from?.Position is null || to?.Position is null || from.Id == to.Id)
                 errors.Add($"Object '{objectId}': transition requires two distinct existing states.");
+            else if (transition.Frames is not null)
+            {
+                if (from.Size?.Width != to.Size?.Width || from.Size?.Height != to.Size?.Height)
+                    errors.Add($"Object '{objectId}': frame transitions require the same size for both states.");
+            }
             else if (from.Image != to.Image || from.Size?.Width != to.Size?.Width || from.Size?.Height != to.Size?.Height ||
                 (from.Position.X == to.Position.X && from.Position.Y == to.Position.Y))
                 errors.Add($"Object '{objectId}': transition states require different positions and the same image and size.");
             if (transition.DurationMs is < 100 or > 5000)
                 errors.Add($"Object '{objectId}': transition duration must be 100–5000 ms.");
+            if (transition.Frames is not null || transition.Sprites is not null)
+                ValidateFrames(objectId, transition, supportsFrames, errors);
         }
+    }
+
+    private static void ValidateFrames(string objectId, ObjectTransition transition, bool supported, List<string> errors)
+    {
+        var subject = $"Object '{objectId}', transition '{transition.From}' to '{transition.To}'";
+        if (!supported)
+            errors.Add($"{subject}: frames and sprites require format 1.24.0.");
+        if (transition.Frames is not { Count: >= 2 and <= 16 } frames)
+        {
+            errors.Add($"{subject}: a frame transition needs 2–16 frames.");
+            return;
+        }
+        if (frames.Any(frame => frame is null || string.IsNullOrWhiteSpace(frame.Image) || frame.DurationMs is < 50 or > 5000))
+            errors.Add($"{subject}: each frame requires a PNG image and durationMs of 50–5000.");
+        else if (frames.Sum(frame => frame.DurationMs) != transition.DurationMs)
+            errors.Add($"{subject}: frame durations must add up to durationMs.");
+        if (transition.Sprites is { Count: > 32 })
+            errors.Add($"{subject}: at most 32 character sprites are permitted.");
     }
 
     public static void ValidateWorld(IReadOnlyList<RoomYamlDto> rooms, List<string> errors)

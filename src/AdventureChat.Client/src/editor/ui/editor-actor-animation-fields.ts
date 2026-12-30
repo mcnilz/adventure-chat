@@ -33,10 +33,15 @@ export function editActorAnimation(fields: InteractionFields, animation: ObjectA
   if (animation.durationMs != null) group.number('Gestendauer (ms)', animation.durationMs,
     durationMs => update({ ...animation, durationMs }));
 
-  const sprites = Object.entries(animation.sprites ?? {});
-  const assign = (entries: [string, string][]) => update({ ...animation, sprites: Object.fromEntries(entries) });
+  editSpriteSheets(group, '', animation.sprites, sprites => update({ ...animation, sprites }), error);
+}
+
+export function editSpriteSheets(group: InteractionFields, prefix: string, sheets: ObjectActorAnimation['sprites'],
+  update: (next: Readonly<Record<string, string>>) => void, error: (message: string, field: string) => void): void {
+  const sprites = Object.entries(sheets ?? {});
+  const assign = (entries: [string, string][]) => update(Object.fromEntries(entries));
   sprites.forEach(([id, path], index) => {
-    const label = `Figuren-ID ${index + 1}`;
+    const label = `${prefix}Figuren-ID ${index + 1}`;
     const replace = (key: string, image: string) =>
       assign(sprites.map((entry, i) => i === index ? [key, image] : entry));
     group.text(label, id, key => {
@@ -47,10 +52,10 @@ export function editActorAnimation(fields: InteractionFields, animation: ObjectA
       replace(key, path);
       return true;
     });
-    group.text(`Figuren-PNG ${index + 1}`, path, image => replace(id, image));
-    group.button(`Figuren-PNG ${index + 1} entfernen`, () => assign(sprites.filter((_, i) => i !== index)));
+    group.text(`${prefix}Figuren-PNG ${index + 1}`, path, image => replace(id, image));
+    group.button(`${prefix}Figuren-PNG ${index + 1} entfernen`, () => assign(sprites.filter((_, i) => i !== index)));
   });
-  if (sprites.length < 32) group.button('Figuren-PNG hinzufügen', () => {
+  if (sprites.length < 32) group.button(prefix + 'Figuren-PNG hinzufügen', () => {
     let index = 1;
     while (sprites.some(([id]) => id === `figur-${index}`)) index++;
     assign([...sprites, [`figur-${index}`, '']]);

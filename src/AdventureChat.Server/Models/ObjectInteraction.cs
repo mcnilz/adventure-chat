@@ -19,6 +19,13 @@ public sealed class ObjectTransition
     public string From { get; set; } = "";
     public string To { get; set; } = "";
     public int DurationMs { get; set; }
+    public List<ObjectFrame>? Frames { get; set; }
+    public Dictionary<string, string>? Sprites { get; set; }
+}
+
+public sealed record ObjectFrame(string Image, int DurationMs)
+{
+    public ObjectFrame() : this("", 0) { }
 }
 
 public sealed class ObjectState

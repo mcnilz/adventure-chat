@@ -7,6 +7,11 @@ interface SpeechAnimation {
   readonly gesture: SpeechGesture | null;
 }
 
+export interface ReactionFrame {
+  readonly image: string;
+  readonly index: number;
+}
+
 export class CharacterRenderer {
   private readonly images = new Map<string, HTMLImageElement>();
   private readonly characterSprite = this.image('/app-assets/character.png');
@@ -28,21 +33,24 @@ export class CharacterRenderer {
     return image;
   }
 
-  private drawActorAnimation(ctx: CanvasRenderingContext2D, character: Character, x: number, y: number, height: number): boolean {
+  private drawActorAnimation(ctx: CanvasRenderingContext2D, character: Character, x: number, y: number, height: number,
+    reaction?: ReactionFrame): boolean {
     const animation = character.actorAnimation;
-    if (!animation?.image) return false;
-    const image = this.image(animation.image);
+    const path = animation ? animation.image : reaction?.image;
+    if (!path) return false;
+    const image = this.image(path);
     if (!image.complete || !image.naturalWidth) return false;
     const frameSize = image.naturalHeight;
-    const elapsed = performance.now() - animation.startedAt;
-    const frame = animation.durationMs ? Math.min(2, Math.floor(3 * elapsed / animation.durationMs)) : 0;
+    const frame = animation?.durationMs
+      ? Math.min(2, Math.floor(3 * (performance.now() - animation.startedAt) / animation.durationMs))
+      : reaction?.index ?? 0;
     ctx.drawImage(image, frame * frameSize, 0, frameSize, frameSize, x - height / 2, y - height, height, height);
     return true;
   }
 
   public drawCharacter(
     ctx: CanvasRenderingContext2D, character: Character, isLocal: boolean, room?: RoomDefinition, showName = true,
-    speech?: SpeechAnimation
+    speech?: SpeechAnimation, reaction?: ReactionFrame
   ): void {
     const { appearance, position, facing, state, walkFrame } = character;
     const topDown = room?.perspective === 'top-down';
@@ -55,7 +63,7 @@ export class CharacterRenderer {
     const footY = Math.round(position.y);
     const height = actorHeightAt(room, position.y);
 
-    if (!this.drawActorAnimation(ctx, character, footX, footY, height)) {
+    if (!this.drawActorAnimation(ctx, character, footX, footY, height, reaction)) {
       ctx.save();
       ctx.translate(footX, footY);
       const scale = height / frameHeight;

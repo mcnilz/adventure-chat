@@ -1,5 +1,7 @@
 # Qualität und Testgrenzen
 
+Für [Ticket 54](.scratch/adventure-chat/issues/54-animation.md) prüft `FrameTransitionTests` unter anderem fehlende Bilder, Figurenraster, Zeiten, Versionsgrenzen und den Fortschritt bei späterem Beitritt. `SailTests` vergleicht sichtbare Canvas-Pixel mit dem Segel und jeder zugehörigen Figurenpose und prüft Ablehnung, Ziel und Unterbrechung. `TransitionFramesEditorTests` prüft Reihenfolge, Dauer und Figurenbilder über Speichern und Neuladen sowie die getrennte Vorschau in einer anderen Welt. Die visuelle Wirkung bleibt Teil der manuellen Abnahme.
+
 Für [Ticket 47](.scratch/adventure-chat/issues/47-dialogue.md) prüfen die Serverfälle in `DialogueTopicTests` u. a. Ziele, Erreichbarkeit, ausgeschlossene automatische Schleifen, Limits und veraltete Auswahlen. Die gleichnamigen Browserfälle prüfen zwei Personen bei derselben Figur, Sprecherwechsel, lange Zeilen, Rücksprung, Ende, Escape und Raumwechsel. `DialogueTopicsEditorTests` prüft eine zweite Welt mit Formatwechsel, Speichern, Neuladen und isolierter Vorschau.
 
 Für [Ticket 42](.scratch/adventure-chat/issues/42-groups.md) prüfen `GroupEntranceTests` drei getrennte Browserkontexte, zwei Gruppen, die Übergabe an Knut, den Wiedereintritt, die Ablehnung eines falschen Codes, eine unterbrochene Verbindung und die Editorvorschau. `GroupRunHubTests` prüfen Beitritt und Chat über SignalR sowie die Formatgrenzen, Ablaufzeit und das Zurücksetzen über den öffentlichen Laufzeitkatalog mit kontrollierter Uhr.

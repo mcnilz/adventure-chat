@@ -23,14 +23,19 @@ export class ObjectRenderer {
     } catch { return false; }
   }
 
-  public draw(ctx: CanvasRenderingContext2D, object: RoomObject, onLoad?: () => void): void {
-    let image = this.images.get(object.image);
+  public preload(path: string, onLoad?: () => void): HTMLImageElement {
+    let image = this.images.get(path);
     if (!image) {
       image = new Image();
       if (onLoad) image.onload = onLoad;
-      image.src = object.image;
-      this.images.set(object.image, image);
+      image.src = path;
+      this.images.set(path, image);
     }
+    return image;
+  }
+
+  public draw(ctx: CanvasRenderingContext2D, object: RoomObject, onLoad?: () => void): void {
+    const image = this.preload(object.image, onLoad);
     if (image.complete && image.naturalWidth > 0) {
       ctx.drawImage(image, object.position.x, object.position.y, object.size.width, object.size.height);
     }

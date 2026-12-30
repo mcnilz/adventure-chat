@@ -1,0 +1,54 @@
+version: 1
+id: quay
+name: Mondkai
+background: assets/images/harbour.png
+size: { width: 640, height: 360 }
+actorHeight: 96
+details:
+  - name: Vollmond
+    x: 465
+    y: 4
+    width: 62
+    height: 60
+    description: Der Mond steht hoch genug. Jetzt kann ich das Mondsegel öffnen!
+    discovery: { id: full-moon, knownDescription: Das ist die Stunde des Mondsegels. }
+spawns:
+  - { id: entry, position: { x: 100, y: 300 } }
+walkable:
+  - id: pier
+    points: [{ x: 0, y: 269 }, { x: 615, y: 269 }, { x: 615, y: 349 }, { x: 0, y: 349 }]
+exits: []
+objects:
+  - id: sail
+    image: assets/images/sail-0.png
+    position: { x: 215, y: 48 }
+    size: { width: 196, height: 224 }
+    depthY: 268
+    interaction:
+      name: Mondsegel
+      initialState: furled
+      usePoint: { x: 201, y: 301 }
+      useRadius: 16
+      states:
+        - { id: furled, name: Das Mondsegel wartet auf den Vollmond., image: assets/images/sail-0.png, position: { x: 215, y: 48 }, size: { width: 196, height: 224 }, depthY: 268 }
+        - { id: raised, name: Das Mondsegel leuchtet., image: assets/images/sail-4.png, position: { x: 215, y: 48 }, size: { width: 196, height: 224 }, depthY: 268 }
+      actions:
+        - id: open
+          name: Öffnen
+          from: furled
+          to: raised
+          requirements:
+            - hint: Schau zuerst den Vollmond an.
+              anyOf: [{ discovery: full-moon }]
+        - { id: close, name: Schließen, from: raised, to: furled }
+      transitions:
+        - from: furled
+          to: raised
+          durationMs: 3600
+          frames:
+            - { image: assets/images/sail-1.png, durationMs: 1000 }
+            - { image: assets/images/sail-2.png, durationMs: 1200 }
+            - { image: assets/images/sail-3.png, durationMs: 1400 }
+          sprites:
+            mara: assets/images/workshop-mara-gesture.png
+            bruno: assets/images/workshop-bruno-gesture.png

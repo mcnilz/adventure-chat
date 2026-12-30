@@ -34,7 +34,7 @@ export class PlayModePicker {
     const enabled = world?.playMode === 'solo' || world?.playMode === 'shared';
     this.modeLabel.hidden = this.mode.hidden = !enabled;
     this.mode.replaceChildren(new Option('Solo', 'solo'), new Option('Gemeinsam', 'shared'));
-    if (enabled && (world.formatVersion === '1.22.0' || world.formatVersion === '1.23.0'))
+    if (enabled && (world.formatVersion === '1.22.0' || world.formatVersion === '1.23.0' || world.formatVersion === '1.24.0'))
       this.mode.add(new Option('Eigene Gruppe', 'group'));
     this.mode.value = world?.playMode ?? '';
     this.solo.replaceChildren();

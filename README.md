@@ -83,6 +83,16 @@ Editor im Browser aufrufen: `http://localhost:5000/editor.html`
 Planungsannahmen: private Tests statt öffentlichem Dienst, ungefähr zehn gleichzeitige Besucher, Desktopbrowser mit Maus, Punktfigur für Wegfindung ohne Spielerkollision, flüchtige Sitzungen und Nachrichten. Diese Annahmen werden vor dem jeweiligen betroffenen Paket bestätigt. GitHub-Veröffentlichung ist eine spätere Option.
 
 
+## Das Mondsegel (Ticket 54)
+
+Am [Mondkai](worlds/sail/rooms/quay.yaml) zuerst **Öffne** auf das Rad am Mast anwenden. Das Segel bleibt eingerollt. Mit **Schau an** den Vollmond rechts oben betrachten und erneut öffnen. Mara oder Bruno hebt die Hand, während sich das Segel in drei Schritten entfaltet. **Schließe** holt es auch mitten in der Bewegung wieder ein.
+
+```powershell
+dotnet run --project src/AdventureChat.Server -- --World:Root "$PWD/worlds/sail" --authoring
+```
+
+Im Editor beim Mondsegel unter **Sichtbare Übergänge** die Bilder und Zeiten bearbeiten und in der Vorschau ausprobieren. Das Endbild gehört zum Zielzustand. Die [Formatbeschreibung](CONTENT-FORMAT.md#bildfolgen-für-objektübergänge-ab-1240) erläutert die Figurenbilder. Die fünf Segelbilder erzeugt [generate-sail.mjs](scripts/generate-sail.mjs). Hintergrund, Figuren und Gesten stammen aus der [Referenzwelt](worlds/reference/ART-PROVENANCE.md).
+
 ## Die Nachtfähre (Ticket 47)
 
 Am [Fähranleger](worlds/ferry/rooms/quay.yaml) wartet Knut. Wählt **Rede** und klickt auf ihn. Fragt nach dem Weg zur Kartenstube, hakt zu der Uhr nach oder erkundigt euch nach dem Fahrpreis. Mit dem Textknopf unter dem Spielfeld, einem Klick ins Bild oder der Punkttaste geht es jeweils eine Seite weiter. Escape und **Gespräch beenden** brechen jederzeit ab. Bei der nächsten Ansprache beginnt Knut wieder mit der ersten Auswahl.

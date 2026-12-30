@@ -60,7 +60,7 @@ Geplant sind optionale Raumangaben für Draufsicht und feste Figurengröße, hor
 | Weltformat | Raumformat | Unterstützung |
 | --- | --- | --- |
 | `1.0.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben |
-| `1.1.0`–`1.23.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
+| `1.1.0`–`1.24.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
 | andere | beliebig | ausdrücklich abgelehnt |
 
 Das Manifest verwendet `formatVersion`, `id`, `name`, `contentVersion`, `startRoom`, `startSpawn` und `roomFormat`. `rooms` und `assets/images` sind paketrelative Verzeichnisse. Dateiname und Raum-ID stimmen überein; Hintergründe sind vollständige PNG-Dateien mit passenden Abmessungen; PNG-Dateien sind auf 64 MiB, ihre dekodierten Bilddaten auf 128 MiB und einzelne YAML-Dateien auf 1 MiB begrenzt. Absolute Pfade, `..` und symbolische Links/Junctions werden abgewiesen. Der Editor schreibt ausschließlich `version: 1`, prüft vorhandene Dateien vor Überschreiben und behält beim normalen Speichern die Manifestversion bei. Schema-Bündel und ihre lokalen Referenzen bleiben nach Veröffentlichung unverändert. Die ursprünglichen Legacy-Dateien und das ursprüngliche Schema bleiben als Referenz erhalten. `1.0.0` ist die erstmalige Veröffentlichung des Weltvertrags, keine Umdeutung des ganzzahligen Raumversionsfeldes; daher ist kein früheres Weltformat umzuversionieren. Weitere Formatänderungen folgen den Regeln im Kompatibilitätsvertrag.
@@ -167,7 +167,7 @@ Nach Erfolg bleiben weiterhin gültige Wege bestehen. Ungültige Wege werden ab 
 
 Die Editorvorschau prüft Wege, Objektaktionen und Ausgänge mit denselben Serverregeln wie das Spiel. Bei einem interaktiven Objekt verwendet „Automatisch“ die Auswahlregel für „Benutzen“. Über die Verbauswahl lässt sich eine konkrete Aktion testen. Die Vorschau verwendet den Raumdraft beim Start und isolierte Objektzustände, die nach einem Raumwechsel erhalten bleiben. Ein Neustart der Vorschau setzt sie auf die Anfangszustände zurück. Synthetisches Beispiel: `tests/Fixtures/navigation`.
 
-Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.23.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
+Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.24.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
 
 ### Sichtbare Objektübergänge ab 1.9.0
 
@@ -477,3 +477,29 @@ Pro Figur gelten zwei bis 64 Optionen und höchstens acht je Thema. Options-IDs 
 Der Weltlader prüft, dass es einen Einstieg und für jedes Ziel außer `end` ein Thema gibt. Jedes Thema muss über Entscheidungen von `start` aus erreichbar sein. Dabei bleiben Objektbedingungen außer Betracht. Autoren sollten daher auch bei bedingten Fragen einen passenden Rückweg oder Abschied anbieten.
 
 1.23.0 ist eine additive Minor-Version. Das [Raumschema](schemas/world/1.23.0/room.schema.json) ergänzt drei optionale Felder. Ohne sie bleibt die bisherige Frage-Antwort-Bedienung erhalten. Im [Manifest](schemas/world/1.23.0/world.schema.json) ändert sich nur die Formatversion. Frühere Schemabündel bleiben unverändert und lehnen die neuen Felder ab.
+
+### Bildfolgen für Objektübergänge ab 1.24.0
+
+Unter `interaction.transitions` kann ein gerichteter Zustandswechsel eine einmalige Bildfolge zeigen. Dieses Beispiel verwendet Grafiken aus der [Segelwelt](worlds/sail/assets/images). Der Ausgangszustand zeigt `sail-0.png`, der Zielzustand `sail-4.png`. Dazwischen entfaltet sich das Segel in drei Schritten.
+
+```yaml
+transitions:
+  - from: furled
+    to: raised
+    durationMs: 3600
+    frames:
+      - { image: assets/images/sail-1.png, durationMs: 1000 }
+      - { image: assets/images/sail-2.png, durationMs: 1200 }
+      - { image: assets/images/sail-3.png, durationMs: 1400 }
+    sprites:
+      mara: assets/images/workshop-mara-gesture.png
+      bruno: assets/images/workshop-bruno-gesture.png
+```
+
+- `frames` enthält zwei bis 16 PNG-Bilder in Abspielreihenfolge. Jedes Bild benötigt eine ganzzahlige Dauer von 50 bis 5000 Millisekunden. Die Summe muss der Gesamtdauer `durationMs` von 100 bis 5000 Millisekunden entsprechen.
+- Beide Zustände haben dieselbe Anzeigegröße. Ihre Bilder dürfen verschieden und ihre Positionen identisch sein. Position und Tiefenlinie werden über die Gesamtdauer interpoliert. Nach dem letzten Zwischenbild erscheint das reguläre Bild des Zielzustands. Für den Rückweg ist ein eigener Übergang möglich.
+- Nur mit `frames` kann `sprites` bis zu 32 Figuren-IDs des Katalogs je ein PNG zuordnen. Die Datei enthält für jedes Zwischenbild ein quadratisches Bild in einer waagerechten Reihe. Die Figur verwendet dieselben Zeitabschnitte wie das Objekt, von links nach rechts. Ohne passende Zuordnung entfällt diese Reaktion. Alle Bilder liegen direkt unter `assets/images/`.
+
+Die Bildfolge beginnt erst, wenn die Aktion den Zustand tatsächlich geändert hat. Eine vorhandene befristete `actorAnimation` läuft vor diesem Zeitpunkt. Die Figur reagiert nur am direkt bedienten Objekt. Weitere durch `effects` geänderte Objekte zeigen ihre eigene Bildfolge ohne Figurenreaktion. Der Zielzustand gilt sofort für Bewegung und Bedienung. Wer später hinzukommt, sieht die verbleibende Zeit der laufenden Folge oder bereits das Endbild. Eine erneute erfolgreiche Zustandsänderung ersetzt eine laufende Bildfolge sofort. Abgelehnte Aktionen starten keine Folge.
+
+1.24.0 ist eine additive Minor-Version. Ohne `frames` gelten die bisherigen Regeln für Positionsübergänge. Ein weiterer Zustandswechsel desselben Objekts muss dann bis zum Ende der Bewegung warten. Das [Raumschema](schemas/world/1.24.0/room.schema.json) ergänzt die optionalen Felder `frames` und `sprites`. Im [Manifest](schemas/world/1.24.0/world.schema.json) ändert sich nur die Formatversion. Ältere Schemabündel bleiben unverändert und lehnen die neuen Angaben ab.

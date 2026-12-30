@@ -2,12 +2,12 @@ import { actorHeightAt } from './depth-scale.js';
 import { ObjectRenderer, compareObjectDepth } from './object-renderer.js';
 import { HorizontalCamera, resizeCanvas, viewSize } from './camera.js';
 import { CLICK_MARKER_DURATION } from '../constants.js';
-import type { Character, ObjectActorAnimation, Point, RenderedRoom, RoomExit, RoomObject, SpeechBubble } from '../types.js';
-import { CharacterRenderer } from './character-renderer.js';
+import type { Character, ObjectActorAnimation, ObjectMovement, Point, RenderedRoom, RoomExit, RoomObject, SpeechBubble } from '../types.js';
+import { CharacterRenderer, type ReactionFrame } from './character-renderer.js';
 import { OverlayRenderer, type ClickMarker } from './overlay-renderer.js';
 import { SpeechBubbleRenderer, type SpeechLayout } from './speech-bubble-renderer.js';
 import { bubbleIsActive } from '../state/speech-bubbles.js';
-import { continueObjectMovements, objectAtTime } from '../simulation/object-movement.js';
+import { continueObjectMovements, frameIndexAt, objectAtTime } from '../simulation/object-movement.js';
 import { drawExitSigns } from './exit-signs.js';
 import { drawInteractionHints } from './interaction-hints.js';
 
@@ -15,6 +15,8 @@ export { type ClickMarker } from './overlay-renderer.js';
 
 export class RoomRenderer {
   private readonly objects = new ObjectRenderer();
+  private readonly reactions = new Map<string, ObjectMovement>();
+  private readonly interrupted = new WeakMap<Character, number>();
   private readonly ctx: CanvasRenderingContext2D;
   private readonly backgroundImage: HTMLImageElement;
   private readonly characterRenderer: CharacterRenderer;
@@ -33,7 +35,7 @@ export class RoomRenderer {
   public constructor(
     private readonly canvas: HTMLCanvasElement,
     private room: RenderedRoom,
-    private readonly actorImageUrl = (path: string) => path
+    private readonly imageUrl = (path: string) => path
   ) {
     const context = this.canvas.getContext('2d');
     if (!context) {
@@ -43,7 +45,7 @@ export class RoomRenderer {
     this.ctx.imageSmoothingEnabled = false;
 
     this.characterRenderer = new CharacterRenderer();
-    this.preloadActorAnimations(room);
+    this.prepareRoomAnimations(room);
     this.speechBubbleRenderer = new SpeechBubbleRenderer();
     this.overlayRenderer = new OverlayRenderer();
 
@@ -66,7 +68,7 @@ export class RoomRenderer {
     this.room = newRoom;
     this.hoveredExit = null;
     this.dialogueBubble = null;
-    this.preloadActorAnimations(newRoom);
+    this.prepareRoomAnimations(newRoom);
     this.cameraInitialized = false;
     if (!this.backgroundImage.src.endsWith(newRoom.backgroundUrl)) {
       this.backgroundLoaded = false;
@@ -74,16 +76,48 @@ export class RoomRenderer {
     }
   }
 
-  private preloadActorAnimations(room: RenderedRoom): void {
-    for (const object of room.objects ?? [])
+  private prepareRoomAnimations(room: RenderedRoom): void {
+    this.updateReactions(room);
+    for (const object of room.objects ?? []) {
       for (const action of object.interaction?.actions ?? [])
         for (const path of Object.values(action.actorAnimation?.sprites ?? {}))
-          this.characterRenderer.preload(this.actorImageUrl(path));
+          this.characterRenderer.preload(this.imageUrl(path));
+      for (const transition of object.interaction?.transitions ?? []) {
+        if (!transition.frames) continue;
+        for (const frame of transition.frames) this.objects.preload(this.imageUrl(frame.image));
+        for (const path of Object.values(transition.sprites ?? {})) this.characterRenderer.preload(this.imageUrl(path));
+        const target = object.interaction?.states.find(state => state.id === transition.to);
+        if (target) this.objects.preload(this.imageUrl(target.image));
+      }
+    }
+  }
+
+  private updateReactions(room: RenderedRoom): void {
+    this.reactions.clear();
+    for (const { movement } of room.objects ?? []) {
+      if (!movement?.actorId || !movement.sequence?.sprites) continue;
+      const previous = this.reactions.get(movement.actorId);
+      if (!previous || previous.startedAtMs < movement.startedAtMs)
+        this.reactions.set(movement.actorId, movement);
+    }
+  }
+
+  private reactionFor(character: Character, now: number): ReactionFrame | undefined {
+    const movement = this.reactions.get(character.id);
+    if (!movement || movement.startedAtMs <= (this.interrupted.get(character) ?? -1)) return;
+    if (character.state === 'walk' || character.actorAnimation) {
+      this.interrupted.set(character, movement.startedAtMs);
+      return;
+    }
+    const id = character.characterId ?? character.appearance?.id;
+    const path = id && movement.sequence?.sprites?.[id];
+    const index = frameIndexAt(movement, now);
+    return path && index !== undefined ? { image: this.imageUrl(path), index } : undefined;
   }
 
   public async prepareActorAnimation(animation: ObjectActorAnimation, characterId: string | null | undefined): Promise<void> {
     const path = characterId && animation.sprites?.[characterId];
-    if (path) await this.characterRenderer.prepare(this.actorImageUrl(path));
+    if (path) await this.characterRenderer.prepare(this.imageUrl(path));
   }
 
   public setObjects(objects: ReadonlyArray<RoomObject>): void {
@@ -94,6 +128,7 @@ export class RoomRenderer {
     this.room = room.objects
       ? { ...room, objects: continueObjectMovements(room.objects, this.room.objects ?? []) }
       : room;
+    this.updateReactions(this.room);
     this.hoveredExit = null;
   }
 
@@ -110,7 +145,7 @@ export class RoomRenderer {
   }
 
   private objectsAtTime(now: number): RoomObject[] {
-    return (this.room.objects ?? []).map(object => objectAtTime(object, now)).sort(compareObjectDepth);
+    return (this.room.objects ?? []).map(object => objectAtTime(object, now, this.imageUrl)).sort(compareObjectDepth);
   }
 
   public addClickMarker(x: number, y: number, type: 'valid' | 'invalid'): void {
@@ -187,7 +222,8 @@ export class RoomRenderer {
       const bubble = char === dialogueSpeaker ? dialogue?.bubble : char.speechBubble;
       const speech = bubble?.spoken && bubbleIsActive(bubble, now)
         ? { elapsed: now - bubble.startTime, gesture: bubble.gesture ?? null } : undefined;
-      this.characterRenderer.drawCharacter(ctx, char, char.id === localCharacter.id, room, objects.length === 0, speech);
+      this.characterRenderer.drawCharacter(ctx, char, char.id === localCharacter.id, room, objects.length === 0, speech,
+        this.reactionFor(char, now));
     }
     while (index < objects.length) this.objects.draw(ctx, objects[index++]!);
     if (objects.length > 0) for (const char of allCharacters) this.characterRenderer.drawName(ctx, char, char.id === localCharacter.id, room);

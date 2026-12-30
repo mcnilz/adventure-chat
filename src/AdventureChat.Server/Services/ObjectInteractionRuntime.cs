@@ -9,9 +9,9 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
         string? Error = null, string? ErrorCode = null, ObjectNpcReaction? NpcReaction = null);
 
     private sealed record Assignment(string Room, string Object, ObjectInteraction Interaction, string State);
-    private sealed record ActiveTransition(string From, long StartedAtMs, int DurationMs)
+    private sealed record ActiveTransition(ObjectTransition Definition, long StartedAtMs, string? ActorId)
     {
-        public long EndsAtMs => StartedAtMs + DurationMs;
+        public long EndsAtMs => StartedAtMs + Definition.DurationMs;
     }
 
     private readonly Dictionary<(string Room, string Object), string> _states = new();
@@ -83,12 +83,13 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
                 if (!_states.TryAdd((room.Id, state.ObjectId), state.StateId))
                     throw new ArgumentException("Duplicate preview object state.");
                 if (state.Transition is not { } transition) continue;
-                var duration = Duration(interaction, transition.From, state.StateId);
+                var definition = Transition(interaction, transition.From, state.StateId);
                 var now = Now();
-                if (duration is null || transition.StartedAtMs > now || transition.StartedAtMs < 0)
+                if (definition is null || transition.StartedAtMs > now || transition.StartedAtMs < 0 ||
+                    transition.ActorId is not null && (transition.ActorId != PreviewRoomService.PlayerId || definition.Frames is null))
                     throw new ArgumentException("Invalid preview transition.");
-                if (transition.StartedAtMs + duration.Value > now)
-                    _transitions.Add((room.Id, state.ObjectId), new(transition.From, transition.StartedAtMs, duration.Value));
+                if (transition.StartedAtMs + definition.DurationMs > now)
+                    _transitions.Add((room.Id, state.ObjectId), new(definition, transition.StartedAtMs, transition.ActorId));
             }
         }
     }
@@ -102,7 +103,8 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
             var state = _states.GetValueOrDefault(key, o.Interaction!.InitialState);
             var moving = Active(key, now);
             return new ObjectStateDto(o.Id, state, moving is null ? null :
-                new(moving.From, moving.StartedAtMs, moving.DurationMs, (int)Math.Max(0, now - moving.StartedAtMs)));
+                new(moving.Definition.From, moving.StartedAtMs, moving.Definition.DurationMs,
+                    (int)Math.Max(0, now - moving.StartedAtMs), moving.ActorId));
         }).ToList();
     }
 
@@ -162,7 +164,8 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
         foreach (var assignment in assignments)
         {
             var key = (assignment.Room, assignment.Object);
-            if (_states.GetValueOrDefault(key, assignment.Interaction.InitialState) != assignment.State && Active(key, now) is not null)
+            if (_states.GetValueOrDefault(key, assignment.Interaction.InitialState) != assignment.State &&
+                Active(key, now) is { Definition.Frames: null })
                 return Reject("Das Objekt bewegt sich noch. Bitte warte, bis die Bewegung beendet ist.");
         }
         var affectedIds = assignments.Select(a => a.Room).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
@@ -180,8 +183,12 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
             inventoryChanged |= assignment.Interaction.States.Any(state => state.InventoryItem is not null &&
                 (state.Id == previous || state.Id == assignment.State));
             _states[key] = assignment.State;
-            if (Duration(assignment.Interaction, previous, assignment.State) is int duration)
-                _transitions[key] = new(previous, startedAt, duration);
+            if (Transition(assignment.Interaction, previous, assignment.State) is { } definition)
+            {
+                var actorId = definition.Frames is not null && key == (room.Id, obj.Id) ? session.SessionId : null;
+                _transitions[key] = new(definition, startedAt, actorId);
+            }
+            else _transitions.Remove(key);
         }
         if (action.GrantDiscovery is { } discovery) Discoveries.Add(discovery);
         if (inventoryChanged) affectedIds = rooms.GetAllRooms().Select(affected => affected.Id).ToList();
@@ -200,6 +207,6 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
         return null;
     }
 
-    private static int? Duration(ObjectInteraction interaction, string from, string to) =>
-        interaction.Transitions?.Find(transition => transition.From == from && transition.To == to)?.DurationMs;
+    private static ObjectTransition? Transition(ObjectInteraction interaction, string from, string to) =>
+        interaction.Transitions?.Find(transition => transition.From == from && transition.To == to);
 }

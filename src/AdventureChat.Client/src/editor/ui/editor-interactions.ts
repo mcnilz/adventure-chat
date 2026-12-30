@@ -23,6 +23,7 @@ export class EditorInteractions {
   private supportsInventory = false;
   private supportsRequirements = false;
   private supportsDocuments = false;
+  private supportsFrames = false;
   private details: RoomView['details'];
   private actionIndex = 0;
 
@@ -50,14 +51,17 @@ export class EditorInteractions {
     const supportsInventory = format.supportsInventory();
     const supportsRequirements = format.supportsRequirements();
     const supportsDocuments = format.supportsDocuments();
+    const supportsFrames = format.supportsFrames();
     const room = this.state.getRoom();
     const exits = JSON.stringify(room.exits ?? []);
     if (this.object === object && this.roomId === room.id && this.exitIds === exits
       && this.supportsInventory === supportsInventory && this.supportsRequirements === supportsRequirements
-      && this.supportsDocuments === supportsDocuments && this.details === room.details) return;
+      && this.supportsDocuments === supportsDocuments && this.supportsFrames === supportsFrames
+      && this.details === room.details) return;
     this.supportsInventory = supportsInventory;
     this.supportsRequirements = supportsRequirements;
     this.supportsDocuments = supportsDocuments;
+    this.supportsFrames = supportsFrames;
     this.details = room.details;
     if (this.object?.id !== object?.id || this.roomId !== room.id) {
       this.stateId = object?.interaction?.initialState ?? '';
@@ -175,7 +179,8 @@ export class EditorInteractions {
     this.editUsePoints(fields, object, interaction);
     const states = interaction.states.map(state => [state.id, state.name] as const);
     fields.select('Anfangszustand', interaction.initialState, states, initialState => update({ ...interaction, initialState }));
-    editObjectTransitions(fields, interaction, update);
+    editObjectTransitions(fields, interaction, this.supportsFrames, update,
+      (message, field) => this.report(message, field));
     this.editStates(fields, object, interaction, update);
     this.editActions(fields, object, interaction, update);
     fields.button('Interaktion entfernen', () => {

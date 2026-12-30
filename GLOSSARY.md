@@ -6,6 +6,7 @@
 | Room definition / Raumdefinition | Gespeicherte, versionierte Autorendaten |
 | Room state / Raumzustand | Flüchtige Teilnehmer und bestätigte Bewegungen |
 | Actor / Figur | Sichtbare Repräsentation einer Teilnehmersitzung |
+| Bildfolge | Zeitlich geordnete Zwischenbilder eines Objektübergangs. Optionale Figurenbilder folgen denselben Zeiten. Am Ende gilt das Bild des Zielzustands. |
 | NPC | Computergesteuerte Figur in der Welt |
 | Session / Sitzung | Serverseitig gebundene aktuelle Teilnahme |
 | Spawn | Benannter gültiger Startpunkt in einem Raum |

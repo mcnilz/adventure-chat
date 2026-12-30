@@ -149,3 +149,7 @@ Eine Objektaktion kann mehrere Voraussetzungen haben. Alle Gruppen müssen erfü
 ### Umfang von Ticket 47
 
 Ein Gespräch kann nach einer Frage und Antwort weitere Zeilen beider Sprecher enthalten. Die nächste Auswahl erlaubt Rückfragen, einen Themenwechsel oder einen Abschied. Jeder Besucher liest und entscheidet unabhängig. Erneute Ansprache beginnt beim Einstieg. Bisherige Gespräche behalten ihre Bedienung. Autoren können Verzweigungen prüfen, speichern, erneut öffnen und getrennt vom Spiel erproben.
+
+### Umfang von Ticket 54
+
+Nach einer erfolgreichen Aktion kann sich ein Objekt in mehreren Bildern verändern. Die handelnde Figur kann synchron reagieren. Autoren bestimmen Reihenfolge, Dauer und Zielbild. Ein späterer Beitritt zeigt den aktuellen Stand. Eine weitere Zustandsänderung löst die Bildfolge ab. Spiel und getrennte Editorvorschau verwenden dieselbe Darstellung.

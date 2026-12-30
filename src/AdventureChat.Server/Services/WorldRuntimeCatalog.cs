@@ -82,7 +82,7 @@ public sealed class WorldRuntimeCatalog
     public GroupJoin JoinGroup(string worldId, string connectionId, string? displayName, string? characterId,
         string? invitationCode = null)
     {
-        if (Find(worldId) is not { } world || world.Package.FormatVersion is not ("1.22.0" or "1.23.0")
+        if (Find(worldId) is not { } world || world.Package.FormatVersion is not ("1.22.0" or "1.23.0" or "1.24.0")
             || world.Package.PlayMode is not ("solo" or "shared"))
             return new(null, new(false, "Diese Spielart ist für die Welt nicht verfügbar.", null, null));
 

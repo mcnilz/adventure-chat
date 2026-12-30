@@ -108,12 +108,20 @@ export interface ObjectInteraction {
  readonly actions: ReadonlyArray<ObjectAction>;
  readonly transitions?: ReadonlyArray<ObjectTransition> | null;
 }
+export interface TransitionFrame {
+  readonly image: string;
+  readonly durationMs: number;
+}
 export interface ObjectTransition {
+  readonly frames?: readonly TransitionFrame[] | null;
+  readonly sprites?: Readonly<Record<string, string>> | null;
  readonly from: string;
  readonly to: string;
  readonly durationMs: number;
 }
 export interface ObjectMovement {
+  readonly sequence?: ObjectTransition | undefined;
+  readonly actorId?: string | null | undefined;
  readonly from: ObjectAppearance;
  readonly startedAtMs: number;
  readonly startTime: number;
@@ -226,6 +234,7 @@ export interface ObjectStateDto {
  readonly objectId: string;
  readonly stateId: string;
  readonly transition?: {
+    readonly actorId?: string | null;
   readonly from: string;
   readonly startedAtMs: number;
   readonly durationMs: number;

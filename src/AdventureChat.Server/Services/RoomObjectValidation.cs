@@ -45,6 +45,17 @@ internal static class RoomObjectValidation
                     ValidatePages(root, item.Id, item.Document);
                 }
             }
+            foreach (var transition in obj.Interaction?.Transitions ?? [])
+            {
+                if (transition.Frames is not { } frames) continue;
+                foreach (var frame in frames) ValidateImage(root, obj.Id, frame.Image, transition: transition);
+                foreach (var (id, image) in transition.Sprites ?? [])
+                {
+                    if (!characters.Any(character => character.Id == id))
+                        throw new InvalidOperationException($"Object '{obj.Id}': transition references unknown character '{id}'.");
+                    ValidateImage(root, obj.Id, image, frames.Count, transition);
+                }
+            }
             foreach (var action in obj.Interaction?.Actions ?? [])
             {
                 if (action.ActorAnimation is not { Sprites: { } sprites } animation) continue;
@@ -66,7 +77,8 @@ internal static class RoomObjectValidation
                 ValidateImage(root, $"{source} document.pages[{index}]", image);
     }
 
-    private static void ValidateImage(string root, string objectId, string image, int? squareFrames = null)
+    private static void ValidateImage(string root, string objectId, string image, int? squareFrames = null,
+        ObjectTransition? transition = null)
     {
             try
             {
@@ -84,6 +96,9 @@ internal static class RoomObjectValidation
                 PngValidator.Validate(file, width, height);
             }
             catch (Exception ex) when (ex is IOException or InvalidOperationException or OverflowException)
-            { throw new InvalidOperationException($"Object '{objectId}', image '{image}': {ex.Message}", ex); }
+            {
+                var context = transition is null ? "" : $", transition '{transition.From}' to '{transition.To}'";
+                throw new InvalidOperationException($"Object '{objectId}'{context}, image '{image}': {ex.Message}", ex);
+            }
     }
 }

@@ -231,7 +231,13 @@ public sealed class RoomService : IRoomService
         ObjectInteraction? ConvertInteraction(ObjectInteraction? interaction) => interaction is null ? null : new ObjectInteraction
         {
             Name = interaction.Name, InitialState = interaction.InitialState, UsePoint = interaction.UsePoint,
-            UseRadius = interaction.UseRadius, Actions = interaction.Actions.Select(ConvertAction).ToList(), Transitions = interaction.Transitions,
+            UseRadius = interaction.UseRadius, Actions = interaction.Actions.Select(ConvertAction).ToList(),
+            Transitions = interaction.Transitions?.Select(t => new ObjectTransition
+            {
+                From = t.From, To = t.To, DurationMs = t.DurationMs,
+                Frames = t.Frames?.Select(frame => frame with { Image = Asset(frame.Image) }).ToList(),
+                Sprites = t.Sprites?.ToDictionary(pair => pair.Key, pair => Asset(pair.Value))
+            }).ToList(),
             States = interaction.States.Select(s => new ObjectState
             {
                 Id = s.Id, Name = s.Name, Image = Asset(s.Image), Position = s.Position, Size = s.Size, DepthY = s.DepthY,

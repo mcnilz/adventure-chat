@@ -34,6 +34,7 @@ public sealed partial class RoomValidator : IRoomValidator
     private readonly bool _supportsUsePoints;
     private readonly bool _supportsStateNavigation;
     private readonly bool _supportsTransitions;
+    private readonly bool _supportsFrames;
     private readonly bool _supportsActorAnimations;
     private readonly bool _supportsNpcs;
     private readonly bool _supportsDialogueConditions;
@@ -63,6 +64,7 @@ public sealed partial class RoomValidator : IRoomValidator
             _supportsObjects = room?["objects"] is not null;
             _supportsInteractions = obj?["interaction"] is not null;
             _supportsUsePoints = obj?["usePoints"] is not null;
+            _supportsFrames = interaction?["transitions"]?["items"]?["properties"]?["frames"] is not null;
             _supportsTransitions = interaction?["transitions"] is not null;
             _supportsActorAnimations = interaction?["actions"]?["items"]?["properties"]?["actorAnimation"] is not null;
             _supportsNpcs = room?["npcs"] is not null;
@@ -215,7 +217,8 @@ public sealed partial class RoomValidator : IRoomValidator
 
         if (dto.Spawns is null || dto.Spawns.Count == 0) errors.Add("Room must define at least one spawn point.");
         RoomDetailValidation.Validate(dto, _supportsDetails, _supportsDiscoveries, errors);
-        if (errors.Count == 0) ObjectInteractionValidation.ValidateRoom(dto, _supportsInteractions, _supportsUsePoints, _supportsTransitions, _supportsInventory, errors);
+        if (errors.Count == 0) ObjectInteractionValidation.ValidateRoom(dto, _supportsInteractions, _supportsUsePoints,
+            _supportsTransitions, _supportsFrames, _supportsInventory, errors);
         if (errors.Count == 0) DocumentValidation.Validate(dto, _supportsDocuments, errors);
         if (errors.Count == 0) ActionRequirementValidation.ValidateRoom(dto, _supportsActionRequirements, errors);
         if (errors.Count == 0) ObjectActorAnimationValidation.Validate(dto, _supportsActorAnimations, errors);
