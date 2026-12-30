@@ -1,0 +1,70 @@
+version: 1
+id: quay
+name: Fähranleger
+background: assets/images/harbour.png
+size: { width: 640, height: 360 }
+actorHeight: 96
+spawns:
+  - { id: entry, position: { x: 370, y: 310 } }
+  - { id: stairs, position: { x: 100, y: 300 } }
+walkable:
+  - id: pier
+    points: [{ x: 0, y: 269 }, { x: 615, y: 269 }, { x: 615, y: 349 }, { x: 0, y: 349 }]
+exits:
+  - id: stairs
+    position: { x: 66, y: 284 }
+    radius: 18
+    bounds: { x: 38, y: 132, width: 58, height: 135 }
+    label: Kartenstube
+    target: { room: office, spawn: entry }
+npcs:
+  - id: knut
+    name: Knut
+    characterId: knut
+    position: { x: 224, y: 300 }
+    talkPoint: { x: 179, y: 315 }
+    options:
+      - id: directions
+        text: Wie komme ich zur Kartenstube?
+        reply: Siehst du die Treppe links am Kai?
+        lines:
+          - { speaker: player, text: Die mit den knarrenden Stufen? }
+          - { speaker: npc, text: Genau die führt direkt hinauf. }
+        next: stairs
+      - id: crossing
+        text: Wann fährt die Nachtfähre?
+        reply: Sobald der Mond über dem Turm steht.
+        next: passage
+      - id: farewell
+        text: Gute Nacht, Knut!
+        reply: Immer eine Handbreit Wasser unterm Kiel!
+        next: end
+      - id: upstairs
+        topic: stairs
+        text: Was finde ich dort oben?
+        reply: An der Wand hängt eine Uhr mit acht Armen.
+        lines:
+          - speaker: player
+            text: Hat sie auch acht Zeiger?
+          - speaker: npc
+            text: |-
+              Zwei reichen völlig. Die anderen sechs Arme sorgen dafür, dass sich niemand an der Uhr zu schaffen macht, wenn die Nachtfähre schon abgelegt hat.
+        next: stairs
+      - id: back
+        topic: stairs
+        text: Ich wollte noch etwas anderes fragen.
+        reply: Nur zu!
+        next: start
+      - id: fare
+        topic: passage
+        text: Was kostet die Überfahrt?
+        reply: Eine gute Geschichte.
+        lines:
+          - { speaker: player, text: Ich kenne eine von einer Uhr mit acht Armen. }
+          - { speaker: npc, text: Dann komm an Bord! }
+        next: end
+      - id: rethink
+        topic: passage
+        text: Zurück zu meinen Fragen.
+        reply: Ich höre.
+        next: start

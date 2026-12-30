@@ -51,13 +51,13 @@ interface DialogueCondition {
   readonly state: string;
 }
 
-interface AuthoredDialogueOption extends Omit<DialogueOption, 'gesture'> {
+export interface AuthoredDialogueOption extends Omit<DialogueOption, 'gesture'> {
   readonly gesture?: DialogueOption['gesture'];
   readonly when?: DialogueCondition | null;
   readonly replies?: readonly { readonly when: DialogueCondition; readonly reply: string }[] | null;
 }
 
-interface AuthoredNpc extends Omit<import('../../types.js').NpcPresence, 'motion'> {
+export interface AuthoredNpc extends Omit<import('../../types.js').NpcPresence, 'motion'> {
   readonly options: readonly AuthoredDialogueOption[];
   readonly waypoints?: readonly RoomPointDto[] | null;
   readonly tour: readonly { readonly position: RoomPointDto | null; readonly text: string | null; readonly exit: string | null }[] | null;

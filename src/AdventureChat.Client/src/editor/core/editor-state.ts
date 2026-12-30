@@ -3,6 +3,7 @@ import { deleteSelected, editSelected } from './editor-entities.js';
 import { EditorGeometry } from './editor-geometry.js';
 import { applyRoomProperties, clampPosition, createRoomObject, validRoomObject } from './editor-room-properties.js';
 import type {
+  AuthoredDialogueOption,
   EntityEdit,
   HoveredEdge,
   RoomExitDto,
@@ -53,6 +54,13 @@ export class EditorState {
   public setDetails(details: readonly RoomDetail[]): void {
     if (details.length) this.currentRoom.details = [...details];
     else delete this.currentRoom.details;
+    this.changed();
+  }
+
+  public setDialogue(npcId: string, options: readonly AuthoredDialogueOption[]): void {
+    const npcs = this.currentRoom.npcs;
+    if (!npcs) return;
+    this.currentRoom.npcs = npcs.map(npc => npc.id === npcId ? { ...npc, options } : npc);
     this.changed();
   }
 

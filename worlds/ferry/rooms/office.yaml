@@ -1,0 +1,31 @@
+version: 1
+id: office
+name: Kartenstube
+background: assets/images/v2-workshop.png
+size: { width: 640, height: 360 }
+actorHeight: 64
+spawns:
+  - { id: entry, position: { x: 100, y: 150 } }
+walkable:
+  - id: floor
+    points: [{ x: 10, y: 105 }, { x: 630, y: 105 }, { x: 630, y: 300 }, { x: 560, y: 345 }, { x: 70, y: 345 }, { x: 10, y: 300 }]
+exits:
+  - id: stairs
+    position: { x: 49, y: 125 }
+    radius: 18
+    bounds: { x: 29, y: 8, width: 40, height: 100 }
+    label: Fähranleger
+    target: { room: quay, spawn: stairs }
+objects:
+  - id: door
+    image: assets/images/workshop-door-open.png
+    position: { x: 29, y: 8 }
+    size: { width: 40, height: 100 }
+    depthY: 108
+details:
+  - name: Kraken-Uhr
+    x: 452
+    y: 10
+    width: 80
+    height: 72
+    description: Zwei Zeiger, acht Arme und ein unbestechlicher Blick.

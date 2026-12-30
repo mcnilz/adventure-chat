@@ -49,7 +49,7 @@ Stand vom 30.12.2026. Maßgeblich für laufende Arbeiten ist der Status im jewei
 | [44 (ready-for-human)](.scratch/adventure-chat/issues/44-conditions.md) | Aktionen mit mehreren Voraussetzungen ausführen | 43 |
 | [45 (ready-for-human)](.scratch/adventure-chat/issues/45-documents.md) | Dokumente lesen und wieder öffnen | keine |
 | [46 (draft)](.scratch/adventure-chat/issues/46-image-details.md) | Bildbereiche vergleichen und untersuchen | 45, 43 |
-| [47 (draft)](.scratch/adventure-chat/issues/47-dialogue.md) | Mehrstufige Gespräche führen | keine |
+| [47 (ready-for-human)](.scratch/adventure-chat/issues/47-dialogue.md) | Mehrstufige Gespräche führen | keine |
 | [48 (draft)](.scratch/adventure-chat/issues/48-dialogue-actions.md) | Mit einer Gesprächsentscheidung die Welt verändern | 44, 46, 47 |
 | [49 (draft)](.scratch/adventure-chat/issues/49-devices.md) | Geräte in einer Nahansicht bedienen | 45 |
 | [50 (draft)](.scratch/adventure-chat/issues/50-controls.md) | Schalter kombinieren und Anzeigen ablesen | 44, 49 |
@@ -88,7 +88,7 @@ Beispiele möglichst in vorhandene Räume und Stationen integrieren. Ein zusätz
 
 [Ticket 40](.scratch/adventure-chat/issues/40-adventure-epic.md) bündelt die User Stories, die gemeinsamen Abnahmekriterien und die direkten Abhängigkeiten. Die [Testgrenzen](TESTING.md#epic-40-und-tickets-4161) sind für die Planung bestätigt. Alle Funktionspakete schließen ihre Vorführung und die jeweils betroffenen Autorenfunktionen ein.
 
-Die Abnahmen von 44 und 45 wurden verschoben. Ticket 42 wurde als erstes freies Paket nach Abnahme von 41 beauftragt. Die Tickets 47, 54, 56 und 59 haben keine offenen Blocker und erfordern jeweils eine eigene Paketfreigabe. Der Abschluss des Epics erfordert die separate Abnahme aller Pakete einschließlich des unabhängigen Beispielabenteuers.
+Die Abnahmen von 42, 44 und 45 wurden verschoben. Ticket 47 wurde separat beauftragt. Die Tickets 54, 56 und 59 haben keine offenen Blocker und erfordern jeweils eine eigene Paketfreigabe. Der Abschluss des Epics erfordert die separate Abnahme aller Pakete einschließlich des unabhängigen Beispielabenteuers.
 
 ## Vorgezogene Testoptimierung
 

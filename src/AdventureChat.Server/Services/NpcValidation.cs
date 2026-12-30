@@ -9,7 +9,7 @@ internal static partial class NpcValidation
     internal const double TalkPointTolerance = 2;
 
     internal static void Validate(RoomDefinition room, bool supported, bool supportsConditions,
-        bool supportsWaypoints, IPathfindingService pathfinder, List<string> errors)
+        bool supportsTopics, bool supportsWaypoints, IPathfindingService pathfinder, List<string> errors)
     {
         if (room.Npcs is null) return;
         if (!supported)
@@ -31,7 +31,7 @@ internal static partial class NpcValidation
             if (npc.Position.DistanceTo(npc.TalkPoint) > TalkDistance ||
                 !room.Geometry.HasLineOfSight(npc.TalkPoint, npc.Position, clearance: 0))
                 errors.Add($"NPC '{npc.Id}' requires a walkable talkPoint within {TalkDistance} pixels and a clear line to its position.");
-            ValidateOptions(room, npc, supportsConditions, errors);
+            ValidateOptions(room, npc, supportsConditions, supportsTopics, errors);
             ValidateWaypoints(room, npc, supportsWaypoints, pathfinder, errors);
         }
     }
@@ -59,25 +59,32 @@ internal static partial class NpcValidation
             errors.Add($"NPC '{npc.Id}' has waypoints disconnected by static geometry.");
     }
 
-    private static void ValidateOptions(RoomDefinition room, NpcDefinition npc, bool supportsConditions, List<string> errors)
+    private static void ValidateOptions(RoomDefinition room, NpcDefinition npc, bool supportsConditions,
+        bool supportsTopics, List<string> errors)
     {
-        if (npc.Options is not { Count: >= 2 and <= 8 })
+        var maximum = supportsTopics ? 64 : 8;
+        if (npc.Options is null || npc.Options.Count < 2 || npc.Options.Count > maximum)
         {
-            errors.Add($"NPC '{npc.Id}' requires 2 to 8 dialogue options.");
+            errors.Add($"NPC '{npc.Id}' requires 2 to {maximum} dialogue options.");
             return;
         }
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var texts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var texts = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         foreach (var option in npc.Options)
         {
+            var topic = option?.Topic ?? "start";
+            if (!texts.TryGetValue(topic, out var statements))
+                texts.Add(topic, statements = new(StringComparer.OrdinalIgnoreCase));
             if (option is null || !AddId(ids, option.Id) || !HasText(option.Text, 120) ||
-                !texts.Add(option.Text.Trim()) || !HasText(option.Reply, 400))
+                !statements.Add(option.Text.Trim()) || !HasText(option.Reply, 400))
             {
                 errors.Add($"NPC '{npc.Id}' requires unique dialogue option IDs and statements, each with a reply.");
                 continue;
             }
-            if (option.When is null && option.Replies is null) continue;
             var label = $"NPC '{npc.Id}', dialogue option '{option.Id}'";
+            if (!supportsTopics && (option.Topic is not null || option.Next is not null || option.Lines is not null))
+                errors.Add($"{label}: topic, next and lines require format 1.23.0.");
+            if (option.When is null && option.Replies is null) continue;
             if (!supportsConditions)
             {
                 errors.Add($"{label}: dialogue conditions require world format 1.12.0.");
@@ -95,6 +102,7 @@ internal static partial class NpcValidation
                     ValidateCondition(room, reply.When, label, errors);
             }
         }
+        if (supportsTopics && errors.Count == 0) ValidateTopics(npc, errors);
     }
 
     private static void ValidateCondition(RoomDefinition room, DialogueCondition condition, string label, List<string> errors)

@@ -6,6 +6,8 @@
 
 **Status:** ready-for-human
 
+Lokaler Commit `701e6ae`. Die Abnahme wurde ausdrücklich auf später verschoben.
+
 ## Acceptance criteria
 
 - [x] Eine zweite Person tritt später bei und sieht das bereits verteilte Werkzeug. Ein anderer Durchgang derselben Welt bleibt unberührt.

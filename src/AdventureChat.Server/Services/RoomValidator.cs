@@ -37,6 +37,7 @@ public sealed partial class RoomValidator : IRoomValidator
     private readonly bool _supportsActorAnimations;
     private readonly bool _supportsNpcs;
     private readonly bool _supportsDialogueConditions;
+    private readonly bool _supportsDialogueTopics;
     private readonly bool _supportsNpcWaypoints;
     private readonly bool _supportsNpcTours;
     private readonly bool _supportsNpcReactions;
@@ -66,6 +67,7 @@ public sealed partial class RoomValidator : IRoomValidator
             _supportsActorAnimations = interaction?["actions"]?["items"]?["properties"]?["actorAnimation"] is not null;
             _supportsNpcs = room?["npcs"] is not null;
             _supportsDialogueConditions = schema?["$defs"]?["dialogueCondition"] is not null;
+            _supportsDialogueTopics = schema?["$defs"]?["dialogueLine"] is not null;
             _supportsNpcWaypoints = schema?["$defs"]?["npcWaypoints"] is not null;
             _supportsNpcTours = schema?["$defs"]?["npcTour"] is not null;
             _supportsNpcReactions = schema?["$defs"]?["npcReaction"] is not null;
@@ -223,7 +225,8 @@ public sealed partial class RoomValidator : IRoomValidator
         if (errors.Count == 0)
         {
             var roomDef = dto.ToRoomDefinition();
-            NpcValidation.Validate(roomDef, _supportsNpcs, _supportsDialogueConditions, _supportsNpcWaypoints, _pathfinder, errors);
+            NpcValidation.Validate(roomDef, _supportsNpcs, _supportsDialogueConditions, _supportsDialogueTopics,
+                _supportsNpcWaypoints, _pathfinder, errors);
             NpcTourValidation.ValidateRoom(roomDef, _supportsNpcTours, errors);
             NpcReactionValidation.Validate(roomDef, _supportsNpcReactions, _pathfinder, errors);
             ObjectInteractionValidation.ValidateReachability(roomDef, _pathfinder, errors);

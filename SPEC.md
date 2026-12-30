@@ -145,3 +145,7 @@ Autoren können einem Bilddetail eine benannte Erkenntnis und einen Folgetext zu
 ### Umfang von Ticket 44
 
 Eine Objektaktion kann mehrere Voraussetzungen haben. Alle Gruppen müssen erfüllt sein. Innerhalb einer Gruppe genügt ein passender Objektzustand, Fund oder eine Erkenntnis aus den angebotenen Alternativen. Die Reihenfolge der Lösung ist frei. Bei Ablehnung erscheint der Hinweis der ersten unerfüllten Gruppe. Der Server prüft unmittelbar bei Ausführung und übernimmt direkte Zustandsänderungen, Verbrauch und eine optionale Erkenntnis gemeinsam. Es gibt keine automatische Verkettung. Der Editor unterstützt Bearbeitung, Prüfung, Speichern, erneutes Öffnen und eine getrennte Vorschau.
+
+### Umfang von Ticket 47
+
+Ein Gespräch kann nach einer Frage und Antwort weitere Zeilen beider Sprecher enthalten. Die nächste Auswahl erlaubt Rückfragen, einen Themenwechsel oder einen Abschied. Jeder Besucher liest und entscheidet unabhängig. Erneute Ansprache beginnt beim Einstieg. Bisherige Gespräche behalten ihre Bedienung. Autoren können Verzweigungen prüfen, speichern, erneut öffnen und getrennt vom Spiel erproben.

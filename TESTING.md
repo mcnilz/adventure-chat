@@ -1,5 +1,7 @@
 # Qualität und Testgrenzen
 
+Für [Ticket 47](.scratch/adventure-chat/issues/47-dialogue.md) prüfen die Serverfälle in `DialogueTopicTests` u. a. Ziele, Erreichbarkeit, ausgeschlossene automatische Schleifen, Limits und veraltete Auswahlen. Die gleichnamigen Browserfälle prüfen zwei Personen bei derselben Figur, Sprecherwechsel, lange Zeilen, Rücksprung, Ende, Escape und Raumwechsel. `DialogueTopicsEditorTests` prüft eine zweite Welt mit Formatwechsel, Speichern, Neuladen und isolierter Vorschau.
+
 Für [Ticket 42](.scratch/adventure-chat/issues/42-groups.md) prüfen `GroupEntranceTests` drei getrennte Browserkontexte, zwei Gruppen, die Übergabe an Knut, den Wiedereintritt, die Ablehnung eines falschen Codes, eine unterbrochene Verbindung und die Editorvorschau. `GroupRunHubTests` prüfen Beitritt und Chat über SignalR sowie die Formatgrenzen, Ablaufzeit und das Zurücksetzen über den öffentlichen Laufzeitkatalog mit kontrollierter Uhr.
 
 Für [Ticket 45](.scratch/adventure-chat/issues/45-documents.md) prüfen `DocumentContentTests` die Welt- und Speichergrenzen einschließlich ungültiger Seiten, fehlender Bilder und älterer Versionen. `DocumentReaderTests` prüfen im Browser zwei Leser, kleine Fenster, Escape, Raumwechsel und Rückgabe eines Funds. `DocumentEditorTests` prüfen die Eingabe, das Speichern, erneutes Öffnen und eine getrennte Vorschau. Die Lesbarkeit der gewählten Inhalte bleibt Teil der Sichtabnahme.

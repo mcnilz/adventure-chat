@@ -1,3 +1,6 @@
+using YamlDotNet.Core;
+using YamlDotNet.Serialization;
+
 namespace AdventureChat.Server.Models;
 
 public sealed record DialogueCondition(string Object, string State)
@@ -10,8 +13,17 @@ public sealed record ConditionalReply(DialogueCondition When, string Reply)
     public ConditionalReply() : this(new DialogueCondition(), "") { }
 }
 
+public sealed record DialogueLine(string Speaker,
+    [property: YamlMember(ScalarStyle = ScalarStyle.DoubleQuoted)] string Text)
+{
+    public DialogueLine() : this("", "") { }
+}
+
 public sealed record DialogueOption(string Id, string Text, string Reply,
-    DialogueCondition? When = null, List<ConditionalReply>? Replies = null, string? Gesture = null)
+    DialogueCondition? When = null, List<ConditionalReply>? Replies = null, string? Gesture = null,
+    [property: YamlMember(ScalarStyle = ScalarStyle.DoubleQuoted)] string? Topic = null,
+    [property: YamlMember(ScalarStyle = ScalarStyle.DoubleQuoted)] string? Next = null,
+    List<DialogueLine>? Lines = null)
 {
     public DialogueOption() : this("", "", "") { }
 }
@@ -36,7 +48,13 @@ public sealed record NpcPatrolCheckpoint(string Id, Point2D Position, int NextWa
     bool Blocked, string Direction, IReadOnlyList<Point2D> Route, Point2D? ReactionTarget = null);
 public sealed record PreviewNpcPatrols(IReadOnlyList<NpcPatrolCheckpoint> Checkpoints, int ElapsedMs = 0,
     string? PausedNpc = null, int? ResumeAfterMs = null);
-public sealed record AvailableDialogueOption(string Id, string Text, string Reply, string? Gesture = null);
+public sealed record AvailableDialogueOption(string Id, string Text, string Reply, string? Gesture = null,
+    string? Topic = null, string? Next = null, IReadOnlyList<DialogueLine>? Lines = null)
+{
+    public bool Matches(AvailableDialogueOption choice) =>
+        this == (choice with { Lines = Lines }) &&
+        (Lines is null ? choice.Lines is null : choice.Lines is not null && Lines.SequenceEqual(choice.Lines));
+}
 public sealed record NpcDialogueRequest(string RoomId, string NpcId, AvailableDialogueOption? Choice = null,
     string? ApproachId = null, bool Prepare = false);
 public sealed record NpcDialogueResult(string? Error, IReadOnlyList<AvailableDialogueOption>? Options = null,

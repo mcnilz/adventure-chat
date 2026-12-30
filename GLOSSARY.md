@@ -83,6 +83,8 @@
 
 **Dokument** bezeichnet die geordneten Text- und Bildseiten eines Bilddetails oder Inventargegenstands. Die aktuelle Seite und die Vergrößerung gehören zur privaten Ansicht.
 
+**Gesprächsthema** ist die Gruppe von Fragen, die einer Person im aktuellen Gespräch zur Wahl stehen. Jede Ansprache beginnt bei `start`. Eine Antwort kann zu einem anderen Thema führen oder das Gespräch beenden.
+
 ### Geplante Erweiterungen
 
 **Spielstand** ist der gespeicherte, wiederherstellbare Stand eines Durchgangs. Die Planung sieht dauerhaftes Speichern zunächst für Solospiele vor.

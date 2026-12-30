@@ -1,4 +1,4 @@
-import type { DialogueOption, NpcDialogueResult, NpcPresence, SpeechBubble, SpeechGesture } from '../types.js';
+import type { DialogueLine, DialogueOption, NpcDialogueResult, NpcPresence, SpeechBubble, SpeechGesture } from '../types.js';
 
 const TURN_PAUSE_MS = 250;
 const REPLY_PAGE_LENGTH = 110;
@@ -43,6 +43,13 @@ export class NpcDialoguePanel {
   private nextOptions: readonly DialogueOption[] | null = null;
   private pending = false;
   private skipPendingQuestion = false;
+  private sequence: {
+    pages: DialogueLine[];
+    index: number;
+    ends: boolean;
+    gesture: SpeechGesture | null;
+    advance: HTMLButtonElement;
+  } | null = null;
 
   public constructor(
     canvas: HTMLCanvasElement,
@@ -106,6 +113,7 @@ export class NpcDialoguePanel {
     this.timer = undefined;
     this.beats = [];
     this.dialogue = null;
+    this.sequence = null;
     this.options = [];
     this.nextOptions = null;
     this.pending = false;
@@ -133,7 +141,9 @@ export class NpcDialoguePanel {
       this.close();
     } else if (result.selected) {
       this.nextOptions = result.options;
-      this.exchange(dialogue.npc, result.selected);
+      const selected = result.selected;
+      if (selected.topic || selected.next || selected.lines) this.startSequence(selected);
+      else this.exchange(dialogue.npc, selected);
       if (this.skipPendingQuestion) this.advance();
     } else if (result.options) {
       this.showOptions(result.options, result.error ?? undefined);
@@ -141,6 +151,55 @@ export class NpcDialoguePanel {
       this.setNotice(result.error ?? 'Diese Frage konnte nicht gestellt werden.');
       this.setChoicesAvailable(true);
     }
+  }
+
+  private startSequence(option: DialogueOption): void {
+    const lines: DialogueLine[] = [
+      { speaker: 'player', text: option.text },
+      { speaker: 'npc', text: option.reply },
+      ...(option.lines ?? [])
+    ];
+    const pages = lines.flatMap(line => replyPages(line.text).map(text => ({ speaker: line.speaker, text })));
+    const advance = document.createElement('button');
+    advance.type = 'button';
+    advance.id = 'npc-advance';
+    advance.setAttribute('aria-keyshortcuts', '.');
+    advance.onclick = () => this.advance();
+    this.sequence = { pages, index: 0, ends: option.next === 'end', gesture: option.gesture, advance };
+    this.choices.replaceChildren(advance);
+    this.showPage();
+    advance.focus();
+  }
+
+  private showPage(): void {
+    const sequence = this.sequence;
+    if (!sequence || !this.dialogue) return;
+    const { pages, index, ends, advance } = sequence;
+    const page = pages[index];
+    if (!page) {
+      this.sequence = null;
+      this.setLine(null);
+      this.reply.textContent = '';
+      if (ends) this.dismiss();
+      else this.showOptions(this.nextOptions ?? []);
+      this.nextOptions = null;
+      return;
+    }
+
+    const npc = page.speaker === 'npc' ? this.dialogue.npc : undefined;
+    const caption = document.createElement('strong');
+    caption.textContent = npc?.name ?? 'Du';
+    const text = document.createElement('span');
+    text.textContent = page.text;
+    const action = document.createElement('span');
+    const label = index + 1 < pages.length ? 'Weiter' : ends ? 'Ende' : 'Zur Auswahl';
+    action.textContent = `${index + 1} / ${pages.length} · ${label}`;
+    advance.replaceChildren(caption, text, action);
+    this.choices.scrollTop = 0;
+    this.reply.textContent = `${caption.textContent} · ${page.text}`;
+    this.setLine({ text: page.text, startTime: performance.now(), duration: 1600 + page.text.length * 32,
+      spoken: true, gesture: npc ? sequence.gesture : null }, npc);
+    if (npc) sequence.gesture = null;
   }
 
   private exchange(npc: NpcPresence, option: DialogueOption): void {
@@ -158,6 +217,11 @@ export class NpcDialoguePanel {
   }
 
   private advance(): boolean {
+    if (this.sequence) {
+      this.sequence.index++;
+      this.showPage();
+      return true;
+    }
     if (this.pending) {
       this.skipPendingQuestion = true;
       return true;

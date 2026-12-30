@@ -54,3 +54,9 @@ Der Fund als Voraussetzung verlangt nur seinen Besitz im Durchgang. Die gezielte
 Ab [Format 1.21.0](../../CONTENT-FORMAT.md#dokumente-ab-1210) trägt das Bilddetail oder der Fund die Seiten direkt. Der Server prüft beim Laden auch die Bildpfade später verfügbarer Funde. Ein eigener Katalog und zusätzliche Nachrichten für das Blättern entfallen. Die Sichtbarkeit folgt dem aktuellen Raum und dem gemeinsamen Inventar. Die Seiten sind Teil der ausgelieferten Weltdaten und eignen sich daher nicht für vertrauliche Inhalte.
 
 Spiel und Editorvorschau verwenden denselben modalen HTML-Dialog. So können lange Texte bei kleinen Fenstern umbrechen, während sich das Spielfeld unabhängig davon skaliert. Das Untersuchen eines Bilddetails kann wie bisher eine konfigurierte Erkenntnis auslösen. Seitenwechsel und Zoom bleiben lokal und werden beim Schließen verworfen.
+
+## Nachtrag vom 30.12.2026 zu Ticket 47
+
+Das [Format 1.23.0](../../CONTENT-FORMAT.md#mehrstufige-gespräche-ab-1230) behält die Liste der Fragen je Figur. Ein Thema fasst Fragen zusammen. Die Menge der Themen ergibt sich aus den Fragen, sodass Autoren keine zweite Liste pflegen müssen. Ein Rücksprung verlangt eine neue Auswahl. Die Zeilen nach einer Antwort haben keine Sprungziele und ihre Anzahl ist begrenzt. Automatische Schleifen sind damit ausgeschlossen.
+
+Der Server merkt sich das Thema für die jeweilige Verbindung und Ansprache. Er prüft die gewählte Frage mit der aktuell verfügbaren Antwort und den Zusatzzeilen. Die Vorschau rekonstruiert das Thema aus der gewählten Frage des Entwurfs. Beide Oberflächen nutzen dieselbe Darstellung. Erst spätere Tickets behandeln Weltwirkungen einer Gesprächsentscheidung.

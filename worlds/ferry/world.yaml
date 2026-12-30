@@ -1,0 +1,12 @@
+formatVersion: 1.23.0
+id: ferry
+name: Die Nachtfähre
+contentVersion: 1.0.0
+startRoom: quay
+startSpawn: entry
+roomFormat: legacy-1
+defaultCharacterId: mara
+characters:
+  - { id: mara, name: Mara, image: assets/images/v2-mara.png, speechImage: assets/images/v2-mara-speech.png, frameWidth: 128, frameHeight: 128 }
+  - { id: bruno, name: Bruno, image: assets/images/v2-bruno.png, speechImage: assets/images/v2-bruno-speech.png, frameWidth: 128, frameHeight: 128 }
+  - { id: knut, name: Knut, image: assets/images/knut.png, speechImage: assets/images/knut-speech.png, frameWidth: 128, frameHeight: 128, npcOnly: true }

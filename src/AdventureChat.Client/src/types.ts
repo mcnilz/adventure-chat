@@ -188,7 +188,15 @@ export interface NpcTourStatus {
   readonly message: string;
   readonly speech: { readonly npcId: string; readonly durationMs: number } | null;
 }
+export interface DialogueLine {
+  readonly speaker: 'player' | 'npc';
+  readonly text: string;
+}
+
 export interface DialogueOption {
+  readonly topic?: string | null;
+  readonly next?: string | null;
+  readonly lines?: readonly DialogueLine[] | null;
   readonly id: string;
   readonly text: string;
   readonly reply: string;

@@ -4,7 +4,13 @@ namespace AdventureChat.Server.Services;
 
 public partial class RoomSessionManager
 {
-    public NpcDialogueResult RequestNpcDialogue(string connectionId, NpcDialogueRequest request, bool allowTours = false)
+    public NpcDialogueResult RequestNpcDialogue(string connectionId, NpcDialogueRequest request, bool allowTours = false) =>
+        Converse(connectionId, request, allowTours, preview: false);
+
+    internal NpcDialogueResult PreviewDialogue(NpcDialogueRequest request) =>
+        Converse("preview", request, allowTours: false, preview: true);
+
+    private NpcDialogueResult Converse(string connectionId, NpcDialogueRequest request, bool allowTours, bool preview)
     {
         lock (_lock)
         {
@@ -43,17 +49,34 @@ public partial class RoomSessionManager
             if (!geometry.HasLineOfSight(session.Position, position, clearance: 0))
                 return new("Du kannst die Figur von hier nicht ansprechen.");
 
-            if (patrol is not null)
-                _npcApproaches[connectionId] = _npcApproaches[connectionId] with { ExpiresAt = double.PositiveInfinity };
-            var options = GetAvailableOptions(room, npc);
-            if (allowTours && npc.Tour is not null) options.Add(TourOffer);
+            var topic = "start";
+            var hasTopics = npc.Options.Any(option => option.Topic is not null || option.Next is not null || option.Lines is not null);
+            if (request.ApproachId is { Length: > 64 }) return new("Sprich die Figur erneut an.");
+            var id = request.ApproachId ?? "";
+            if (request.Choice is { } question && hasTopics)
+            {
+                if (preview)
+                    topic = npc.Options.FirstOrDefault(option => option.Id == question.Id)?.Topic ?? "start";
+                else if (_npcApproaches.TryGetValue(connectionId, out var current) && current.Id == id &&
+                    current.RoomId == room.Id && current.NpcId == npc.Id && current.Topic is { } active && active != "end")
+                    topic = active;
+                else return new("Sprich die Figur erneut an.");
+            }
+
+            if (patrol is not null || hasTopics && !preview)
+                _npcApproaches[connectionId] = new(id, room.Id, npc.Id, talkPoint, double.PositiveInfinity, topic);
+            var options = GetAvailableOptions(room, npc, topic, allowTours);
             if (request.Choice is not { } choice) return new(null, options);
 
-            var selected = options.FirstOrDefault(option => option == choice);
+            var selected = options.FirstOrDefault(option => option.Matches(choice));
             if (selected == TourOffer) return StartTour(session, room, npc);
-            return selected is null
-                ? new("Das Gespräch hat sich geändert. Wähle eine aktuelle Frage.", options)
-                : new(null, options, Selected: selected);
+            if (selected is null) return new("Das Gespräch hat sich geändert. Wähle eine aktuelle Frage.", options);
+            if (selected.Next is { } next)
+            {
+                if (!preview) _npcApproaches[connectionId] = _npcApproaches[connectionId] with { Topic = next };
+                options = next == "end" ? [] : GetAvailableOptions(room, npc, next, allowTours);
+            }
+            return new(null, options, Selected: selected);
         }
     }
 
@@ -69,16 +92,20 @@ public partial class RoomSessionManager
         return new(null, TalkPoint: talkPoint);
     }
 
-    private List<AvailableDialogueOption> GetAvailableOptions(RoomDefinition room, NpcDefinition npc)
+    private List<AvailableDialogueOption> GetAvailableOptions(RoomDefinition room, NpcDefinition npc, string topic, bool allowTours)
     {
         bool Matches(DialogueCondition condition) =>
             room.Objects?.FirstOrDefault(obj => obj.Id == condition.Object) is { Interaction: not null } obj &&
             _interactions.State(room.Id, obj) == condition.State;
 
-        return npc.Options
+        var options = npc.Options
+            .Where(option => (option.Topic ?? "start") == topic)
             .Where(option => option.When is null || Matches(option.When))
             .Select(option => new AvailableDialogueOption(option.Id, option.Text,
-                option.Replies?.FirstOrDefault(reply => Matches(reply.When))?.Reply ?? option.Reply, option.Gesture))
+                option.Replies?.FirstOrDefault(reply => Matches(reply.When))?.Reply ?? option.Reply, option.Gesture,
+                option.Topic, option.Next, option.Lines))
             .ToList();
+        if (allowTours && topic == "start" && npc.Tour is not null) options.Add(TourOffer);
+        return options;
     }
 }

@@ -12,7 +12,8 @@ public partial class RoomSessionManager
     private long _npcSample;
     private double _nextEmptyRoomUpdate;
 
-    private sealed record NpcDialogueApproach(string Id, string RoomId, string NpcId, Point2D Point, double ExpiresAt);
+    private sealed record NpcDialogueApproach(string Id, string RoomId, string NpcId, Point2D Point, double ExpiresAt,
+        string? Topic = null);
     private sealed record NpcBroadcast(double Timestamp, IReadOnlyList<NpcPresence> Npcs);
 
     private double NpcNow => _clock.GetUtcNow().ToUnixTimeMilliseconds();

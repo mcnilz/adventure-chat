@@ -45,7 +45,7 @@ internal static class EditorPreviewEndpoints
         group.MapPost("/preview-dialogue", (PreviewDialogueRequest request, IEditorService editor, IPathfindingService paths) =>
             WithPreviewSession(editor, paths, request.Location, (manager, roomId, _) =>
             {
-                var dialogue = manager.RequestNpcDialogue("preview", new(roomId, request.NpcId, request.Choice,
+                var dialogue = manager.PreviewDialogue(new(roomId, request.NpcId, request.Choice,
                     ApproachId: "preview", Prepare: request.Prepare));
                 var room = manager.GetSnapshot("preview")?.Room;
                 return Results.Ok(new { dialogue, npcs = room?.Npcs, patrols = manager.PreviewPatrols(roomId) });

@@ -3,7 +3,7 @@ import type { DialogueOption, NpcDialogueResult, NpcPresence, Point } from '../t
 interface Approach {
   readonly roomId: string;
   readonly npc: NpcPresence;
-  readonly id: string | undefined;
+  readonly id: string;
   talkPoint: Point;
   ready: boolean;
   inFlight: boolean;
@@ -50,11 +50,11 @@ export class NpcDialogueFlow {
       this.feedback('Das Gespräch ist hier nicht mehr verfügbar.');
       return;
     }
-    const id = npc.motion ? String(++this.sequence) : undefined;
+    const id = String(++this.sequence);
     const approach: Approach = { roomId: current.roomId, npc, id, talkPoint: npc.talkPoint,
       ready: false, inFlight: false, nextAttempt: 0, retries: 0 };
     this.approach = approach;
-    if (id) {
+    if (npc.motion) {
       const result = await this.request(approach.roomId, npc.id, undefined, id, true);
       if (this.approach !== approach) {
         this.release(id);

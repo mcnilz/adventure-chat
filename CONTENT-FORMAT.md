@@ -60,7 +60,7 @@ Geplant sind optionale Raumangaben für Draufsicht und feste Figurengröße, hor
 | Weltformat | Raumformat | Unterstützung |
 | --- | --- | --- |
 | `1.0.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben |
-| `1.1.0`–`1.22.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
+| `1.1.0`–`1.23.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
 | andere | beliebig | ausdrücklich abgelehnt |
 
 Das Manifest verwendet `formatVersion`, `id`, `name`, `contentVersion`, `startRoom`, `startSpawn` und `roomFormat`. `rooms` und `assets/images` sind paketrelative Verzeichnisse. Dateiname und Raum-ID stimmen überein; Hintergründe sind vollständige PNG-Dateien mit passenden Abmessungen; PNG-Dateien sind auf 64 MiB, ihre dekodierten Bilddaten auf 128 MiB und einzelne YAML-Dateien auf 1 MiB begrenzt. Absolute Pfade, `..` und symbolische Links/Junctions werden abgewiesen. Der Editor schreibt ausschließlich `version: 1`, prüft vorhandene Dateien vor Überschreiben und behält beim normalen Speichern die Manifestversion bei. Schema-Bündel und ihre lokalen Referenzen bleiben nach Veröffentlichung unverändert. Die ursprünglichen Legacy-Dateien und das ursprüngliche Schema bleiben als Referenz erhalten. `1.0.0` ist die erstmalige Veröffentlichung des Weltvertrags, keine Umdeutung des ganzzahligen Raumversionsfeldes; daher ist kein früheres Weltformat umzuversionieren. Weitere Formatänderungen folgen den Regeln im Kompatibilitätsvertrag.
@@ -167,7 +167,7 @@ Nach Erfolg bleiben weiterhin gültige Wege bestehen. Ungültige Wege werden ab 
 
 Die Editorvorschau prüft Wege, Objektaktionen und Ausgänge mit denselben Serverregeln wie das Spiel. Bei einem interaktiven Objekt verwendet „Automatisch“ die Auswahlregel für „Benutzen“. Über die Verbauswahl lässt sich eine konkrete Aktion testen. Die Vorschau verwendet den Raumdraft beim Start und isolierte Objektzustände, die nach einem Raumwechsel erhalten bleiben. Ein Neustart der Vorschau setzt sie auf die Anfangszustände zurück. Synthetisches Beispiel: `tests/Fixtures/navigation`.
 
-Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.22.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
+Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.23.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
 
 ### Sichtbare Objektübergänge ab 1.9.0
 
@@ -443,3 +443,37 @@ playMode: solo
 Auch `playMode: shared` bietet die Gruppe an und wählt die bisherige gemeinsame Welt vor. Ohne `playMode` bleibt ausschließlich die gemeinsame Welt verfügbar. `group` ist eine Wahl beim Beitritt und kein gültiger Manifestwert. Einladungen gehören nur zum laufenden Durchgang. Das Startziel muss wie im Solospiel für spätere Beitritte begehbar bleiben.
 
 1.22.0 ist eine additive Minor-Version. Die bisherige Vorauswahl und alle Raumangaben bleiben gültig. Erst mit dem ausdrücklichen Formatwechsel erscheint die zusätzliche Spielart in Welten mit Vorauswahl. Das [Raumschema](schemas/world/1.22.0/room.schema.json) entspricht bis auf die ID der Version 1.21.0. Frühere Schemata und deren Interpretation bleiben unverändert.
+
+### Mehrstufige Gespräche ab 1.23.0
+
+Eine Figur kann ihre bisherigen Fragen unter `npcs[].options` auf Themen verteilen. Das folgende Beispiel kürzt das Gespräch mit [Knut am Kai](worlds/ferry/rooms/quay.yaml) auf einen Hin- und Rückweg und einen Abschied.
+
+```yaml
+options:
+  - id: directions
+    text: Wie komme ich zur Kartenstube?
+    reply: Siehst du die Treppe links am Kai?
+    lines:
+      - { speaker: player, text: Die mit den knarrenden Stufen? }
+      - { speaker: npc, text: Genau die führt direkt hinauf. }
+    next: stairs
+  - id: farewell
+    text: Gute Nacht, Knut!
+    reply: Immer eine Handbreit Wasser unterm Kiel!
+    next: end
+  - id: back
+    topic: stairs
+    text: Ich wollte noch etwas anderes fragen.
+    reply: Nur zu!
+    next: start
+```
+
+- `topic` bestimmt, in welchem Thema eine Frage erscheint. Ohne Angabe gehört sie zu `start`. Jede Ansprache beginnt dort, unabhängig von früheren Gesprächen und anderen Spielern. Eine Führung wird nur beim Einstieg angeboten.
+- `next` bestimmt das Thema nach der Antwort. Ohne Angabe bleibt das aktuelle Thema erhalten. `next: start` führt zum Einstieg zurück und `next: end` beendet das Gespräch nach der letzten Zeile. Themenwechsel erfordern jeweils eine Auswahl. Rücksprünge sind erlaubt, automatische Sprünge sind ausgeschlossen.
+- `lines` ergänzt die gewählte Frage und die Antwort um eine bis acht weitere Zeilen in Listenreihenfolge. Jede braucht `speaker` mit dem Wert `player` oder `npc` und einen `text` von 1 bis 400 Zeichen. Reiner Leerraum genügt nicht. Die bisherigen Bedingungen für die Frage und die Antwort gelten weiterhin. Die zusätzlichen Zeilen folgen auch einer bedingten Antwort.
+
+Pro Figur gelten zwei bis 64 Optionen und höchstens acht je Thema. Options-IDs sind weiterhin je Figur eindeutig. Fragetexte müssen innerhalb eines Themas eindeutig sein. Themen-IDs bestehen aus 1 bis 64 ASCII-Buchstaben, Ziffern, Bindestrichen oder Unterstrichen. Groß- und Kleinschreibung zählen. `end` ist als Ziel reserviert. Werte, die YAML als Zahl oder Wahrheitswert lesen könnte, in Anführungszeichen setzen.
+
+Der Weltlader prüft, dass es einen Einstieg und für jedes Ziel außer `end` ein Thema gibt. Jedes Thema muss über Entscheidungen von `start` aus erreichbar sein. Dabei bleiben Objektbedingungen außer Betracht. Autoren sollten daher auch bei bedingten Fragen einen passenden Rückweg oder Abschied anbieten.
+
+1.23.0 ist eine additive Minor-Version. Das [Raumschema](schemas/world/1.23.0/room.schema.json) ergänzt drei optionale Felder. Ohne sie bleibt die bisherige Frage-Antwort-Bedienung erhalten. Im [Manifest](schemas/world/1.23.0/world.schema.json) ändert sich nur die Formatversion. Frühere Schemabündel bleiben unverändert und lehnen die neuen Felder ab.

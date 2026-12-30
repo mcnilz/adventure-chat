@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Adventure Chat – Raumeditor</title>
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=17">
   <link rel="stylesheet" href="css/editor.css?v=1">
   <link rel="stylesheet" href="css/document-reader.css">
 </head>
@@ -233,6 +233,15 @@
           </div>
 <fieldset><legend>Tiefenskalierung</legend><label><input id="input-depth-enabled" type="checkbox"> Aktiv</label><label>Hinten: Raum-Y<input id="input-depth-back-y" type="number" step="any" value="120"></label><label>Faktor hinten<input id="input-depth-back-factor" type="number" step="any" value="0.5"></label><label>Vorne: Raum-Y<input id="input-depth-front-y" type="number" step="any" value="320"></label><label>Faktor vorne<input id="input-depth-front-factor" type="number" step="any" value="1"></label><p>Hinten liegt über vorne. Faktoren: 0,25–2. Vorschau starten und an verschiedene Stellen klicken.</p></fieldset>
 
+        </section>
+
+        <section id="room-dialogues" class="sidebar-section object-panel" hidden>
+          <h3>Gespräche</h3>
+          <p>Jedes Gespräch beginnt bei <strong>start</strong>. Lege ein Thema an, indem du einer Frage einen Themennamen gibst. Trage diesen Namen als Ziel einer anderen Frage ein. Ein leeres Ziel bleibt im Thema, <strong>end</strong> beendet das Gespräch.</p>
+          <div class="interaction-panel"></div>
+          <datalist id="dialogue-topics"></datalist>
+          <datalist id="dialogue-destinations"></datalist>
+          <p role="alert" hidden></p>
         </section>
 
         <section id="room-details" class="sidebar-section object-panel" hidden>

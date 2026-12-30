@@ -83,6 +83,16 @@ Editor im Browser aufrufen: `http://localhost:5000/editor.html`
 Planungsannahmen: private Tests statt öffentlichem Dienst, ungefähr zehn gleichzeitige Besucher, Desktopbrowser mit Maus, Punktfigur für Wegfindung ohne Spielerkollision, flüchtige Sitzungen und Nachrichten. Diese Annahmen werden vor dem jeweiligen betroffenen Paket bestätigt. GitHub-Veröffentlichung ist eine spätere Option.
 
 
+## Die Nachtfähre (Ticket 47)
+
+Am [Fähranleger](worlds/ferry/rooms/quay.yaml) wartet Knut. Wählt **Rede** und klickt auf ihn. Fragt nach dem Weg zur Kartenstube, hakt zu der Uhr nach oder erkundigt euch nach dem Fahrpreis. Mit dem Textknopf unter dem Spielfeld, einem Klick ins Bild oder der Punkttaste geht es jeweils eine Seite weiter. Escape und **Gespräch beenden** brechen jederzeit ab. Bei der nächsten Ansprache beginnt Knut wieder mit der ersten Auswahl.
+
+```powershell
+dotnet run --project src/AdventureChat.Server -- --World:Root "$PWD/worlds/ferry" --authoring
+```
+
+Im Editor den Raum **Fähranleger** wählen und den Abschnitt **Gespräche** öffnen. Bei einer vorhandenen Figur könnt ihr Fragen, Themen, Ziele und zusätzliche Zeilen mit Sprecher bearbeiten. Die Vorschau verwendet auch ungespeicherte Texte. Das [Autorenformat 1.23.0](CONTENT-FORMAT.md#mehrstufige-gespräche-ab-1230) enthält ein kleines Beispiel mit Rückfrage. Alle neun PNGs der Nachtfähre stammen aus der [Referenzwelt](worlds/reference/ART-PROVENANCE.md).
+
 ## Knuts Hafencrew (Ticket 42)
 
 In der [Bootswerkstatt](worlds/crew/world.yaml) braucht Knut den Bootshaken links an der Wand. Die sieben PNGs stammen unverändert aus der [Referenzwelt](worlds/reference/ART-PROVENANCE.md).
