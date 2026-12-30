@@ -18,6 +18,7 @@ public interface IEditorService
 {
     bool IsEditorEnabled { get; }
     string? FormatVersion { get; }
+    string? PlayMode { get; }
     IReadOnlyList<RoomSummaryDto> ListRooms();
     IReadOnlyList<RoomYamlDto> ReadRooms();
     RoomYamlDto? GetRoom(string roomId);
@@ -26,7 +27,7 @@ public interface IEditorService
     ValidationResult ValidateWorld();
     ValidationResult ValidateWorld(IReadOnlyList<RoomYamlDto> rooms, string? targetFormat = null);
     IReadOnlyList<RoomYamlDto> WorldWithDraft(RoomYamlDto draft);
-    SaveRoomResult SaveRoom(RoomYamlDto dto, string? upgradeFrom = null, string? targetFormat = null);
+    SaveRoomResult SaveRoom(RoomYamlDto dto, string? upgradeFrom = null, string? targetFormat = null, string? playMode = null);
     BackgroundsOverviewDto ListBackgrounds();
     UploadBackgroundResult SaveBackground(string fileName, Stream content);
 }
@@ -61,6 +62,7 @@ public sealed class EditorService : IEditorService
 
     public bool IsEditorEnabled => _editorEnabled;
     public string? FormatVersion => _world?.FormatVersion;
+    public string? PlayMode => _world?.PlayMode;
     private IRoomValidator ValidatorFor(string? target)
     {
         var version = target ?? FormatVersion;
@@ -199,7 +201,7 @@ public sealed class EditorService : IEditorService
     private bool SupportsTargetFormat(string? targetFormat) =>
         targetFormat is null || (_world is not null && EditorFormatUpgrade.CanUpgrade(_world.FormatVersion, targetFormat));
 
-    public SaveRoomResult SaveRoom(RoomYamlDto dto, string? upgradeFrom = null, string? targetFormat = null)
+    public SaveRoomResult SaveRoom(RoomYamlDto dto, string? upgradeFrom = null, string? targetFormat = null, string? playMode = null)
     {
         if (!_editorEnabled)
         {
@@ -208,15 +210,15 @@ public sealed class EditorService : IEditorService
 
         if (_world is not null)
         {
-            lock (_world) return SaveRoomCore(dto, upgradeFrom, targetFormat);
+            lock (_world) return SaveRoomCore(dto, upgradeFrom, targetFormat, playMode);
         }
-        return SaveRoomCore(dto, upgradeFrom, targetFormat);
+        return SaveRoomCore(dto, upgradeFrom, targetFormat, playMode);
     }
 
-    private SaveRoomResult SaveRoomCore(RoomYamlDto dto, string? upgradeFrom, string? targetFormat)
+    private SaveRoomResult SaveRoomCore(RoomYamlDto dto, string? upgradeFrom, string? targetFormat, string? playMode)
     {
-        if (upgradeFrom is not null) return UpgradeAndSaveRoom(dto, upgradeFrom, targetFormat ?? EditorFormatUpgrade.Target);
-        if (targetFormat is not null) return new(false, ["Ein Formatwechsel erfordert die bisherige Weltformatversion."]);
+        if (targetFormat is not null && upgradeFrom is null) return new(false, ["Ein Formatwechsel erfordert die bisherige Weltformatversion."]);
+        if (upgradeFrom is not null || playMode is not null) return SaveRoomAndManifest(dto, upgradeFrom, targetFormat, playMode);
         var validation = ValidateRoom(dto);
         if (!validation.IsValid)
         {
@@ -267,9 +269,16 @@ public sealed class EditorService : IEditorService
         }
     }
 
-    private SaveRoomResult UpgradeAndSaveRoom(RoomYamlDto dto, string upgradeFrom, string targetFormat)
+    private SaveRoomResult SaveRoomAndManifest(RoomYamlDto dto, string? upgradeFrom, string? targetFormat, string? playMode)
     {
-        if (_world is null) return new(false, ["Ein Formatwechsel erfordert ein Weltpaket."]);
+        if (_world is null) return new(false, ["Änderungen an Weltformat und Spielmodus erfordern ein Weltpaket."]);
+        var sourceVersion = upgradeFrom ?? _world.FormatVersion;
+        var targetVersion = upgradeFrom is null ? sourceVersion : targetFormat ?? EditorFormatUpgrade.Target;
+        if (upgradeFrom is not null && (sourceVersion != _world.FormatVersion || !EditorFormatUpgrade.CanUpgrade(sourceVersion, targetVersion)))
+            return new(false, ["Der gewählte Formatwechsel wird nicht unterstützt."]);
+        if (playMode is not null && (playMode is not ("" or "shared" or "solo")
+            || Version.Parse(targetVersion) < Version.Parse(EditorFormatUpgrade.PlayModeTarget)))
+            return new(false, ["Der Spielmodus erfordert Weltformat 1.18.0 und muss Standard, Gemeinsam oder Solo sein."]);
         try
         {
             var existing = _world.LoadRooms();
@@ -279,11 +288,11 @@ public sealed class EditorService : IEditorService
             if (!candidates.Any(room => room.Id == _world.StartRoom && room.Spawns.Any(spawn => spawn.Id == _world.StartSpawn)))
                 return new(false, ["Der Startpunkt der Welt muss erhalten bleiben."]);
             var target = _pathProvider.GetRoomFilePath(dto.Id);
-            EditorFormatUpgrade.Save(_world, upgradeFrom, targetFormat, target, dto, existing, candidates);
+            EditorFormatUpgrade.Save(_world, sourceVersion, targetVersion, target, dto, existing, candidates, playMode);
             RegisterRoom(dto.ToRoomDefinition());
             return new(true, [], dto.Id);
         }
-        catch (Exception ex) { return new(false, [$"Formatwechsel fehlgeschlagen: {ex.Message}"]); }
+        catch (Exception ex) { return new(false, [$"Speichern des Weltmanifests fehlgeschlagen: {ex.Message}"]); }
     }
 
     private void RegisterRoom(RoomDefinition room)

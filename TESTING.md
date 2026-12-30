@@ -104,3 +104,9 @@ Am 30.12.2026 hat der Benutzer die öffentlichen Testgrenzen der [Adventure-Plan
 | Öffentlicher Audiomixer und Browser | Weltwechsel, Szenenübergang, Überspringen und stummes Spiel ohne Einfluss auf den Fortschritt |
 
 Lesbarkeit, räumliche Verständlichkeit, Rätsellogik, Timing und Klang bleiben Gegenstand manueller Spiel- und Hörproben. Zusätzliche Testgrenzen vor Einsatz abstimmen.
+
+### Ticket 41 · Solodurchgang
+
+- Browser und echte SignalR-Verbindungen prüfen zwei Durchgänge derselben Welt mit getrennten Teilnehmern, Chat, Bewegung, NPC-Reaktion und Inventar. Ein zweiter Tab mit kopierten Daten darf sich nicht an eine aktive Verbindung hängen. Neuladen und eine unterbrochene Verbindung müssen den eigenen Fund erhalten.
+- Der Test mit kontrollierter Uhr prüft die Grenze von 30 Minuten ohne Wartezeit. Eine raumübergreifende Aktion darf den Start-Spawn des Solodurchgangs nicht blockieren. Bei Ablehnung bleiben Revision und Wiedereinstieg erhalten.
+- Die Editorprüfungen decken zwei Welten, das neue Manifestfeld, eine fehlgeschlagene Speicherung, die isolierte Vorschau und den Neustart nach erfolgreichem Speichern ab. Ältere Manifeste lehnen das neue Feld ab.

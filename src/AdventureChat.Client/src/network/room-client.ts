@@ -1,6 +1,7 @@
 import type {
   ChangeRoomResultDto,
   ChatMessageDto,
+  JoinRoomRequestDto,
   JoinRoomResultDto,
   MoveResultDto,
   PlayerMovedDto,
@@ -123,18 +124,13 @@ export class RoomNetworkClient {
     finally { await this.hubConnection.stop(); this.setStatus('disconnected'); }
   }
 
-  public async joinRoom(roomId: string, displayName: string, worldId?: string, characterId?: string): Promise<JoinRoomResultDto> {
+  public async joinRoom(request: JoinRoomRequestDto): Promise<JoinRoomResultDto> {
     if (!this.hubConnection) {
       return { success: false, error: 'No connection', snapshot: null };
     }
 
     try {
-      const result: JoinRoomResultDto = await this.hubConnection.invoke('JoinRoom', {
-        roomId,
-        displayName,
-        worldId,
-        characterId,
-      });
+      const result: JoinRoomResultDto = await this.hubConnection.invoke('JoinRoom', request);
 
       if (result.success) {
         this.setStatus('connected');

@@ -8,6 +8,22 @@ public class WorldPackageValidationTests
 {
     private string _root = null!;
 
+    [TestCase("solo")]
+    [TestCase("shared")]
+    public void PlayMode_IsOptionalAndRequiresTheNewManifest(string mode)
+    {
+        Replace("world.yaml", "formatVersion: 1.0.0", "formatVersion: 1.17.0\nplayMode: " + mode);
+        Assert.Throws<InvalidOperationException>(() => WorldPackage.Load(_root));
+        Replace("world.yaml", "formatVersion: 1.17.0", "formatVersion: 1.18.0");
+        var world = WorldPackage.Load(_root);
+        Assert.That(world.PlayMode, Is.EqualTo(mode));
+        Assert.That(world.LoadRooms(), Is.Not.Empty);
+        Replace("world.yaml", "playMode: " + mode, "playMode: private");
+        Assert.Throws<InvalidOperationException>(() => WorldPackage.Load(_root));
+        Replace("world.yaml", "playMode: private", "");
+        Assert.That(WorldPackage.Load(_root).PlayMode, Is.Null);
+    }
+
     [Test]
     public void Viewport_LoadsOnlyInNewFormat()
     {

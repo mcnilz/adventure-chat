@@ -10,6 +10,7 @@ namespace AdventureChat.Server.Services;
 public sealed record WorldPackage(string Root, string Id, string Name, string FormatVersion, string ContentVersion, string StartRoom, string StartSpawn)
 {
     public string FormatVersion { get; private set; } = FormatVersion;
+    public string? PlayMode { get; internal set; }
     public string? DefaultCharacterId { get; init; }
     public IReadOnlyList<CharacterDefinition> Characters { get; init; } = Array.Empty<CharacterDefinition>();
 
@@ -27,7 +28,7 @@ public sealed record WorldPackage(string Root, string Id, string Name, string Fo
             var deserializer = new DeserializerBuilder().WithDuplicateKeyChecking().WithAttemptingUnquotedStringTypeDeserialization().Build();
             var raw = deserializer.Deserialize<Dictionary<object, object>>(yaml);
             var version = raw.TryGetValue("formatVersion", out var value) ? value?.ToString() : null;
-            if (version is not ("1.0.0" or "1.1.0" or "1.2.0" or "1.3.0" or "1.4.0" or "1.5.0" or "1.6.0" or "1.7.0" or "1.8.0" or "1.9.0" or "1.10.0" or "1.11.0" or "1.12.0" or "1.13.0" or "1.14.0" or "1.15.0" or "1.16.0" or "1.17.0")) throw new InvalidOperationException($"World manifest '{file}', field formatVersion: unsupported version '{version}'.");
+            if (version is not ("1.0.0" or "1.1.0" or "1.2.0" or "1.3.0" or "1.4.0" or "1.5.0" or "1.6.0" or "1.7.0" or "1.8.0" or "1.9.0" or "1.10.0" or "1.11.0" or "1.12.0" or "1.13.0" or "1.14.0" or "1.15.0" or "1.16.0" or "1.17.0" or "1.18.0")) throw new InvalidOperationException($"World manifest '{file}', field formatVersion: unsupported version '{version}'.");
             var json = new SerializerBuilder().JsonCompatible().Build().Serialize(raw);
             var schemaFile = FindSchema("world.schema.json", version);
             var schema = JsonSchema.FromText(File.ReadAllText(schemaFile));
@@ -39,7 +40,7 @@ public sealed record WorldPackage(string Root, string Id, string Name, string Fo
                 throw new InvalidOperationException($"Invalid contentVersion in world manifest '{file}'.");
             var characters = CharacterCatalog.Load(root, JsonNode.Parse(json)!);
             return new WorldPackage(root, Field("id"), Field("name"), version, contentVersion, Field("startRoom"), Field("startSpawn"))
-            { Characters = characters, DefaultCharacterId = raw.TryGetValue("defaultCharacterId", out var defaultId) ? defaultId.ToString() : null };
+            { PlayMode = raw.GetValueOrDefault("playMode")?.ToString(), Characters = characters, DefaultCharacterId = raw.TryGetValue("defaultCharacterId", out var defaultId) ? defaultId.ToString() : null };
         }
         catch (Exception ex) when (ex is not InvalidOperationException)
         {

@@ -60,7 +60,7 @@ Geplant sind optionale Raumangaben für Draufsicht und feste Figurengröße, hor
 | Weltformat | Raumformat | Unterstützung |
 | --- | --- | --- |
 | `1.0.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben |
-| `1.1.0`–`1.17.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
+| `1.1.0`–`1.18.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
 | andere | beliebig | ausdrücklich abgelehnt |
 
 Das Manifest verwendet `formatVersion`, `id`, `name`, `contentVersion`, `startRoom`, `startSpawn` und `roomFormat`. `rooms` und `assets/images` sind paketrelative Verzeichnisse. Dateiname und Raum-ID stimmen überein; Hintergründe sind vollständige PNG-Dateien mit passenden Abmessungen; PNG-Dateien sind auf 64 MiB, ihre dekodierten Bilddaten auf 128 MiB und einzelne YAML-Dateien auf 1 MiB begrenzt. Absolute Pfade, `..` und symbolische Links/Junctions werden abgewiesen. Der Editor schreibt ausschließlich `version: 1`, prüft vorhandene Dateien vor Überschreiben und behält beim normalen Speichern die Manifestversion bei. Schema-Bündel und ihre lokalen Referenzen bleiben nach Veröffentlichung unverändert. Die ursprünglichen Legacy-Dateien und das ursprüngliche Schema bleiben als Referenz erhalten. `1.0.0` ist die erstmalige Veröffentlichung des Weltvertrags, keine Umdeutung des ganzzahligen Raumversionsfeldes; daher ist kein früheres Weltformat umzuversionieren. Weitere Formatänderungen folgen den Regeln im Kompatibilitätsvertrag.
@@ -167,7 +167,7 @@ Nach Erfolg bleiben weiterhin gültige Wege bestehen. Ungültige Wege werden ab 
 
 Die Editorvorschau prüft Wege, Objektaktionen und Ausgänge mit denselben Serverregeln wie das Spiel. Bei einem interaktiven Objekt verwendet „Automatisch“ die Auswahlregel für „Benutzen“. Über die Verbauswahl lässt sich eine konkrete Aktion testen. Die Vorschau verwendet den Raumdraft beim Start und isolierte Objektzustände, die nach einem Raumwechsel erhalten bleiben. Ein Neustart der Vorschau setzt sie auf die Anfangszustände zurück. Synthetisches Beispiel: `tests/Fixtures/navigation`.
 
-Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.17.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
+Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.18.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
 
 ### Sichtbare Objektübergänge ab 1.9.0
 
@@ -346,3 +346,11 @@ actions:
 Der Wechsel von `hanging` nach `taken` erfolgt durch eine gewöhnliche Aktion namens **Nehmen**. Ab 1.17.0 führt die automatische Ersatzwahl für **Benutzen** keine Nehmen-Aktion aus. Frühere Versionen behalten ihre bisherige Bedienung. Die direkte Wirkung `key-ready` an der Truhe stellt im selben Schritt den Schlüssel bereit. Der Haken liegt im Zustand `recovered` am Steg. Wird er von dort wieder aufgenommen und an die Werkstattwand gehängt, bleibt der Schlüssel verfügbar. Die Ausführung eines Effekts startet keine weitere Aktion.
 
 In der isolierten Vorschau stehen verfügbare Gegenstände im Menü **Vorschauverb**. Beim regulären Weltstart gelten wieder die deklarierten Anfangszustände. Inhaltsversion 7.0.0 der Referenzwelt ersetzt bisherige Rätselzustände und führt einen neuen Raum zwischen Talblick und Hafen ein. Alte Lösungsfolgen und Verweise auf entfernte Zustände funktionieren in diesem Inhalt nicht mehr. Das begründet die neue Hauptversion der Welt.
+
+### Spieleinstieg ab 1.18.0
+
+Das [Manifest](schemas/world/1.18.0/world.schema.json) erlaubt optional `playMode`. Ohne Feld gibt es nur den bisherigen gemeinsamen Einstieg. Mit `solo` oder `shared` bietet die Welt beide Spielarten an und wählt die genannte vor. Gemeinsam führt in die bestehende gemeinsame Partie der Welt. Alle anderen Werte einschließlich explizitem null sind ungültig. Eine Angabe gilt für das gesamte Paket.
+
+1.18.0 ist eine additive Minor-Version. Die Funktion ist freiwillig, der bisherige Standard und die Interpretation der Räume bleiben erhalten. Das neue [Raumschema](schemas/world/1.18.0/room.schema.json) unterscheidet sich von 1.17.0 nur in der Schema-ID. Ältere Manifeste lehnen das neue Feld ab. Ein Formatwechsel erfolgt ausdrücklich im Editor. Die Wahl „Nur gemeinsam (Standard)“ entfernt das Feld, ohne die Formatversion zurückzusetzen.
+
+Im Solodurchgang muss der Start-Spawn auch nach einer Objektaktion begehbar bleiben. Eine Wirkung, die ihn überdecken würde, wird einschließlich aller zugehörigen Zustandsänderungen abgelehnt. Die Prüfung umfasst auch Wirkungen aus einem anderen Raum. Sie garantiert keine globale Rätsellösbarkeit.

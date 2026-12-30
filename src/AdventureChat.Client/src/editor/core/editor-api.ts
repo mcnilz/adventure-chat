@@ -54,7 +54,10 @@ export interface SaveRoomResponse {
   roomId?: string;
   errors: string[];
   formatVersion?: string | null;
+  playMode?: PlayMode | null;
 }
+
+export type PlayMode = 'shared' | 'solo';
 
 export interface UploadBackgroundResponse {
   success: boolean;
@@ -81,7 +84,7 @@ export class EditorApi {
     return (await this.status()).token;
   }
 
-  public static async status(): Promise<{ token: string; formatVersion?: string | null }> {
+  public static async status(): Promise<{ token: string; formatVersion?: string | null; playMode?: PlayMode | null }> {
     const response = await this.request('/api/editor/status');
     if (!response.ok) throw new Error(`Autorenmodus nicht verfügbar: HTTP ${response.status}`);
     return response.json();
@@ -188,10 +191,11 @@ export class EditorApi {
     return (await res.json()) as ValidationResponse;
   }
 
-  public static async saveRoom(room: RoomView, upgradeFrom?: string, targetFormat?: string): Promise<SaveRoomResponse> {
+  public static async saveRoom(room: RoomView, upgradeFrom?: string, targetFormat?: string, playMode?: PlayMode | ''): Promise<SaveRoomResponse> {
     const params = new URLSearchParams();
     if (upgradeFrom) params.set('upgradeFrom', upgradeFrom);
     if (targetFormat) params.set('targetFormat', targetFormat);
+    if (playMode !== undefined) params.set('playMode', playMode);
     const query = params.size ? `?${params}` : '';
     const res = await this.request(`/api/editor/rooms/${encodeURIComponent(room.id)}${query}`, {
       method: 'POST',

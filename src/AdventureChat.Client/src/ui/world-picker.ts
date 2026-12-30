@@ -1,9 +1,10 @@
+import { savedRun, type RunCredentials } from '../state/solo-run.js';
 import { loadCharacterCatalog } from '../network/character-catalog.js';
 import { entranceScene } from './entrance-scene.js';
 import { participantFields, type Participant } from './participant-picker.js';
 import type { CharacterCatalog } from '../types.js';
 
-export interface WorldSummary { readonly id: string; readonly name: string; readonly contentVersion: string; readonly formatVersion?: string; }
+export interface WorldSummary { readonly id: string; readonly name: string; readonly contentVersion: string; readonly formatVersion?: string; readonly playMode?: 'solo' | 'shared' | null; }
 
 export function showStartupError(error: unknown): void {
   const panel = document.createElement('section');
@@ -24,7 +25,7 @@ export async function loadWorlds(): Promise<WorldSummary[]> {
 }
 
 // Called explicitly by each bootstrap; no DOM work at module import time.
-export function chooseWorld(worlds: WorldSummary[], includeParticipant = true): Promise<{ worldId: string; catalog: CharacterCatalog; participant: Participant }> {
+export function chooseWorld(worlds: WorldSummary[], includeParticipant = true): Promise<{ worldId: string; catalog: CharacterCatalog; participant: Participant; playMode?: 'solo' | 'shared'; runCredentials?: RunCredentials }> {
   const panel = document.createElement('section');
   panel.id = 'world-picker';
   panel.className = 'entrance-card';
@@ -56,6 +57,29 @@ export function chooseWorld(worlds: WorldSummary[], includeParticipant = true): 
   button.type = 'submit';
   button.textContent = 'Welt betreten';
   button.disabled = worlds.length === 0;
+  const modeLabel = document.createElement('label');
+  modeLabel.htmlFor = 'play-mode';
+  modeLabel.textContent = 'Spielmodus';
+  const mode = document.createElement('select');
+  mode.id = 'play-mode';
+  for (const [value, text] of [['solo', 'Solo'], ['shared', 'Gemeinsam']] as const) {
+    const option = document.createElement('option'); option.value = value; option.textContent = text; mode.append(option);
+  }
+  const entryLabel = document.createElement('label');
+  entryLabel.htmlFor = 'solo-entry';
+  entryLabel.textContent = 'Solospiel';
+  const entry = document.createElement('select');
+  entry.id = 'solo-entry';
+  const updateEntry = (): void => {
+    const show = includeParticipant && !mode.hidden && mode.value === 'solo';
+    entryLabel.hidden = entry.hidden = !show;
+    entry.replaceChildren();
+    if (savedRun(select.value)) {
+      const resume = document.createElement('option'); resume.value = 'resume'; resume.textContent = 'Spiel fortsetzen'; entry.append(resume);
+    }
+    const fresh = document.createElement('option'); fresh.value = 'new'; fresh.textContent = 'Neues Spiel'; entry.append(fresh);
+  };
+  mode.addEventListener('change', updateEntry);
   const fields = participantFields(includeParticipant);
   fields.element.hidden = !includeParticipant;
   const scene = includeParticipant ? entranceScene(fields.preview, fields.setPerspective) : undefined;
@@ -71,6 +95,10 @@ export function chooseWorld(worlds: WorldSummary[], includeParticipant = true): 
     catalog = undefined;
     error.textContent = '';
     const worldId = select.value;
+    const defaultMode = worlds.find(world => world.id === worldId)?.playMode;
+    modeLabel.hidden = mode.hidden = !includeParticipant || !defaultMode;
+    if (defaultMode) mode.value = defaultMode;
+    updateEntry();
     fields.setCatalog(undefined);
     void scene?.showWorld(worldId);
     try {
@@ -82,7 +110,7 @@ export function chooseWorld(worlds: WorldSummary[], includeParticipant = true): 
     } catch (e) { if (current === revision) error.textContent = String(e); }
   };
   select.addEventListener('change', () => { void load(); });
-  form.append(label, select, fields.element, error, button);
+  form.append(label, select, modeLabel, mode, entryLabel, entry, fields.element, error, button);
   if (scene) layout.append(scene.element);
   layout.append(form);
   panel.append(title, notice, layout);
@@ -94,7 +122,10 @@ export function chooseWorld(worlds: WorldSummary[], includeParticipant = true): 
       if (!catalog || (includeParticipant && !fields.valid())) return;
       scene?.dispose();
       panel.remove();
-      resolve({ worldId: select.value, catalog, participant: fields.value() });
+      const playMode = mode.hidden ? undefined : mode.value as 'solo' | 'shared';
+      const runCredentials = playMode === 'solo' && entry.value === 'resume' ? savedRun(select.value) : undefined;
+      resolve({ worldId: select.value, catalog, participant: fields.value(),
+        ...(playMode && { playMode }), ...(runCredentials && { runCredentials }) });
     });
   });
 }

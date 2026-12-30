@@ -63,7 +63,7 @@
 
 **Verbenleiste:** Die sichtbare Auswahl von Handlungen, die mit einem Raumobjekt zu einem Aktionssatz kombiniert werden.
 
-**Gemeinsames Inventar:** Menge der Gegenstände, die im aktuellen Zustand einer Welt für alle Teilnehmer verfügbar sind. Der ausgewählte Gegenstand gehört zur lokalen Bedienung.
+**Gemeinsames Inventar:** Menge der Gegenstände, die im aktuellen Durchgang für alle dortigen Teilnehmer verfügbar sind. Der ausgewählte Gegenstand gehört zur lokalen Bedienung.
 
 **Inventargegenstand:** Ein durch seine weltweit eindeutige ID bezeichneter Fund mit Name, Beschreibung und Bild. Genau ein Objektzustand stellt ihn bereit. Verlässt das Objekt diesen Zustand, verschwindet der Gegenstand für alle.
 
@@ -71,9 +71,11 @@
 
 **Bilddetail** bezeichnet einen Bereich im Hintergrund mit privater Beschreibung und optionalen Antworten auf einzelne Verben. Er hat keinen Spielzustand.
 
-## Geplante Begriffe für eigenständige Adventures (40–61)
+## Begriffe für eigenständige Adventures (40–61)
 
 **Spieldurchgang** bezeichnet den Fortschritt einer einzelnen Person oder Gruppe innerhalb einer Welt. Mehrere Durchgänge derselben Welt sind voneinander getrennt. Der Durchgang kann über eine einzelne Teilnahme hinaus bestehen.
+
+### Geplante Erweiterungen nach Ticket 41
 
 **Spielstand** ist der gespeicherte, wiederherstellbare Stand eines Durchgangs. Die Planung sieht dauerhaftes Speichern zunächst für Solospiele vor.
 

@@ -10,8 +10,7 @@ public class RoomHub : Hub
     private readonly WorldRuntimeCatalog _worlds;
     private WorldRuntimeCatalog.Runtime? CurrentWorld => Context.Items.TryGetValue("world", out var value) ? value as WorldRuntimeCatalog.Runtime : null;
     private IRoomSessionManager Sessions => CurrentWorld?.Sessions ?? _legacySessions;
-    private string Group(string roomId) => CurrentWorld is { } world ? WorldGroup(world.Package.Id, roomId) : roomId;
-    internal static string WorldGroup(string worldId, string roomId) => $"world:{worldId}:room:{roomId.ToLowerInvariant()}";
+    private string Group(string roomId) => CurrentWorld?.Group(roomId) ?? roomId;
     private readonly WorldPackage? _world;
 
     public RoomHub(IRoomSessionManager sessionManager, WorldRuntimeCatalog worlds, WorldPackage? world = null)
@@ -33,21 +32,54 @@ public class RoomHub : Hub
         var characterId = request.CharacterId ?? selected?.Package.DefaultCharacterId;
         if (characterId is not null && (selected is null || !selected.Package.Characters.Any(c => c.Id == characterId && !c.NpcOnly)))
             return new JoinRoomResultDto(false, "Figur nicht verfügbar. Bitte erneut auswählen.", null);
-        if (selected is not null) Context.Items["world"] = selected;
-        var result = Sessions.JoinRoom(Context.ConnectionId, request.RoomId, request.DisplayName, characterId: characterId);
+        var playMode = request.PlayMode ?? selected?.Package.PlayMode ?? "shared";
+        if (playMode is not ("solo" or "shared")
+            || (playMode == "solo" && selected?.Package.PlayMode is not ("solo" or "shared"))
+            || (playMode == "shared" && (request.RunId is not null || request.ResumeToken is not null)))
+            return new(false, "Diese Spielart ist für die Welt nicht verfügbar.", null);
+
+        string? resumeToken = null;
+        JoinResult result;
+        if (playMode == "solo")
+        {
+            var joined = _worlds.JoinSolo(selected!.Package.Id, Context.ConnectionId, request.DisplayName, characterId,
+                request.RunId, request.ResumeToken);
+            (selected, result, resumeToken) = joined;
+        }
+        else
+        {
+            result = (selected?.Sessions ?? _legacySessions).JoinRoom(Context.ConnectionId, request.RoomId,
+                request.DisplayName, characterId: characterId);
+        }
         if (!result.Success || result.Session is null || result.Snapshot is null)
         {
             return new JoinRoomResultDto(false, result.Error ?? "Could not join room.", null);
         }
 
-        await Groups.AddToGroupAsync(Context.ConnectionId, Group(request.RoomId));
-        var snapshot = Sessions.GetSnapshot(Context.ConnectionId, includeHistory: true);
-        if (snapshot is null) return new JoinRoomResultDto(false, "Session not found.", null);
+        if (selected is not null) Context.Items["world"] = selected;
+        else Context.Items.Remove("world");
 
-        // Notify other players in the room about the new participant
-        await Clients.OthersInGroup(Group(request.RoomId)).SendAsync("UserJoined", new UserJoinedDto(result.Session.ToDto(), request.RoomId));
+        var roomId = result.Session.RoomId;
+        var group = Group(roomId);
+        try
+        {
+            await Groups.AddToGroupAsync(Context.ConnectionId, group);
+            var snapshot = Sessions.GetSnapshot(Context.ConnectionId, includeHistory: true);
+            if (snapshot is null)
+            {
+                await Groups.RemoveFromGroupAsync(Context.ConnectionId, group);
+                Context.Items.Remove("world");
+                return new(false, "Session not found.", null);
+            }
 
-        return new JoinRoomResultDto(true, null, snapshot);
+            await Clients.OthersInGroup(group).SendAsync("UserJoined", new UserJoinedDto(result.Session.ToDto(), roomId));
+            return new(true, null, snapshot, selected?.RunId, resumeToken);
+        }
+        catch
+        {
+            await LeaveWorld();
+            throw;
+        }
     }
 
     public async Task<ChangeRoomResultDto> ChangeRoom(ChangeRoomRequestDto request)
@@ -138,25 +170,33 @@ public class RoomHub : Hub
 
     public async Task LeaveWorld()
     {
+        var runtime = CurrentWorld;
         var sessions = Sessions;
-        if (sessions.GetPlayer(Context.ConnectionId) is { } player)
+        try
         {
-            await player.RoomMembership.WaitAsync();
-            try
+            if (sessions.GetPlayer(Context.ConnectionId) is { } player)
             {
-                if (sessions.GetPlayer(Context.ConnectionId) == player && sessions.Leave(Context.ConnectionId) is { } left)
+                await player.RoomMembership.WaitAsync();
+                try
                 {
-                    var userLeft = new UserLeftDto(left.SessionId, left.DisplayName, left.RoomId);
-                    await Clients.Group(Group(left.RoomId)).SendAsync("UserLeft", userLeft);
-                    await Groups.RemoveFromGroupAsync(Context.ConnectionId, Group(left.RoomId));
+                    if (sessions.GetPlayer(Context.ConnectionId) == player && sessions.Leave(Context.ConnectionId) is { } left)
+                    {
+                        var group = runtime?.Group(left.RoomId) ?? left.RoomId;
+                        var userLeft = new UserLeftDto(left.SessionId, left.DisplayName, left.RoomId);
+                        await Clients.Group(group).SendAsync("UserLeft", userLeft);
+                        await Groups.RemoveFromGroupAsync(Context.ConnectionId, group);
+                    }
+                }
+                finally
+                {
+                    player.RoomMembership.Release();
                 }
             }
-            finally
-            {
-                player.RoomMembership.Release();
-            }
         }
-
-        Context.Items.Remove("world");
+        finally
+        {
+            if (runtime?.RunId is not null) _worlds.ReleaseSolo(runtime, Context.ConnectionId);
+            Context.Items.Remove("world");
+        }
     }
 }

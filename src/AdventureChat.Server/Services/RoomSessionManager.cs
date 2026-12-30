@@ -15,14 +15,17 @@ public partial class RoomSessionManager : IRoomSessionManager
     private readonly object _lock = new();
     private readonly ObjectInteractionRuntime _interactions;
     private readonly ObjectNavigation _navigation;
+    private readonly string? _soloStartRoom;
 
     private const int MaxChatHistoryPerRoom = 50;
     private const int MaxMessageLength = 200;
     private const int RateLimitMaxMessages = 5;
     private static readonly TimeSpan RateLimitWindow = TimeSpan.FromSeconds(3);
 
-    public RoomSessionManager(IRoomService roomService, IPathfindingService pathfinder, TimeProvider? clock = null)
+    public RoomSessionManager(IRoomService roomService, IPathfindingService pathfinder, TimeProvider? clock = null,
+        string? soloStartRoom = null)
     {
+        _soloStartRoom = soloStartRoom;
         _roomService = roomService;
         _pathfinder = pathfinder;
         _clock = clock ?? TimeProvider.System;

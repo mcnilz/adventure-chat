@@ -19,7 +19,7 @@ internal static class WorldContentEndpoints
             }
             catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException) { return Results.NotFound(); }
         });
-        app.MapGet("/api/worlds", () => Results.Ok(worlds.Select(w => new { w.Id, w.Name, w.ContentVersion, w.FormatVersion })));
+        app.MapGet("/api/worlds", () => Results.Ok(worlds.Select(w => new { w.Id, w.Name, w.ContentVersion, w.FormatVersion, w.PlayMode })));
         app.MapGet("/api/worlds/{id}/characters", (string id) =>
         {
             var world = worlds.Find(w => string.Equals(w.Id, id, StringComparison.OrdinalIgnoreCase));

@@ -122,9 +122,13 @@ Die Referenzwelt erzählt die Nachtregatta ohne auswendig zu lernende Verbenfolg
 
 ## Eigenständige Adventures in Weltpaketen · Planung 40–61
 
-[Der lokale Epic 40](.scratch/adventure-chat/issues/40-adventure-epic.md) enthält die vollständige Planung. Am 30.12.2026 wurden Aufteilung und Testgrenzen bestätigt. Alle Erweiterungen sind geplant. Die bisherigen Verträge gelten bis zur ausdrücklichen Freigabe und Umsetzung des jeweiligen Pakets.
+[Der lokale Epic 40](.scratch/adventure-chat/issues/40-adventure-epic.md) enthält die vollständige Planung. Am 30.12.2026 wurden Aufteilung und Testgrenzen bestätigt. Ticket 41 wurde anschließend separat zur Umsetzung freigegeben. Die übrigen Erweiterungen bleiben geplant. Die bisherigen Verträge gelten bis zur ausdrücklichen Freigabe und Umsetzung des jeweiligen Pakets.
 
 - Dafür eingerichtete Welten bieten den eigenen Solodurchgang als primären Einstieg an. Jede Aufgabe ist allein lösbar. Getrennte Gruppenpartien bleiben freiwillig. Bestehende Chatwelten behalten ihr bisheriges Verhalten.
 - Autoren können künftig Entdeckungen, raumübergreifende Bedingungen, verzweigte Gespräche, lesbare Dokumente und bedienbare Geräte in eigenen Inhalten beschreiben. Journal und persönliche Hilfen unterstützen die freie Reihenfolge.
 - Handlungsphasen, Animationen, Szenen und weltbezogener Ton begleiten den Fortschritt. Solospieler können speichern, fortsetzen und nach dem Abschluss weiter erkunden.
 - Ein eigenständiges Beispiel prüft das Zusammenspiel ohne externe Geschichte oder fest eingebaute Rätsellösung. Details, Editorumfang und offene Entscheidungen stehen bei den [Einzelpaketen](PLAN.md). Keine allgemeine Skriptsprache oder automatische Aktionsverkettung.
+
+### Freigegebener Umfang von Ticket 41
+
+Ein Paket kann Solospiele anbieten und den Einstieg voreinstellen. Die bisherige gemeinsame Partie bleibt wählbar. Jede Solopartie trennt Teilnahme, Chat, Bewegung, NPC-Aktivität, Inventar und Objektzustände. Beim Wiederbeitritt innerhalb von 30 Minuten nach Trennung gilt der Start-Spawn mit dem erhaltenen Fortschritt. Der Tab muss den zugehörigen Nachweis vorlegen. Weder eine Durchgangs-ID allein noch die Kopie eines laufenden Tabs dürfen die aktive Verbindung übernehmen. Die Zuordnung ist flüchtig. Getrennte Gruppen, Einladungen und dauerhaftes Speichern folgen in eigenen Tickets.

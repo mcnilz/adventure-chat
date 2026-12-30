@@ -49,7 +49,10 @@ export class EditorApp {
     private readonly elements: EditorElements
   ) {
     this.state = new EditorState();
-    this.format = new EditorFormat(() => this.objectPanel.update(this.format.supportsInventory()));
+    this.format = new EditorFormat(() => {
+      this.objectPanel.update(this.format.supportsInventory());
+      this.form.setUnsaved(this.hasUnsavedChanges());
+    });
     canvas.addEventListener("object-loaded", () => this.render());
     this.camera = new EditorCamera(canvas, () => this.render());
     this.editorRenderer = new EditorRenderer(this.canvas, () => this.render());
@@ -127,7 +130,7 @@ export class EditorApp {
     );
 
     window.addEventListener('beforeunload', (e) => {
-      if (this.state.isDirty()) e.preventDefault();
+      if (this.hasUnsavedChanges()) e.preventDefault();
     });
 
     this.objectPanel = new EditorObjects(this.state, () => this.syncStateAndRender(), (m) => this.setStatus(m, "error"));
@@ -198,11 +201,12 @@ export class EditorApp {
     if (!this.confirmDiscard()) return;
     const request = ++this.loadRequest;
     const version = this.state.getEditVersion();
+    const playMode = this.format.playModeChange();
     try {
       this.setStatus(`Lade Raum '${id}'...`, 'info');
       const room = await EditorApi.fetchRoom(id);
       if (request !== this.loadRequest) return;
-      if (version !== this.state.getEditVersion()) {
+      if (version !== this.state.getEditVersion() || playMode !== this.format.playModeChange()) {
         this.elements.roomSelect.value = this.loadedRoomId ?? '';
         this.setStatus('Raumwechsel abgebrochen: Der Entwurf wurde inzwischen bearbeitet.', 'info');
         return;
@@ -246,7 +250,7 @@ export class EditorApp {
     if (this.saving) return false;
     if (!this.form.validateDimensions() || !this.objectPanel.interactions.validateFields()) return false;
     this.state.updateProperties(this.form.readEdit());
-    this.form.setUnsaved(this.state.isDirty());
+    this.form.setUnsaved(this.hasUnsavedChanges());
     this.form.clearValidationErrors();
 
     const save = this.state.beginSave();
@@ -257,8 +261,8 @@ export class EditorApp {
     this.format.setSaving(true);
 
     try {
-      const result = await EditorApi.saveRoom(room, this.format.upgradeFrom(), this.format.targetVersion());
-      if (result.success && result.formatVersion !== undefined) this.format.showVersion(result.formatVersion);
+      const result = await EditorApi.saveRoom(room, this.format.upgradeFrom(), this.format.targetVersion(), this.format.playModeChange());
+      if (result.success && result.formatVersion !== undefined) this.format.showSettings(result.formatVersion, result.playMode ?? null);
       if (!this.state.isCurrentDraft(save)) return result.success;
       if (!result.success) {
         const errors = result.errors.length > 0 ? result.errors : ['Speichern fehlgeschlagen.'];
@@ -270,7 +274,7 @@ export class EditorApp {
 
       this.state.completeSave(save);
       this.loadedRoomId = room.id;
-      this.form.setUnsaved(this.state.isDirty());
+      this.form.setUnsaved(this.hasUnsavedChanges());
       this.form.clearValidationErrors();
       await this.loadRoomList(room.id);
       if (!this.state.isCurrentDraft(save)) return true;
@@ -278,7 +282,7 @@ export class EditorApp {
       await this.exitDialog.refreshRooms();
       await this.refreshObjectReferences();
       if (!this.state.isCurrentDraft(save)) return true;
-      const remaining = this.state.isDirty() ? ' Weitere Änderungen sind noch ungespeichert.' : '';
+      const remaining = this.hasUnsavedChanges() ? ' Weitere Änderungen sind noch ungespeichert.' : '';
       this.setStatus(`Raum '${room.name}' (${room.id}) erfolgreich atomar gespeichert!${remaining}`, 'success');
       return true;
     } catch (err) {
@@ -294,7 +298,7 @@ export class EditorApp {
   public async validateRoom(): Promise<boolean> {
     if (!this.form.validateDimensions() || !this.objectPanel.interactions.validateFields()) return false;
     this.state.updateProperties(this.form.readEdit());
-    this.form.setUnsaved(this.state.isDirty());
+    this.form.setUnsaved(this.hasUnsavedChanges());
     this.form.clearValidationErrors();
 
     const room = this.state.getRoom();
@@ -415,21 +419,25 @@ export class EditorApp {
   }
 
   private confirmDiscard(): boolean {
-    if (!this.state.isDirty() || window.confirm('Ungespeicherte Änderungen verwerfen?')) return true;
+    if (!this.hasUnsavedChanges() || window.confirm('Ungespeicherte Änderungen verwerfen?')) return true;
     this.elements.roomSelect.value = this.loadedRoomId ?? '';
     return false;
+  }
+
+  private hasUnsavedChanges(): boolean {
+    return this.state.isDirty() || this.format.playModeChange() !== undefined;
   }
 
   private syncStateAndRender(): void {
     const room = this.state.getRoom();
     this.inspector.update(room, this.state.getSelection());
-    this.form.setUnsaved(this.state.isDirty());
+    this.form.setUnsaved(this.hasUnsavedChanges());
     this.render();
   }
 
   private syncAllViews(): void {
     const room = this.state.getRoom();
-    this.form.updateFromRoom(room, this.state.isDirty());
+    this.form.updateFromRoom(room, this.hasUnsavedChanges());
     this.editorRenderer.setBackground(EditorApi.backgroundUrl(room.background));
     this.inspector.update(room, this.state.getSelection());
   }

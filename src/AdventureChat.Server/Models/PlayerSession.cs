@@ -149,13 +149,18 @@ public record JoinRoomRequestDto(
     string RoomId,
     string DisplayName,
     string? WorldId = null,
-    string? CharacterId = null
+    string? CharacterId = null,
+    string? PlayMode = null,
+    string? RunId = null,
+    string? ResumeToken = null
 );
 
 public record JoinRoomResultDto(
     bool Success,
     string? Error,
-    RoomSnapshotDto? Snapshot
+    RoomSnapshotDto? Snapshot,
+    string? RunId = null,
+    string? ResumeToken = null
 );
 
 public record ChangeRoomRequestDto(string ExitId);

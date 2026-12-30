@@ -178,6 +178,7 @@ public static class AppFactory
             {
                 enabled = editorService.IsEditorEnabled,
                 schemaUrl = "/schemas/room.schema.json",
+                playMode = editorService.PlayMode,
                 formatVersion = editorService.FormatVersion,
                 token = antiforgery.GetAndStoreTokens(context).RequestToken
             });
@@ -328,9 +329,10 @@ public static class AppFactory
                 var runtime = catalog.Find(string.IsNullOrEmpty(selectedId) ? world?.Id ?? "" : selectedId);
                 var upgradeFrom = context.Request.Query["upgradeFrom"].FirstOrDefault();
                 var targetFormat = context.Request.Query["targetFormat"].FirstOrDefault();
+                var playMode = context.Request.Query.TryGetValue("playMode", out var requestedMode) ? requestedMode.ToString() : null;
                 var result = runtime is null
-                    ? editorService.SaveRoom(dto, upgradeFrom, targetFormat)
-                    : runtime.Sessions.SaveRoomAndReset(() => editorService.SaveRoom(dto, upgradeFrom, targetFormat));
+                    ? editorService.SaveRoom(dto, upgradeFrom, targetFormat, playMode)
+                    : runtime.Sessions.SaveRoomAndReset(() => editorService.SaveRoom(dto, upgradeFrom, targetFormat, playMode));
                 if (!result.Success)
                 {
                     return Results.BadRequest(new
@@ -341,13 +343,19 @@ public static class AppFactory
                 }
 
                 if (runtime is not null && Version.Parse(runtime.Package.FormatVersion) >= new Version(1, 6, 0))
+                {
+                    var disconnected = catalog.ResetSolo(runtime.Package.Id);
+                    if (disconnected.Count > 0)
+                        await hub.Clients.Clients(disconnected).SendAsync("WorldReset");
                     foreach (var room in runtime.Rooms.GetAllRooms())
-                        await hub.Clients.Group($"world:{runtime.Package.Id}:room:{room.Id.ToLowerInvariant()}").SendAsync("WorldReset");
+                        await hub.Clients.Group(runtime.Group(room.Id)).SendAsync("WorldReset");
+                }
 
                 return Results.Ok(new
                 {
                     success = true,
                     roomId = result.RoomId,
+                    playMode = editorService.PlayMode,
                     formatVersion = editorService.FormatVersion
                 });
             }

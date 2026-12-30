@@ -128,3 +128,9 @@ Bei einer Übergabe benennt die Aktion eine feststehende Figur im Raum. Der Serv
 Die Rechtecke für Bilddetails liefern Texte für Spiel und Vorschau. Die Antwort entsteht lokal. Es gibt dafür weder eine Objektaktion noch einen Eintrag in der Raumrevision.
 
 Spiel und Editorvorschau lösen mit [targetsAt](src/AdventureChat.Client/src/input/interaction-hit.ts) aus einem sichtbaren Objektpixel, der Figurentiefe, den aktuellen Ausgängen und den Bilddetails die Ziele für ein Verb auf. Die Vorschau gibt ihre eigenen offenen Ausgänge mit. Das Spiel prüft Haupt- und Rechtsklick mit demselben Treffer je Mausposition. Das erhält bei beweglichen Objekten die Reihenfolge im Bild. Die Gesprächsfigur mit dem vordersten Fußpunkt lässt sich in einem Durchlauf bestimmen.
+
+## Solodurchgänge ab Weltformat 1.18.0
+
+Jeder Solodurchgang erhält eine eigene Sitzungsverwaltung und einen festen Satz der zu Beginn gültigen Raumdefinitionen. Beim Speichern ersetzt der Editor Definitionen, ohne sie im laufenden Durchgang auszutauschen. Aktionen dürfen im Solospiel den Start-Spawn auch aus einem anderen Raum heraus nicht überdecken. Die SignalR-Zuordnung für direkte Nachrichten, Raumwechsel und zeitversetzte NPC- und Objektmeldungen bezieht den Durchgang ein. Der gemeinsame Einstieg nutzt unverändert die gemeinsame Laufzeit der Welt.
+
+Der Server ordnet den Durchgang einer aktiven Verbindung zu. Nach Trennung benötigt ein neuer Beitritt zur selben Welt die Kennung und einen unabhängigen zufälligen Nachweis aus dem Sitzungsspeicher des Tabs. Ein zweiter aktiver Beitritt wird abgewiesen. Der Server verwirft getrennte Durchgänge nach 30 Minuten. Eine erfolgreiche Raumänderung im Editor verwirft die Solodurchgänge dieser Welt und meldet den Neustart. Vorschau und fehlgeschlagene Speicherungen ändern den Spielstand nicht.

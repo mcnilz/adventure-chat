@@ -35,7 +35,8 @@ async function initialize(): Promise<void> {
   const [major = 0, minor = 0] = (format ?? '').split('.').map(Number);
   const legacyFallback = major < 1 || (major === 1 && minor < 17);
   container.classList.toggle('has-inventory', !legacyFallback);
-  const game = new AdventureGame(canvas, undefined, participant?.name, worldId, participant?.characterId, catalog, legacyFallback);
+  const game = new AdventureGame(canvas, undefined, participant?.name, worldId, participant?.characterId, catalog, legacyFallback,
+    selection?.playMode, selection?.runCredentials);
   const score = referenceAudio(worlds.find(world => world.id === worldId));
   const audio = score && new GameAudio(score);
   game.onStopped = () => audio?.dispose();

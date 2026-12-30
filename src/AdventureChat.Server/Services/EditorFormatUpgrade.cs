@@ -1,4 +1,5 @@
 using AdventureChat.Server.Models;
+using YamlDotNet.Core.Events;
 using YamlDotNet.RepresentationModel;
 
 namespace AdventureChat.Server.Services;
@@ -15,22 +16,24 @@ internal static class EditorFormatUpgrade
     public const string NpcReactionTarget = "1.15.0";
     public const string SpeechAnimationTarget = "1.16.0";
     public const string InventoryTarget = "1.17.0";
+    public const string PlayModeTarget = "1.18.0";
 
     public static bool CanUpgrade(string source, string target) =>
         target is Target or TransitionTarget or ActorAnimationTarget or NpcTarget or DialogueConditionsTarget or NpcWaypointsTarget
-            or NpcTourTarget or NpcReactionTarget or SpeechAnimationTarget or InventoryTarget
+            or NpcTourTarget or NpcReactionTarget or SpeechAnimationTarget or InventoryTarget or PlayModeTarget
         && Version.Parse(source) < Version.Parse(target);
 
     public static void Save(WorldPackage world, string sourceVersion, string targetVersion, string roomFile, RoomYamlDto room,
-        IReadOnlyList<RoomYamlDto> existing, IReadOnlyList<RoomYamlDto> candidates)
+        IReadOnlyList<RoomYamlDto> existing, IReadOnlyList<RoomYamlDto> candidates, string? playMode)
     {
-        if (world.FormatVersion != sourceVersion || !CanUpgrade(sourceVersion, targetVersion))
+        if (world.FormatVersion != sourceVersion)
             throw new InvalidOperationException("Das Weltformat hat sich geändert. Bitte den Editor neu laden.");
 
         var manifest = WorldPackage.SafePath(world.Root, "world.yaml", true);
         var original = WorldPackage.ReadYaml(manifest);
-        var targetManifest = ChangeVersion(original, targetVersion);
-        _ = WorldPackage.ReadManifest(world.Root, manifest, targetManifest);
+        var targetManifest = sourceVersion == targetVersion ? original : ChangeVersion(original, targetVersion);
+        if (playMode is not null) targetManifest = ChangePlayMode(targetManifest, playMode);
+        var updatedWorld = WorldPackage.ReadManifest(world.Root, manifest, targetManifest);
         var schema = WorldPackage.FindSchema("room.schema.json", targetVersion);
         var serializer = new RoomYamlSerializer(schema, Path.GetDirectoryName(roomFile));
         var validator = new RoomValidator(schema);
@@ -62,6 +65,7 @@ internal static class EditorFormatUpgrade
                 throw;
             }
             world.AdoptFormat(targetVersion);
+            world.PlayMode = updatedWorld.PlayMode;
             DeleteQuietly(backup);
         }
         finally
@@ -77,9 +81,56 @@ internal static class EditorFormatUpgrade
         yaml.Load(new StringReader(original));
         var mapping = (YamlMappingNode)yaml.Documents.Single().RootNode;
         var node = mapping.Children[new YamlScalarNode("formatVersion")];
+        return ReplaceValue(original, node, targetVersion);
+    }
+
+    private static string ReplaceValue(string original, YamlNode node, string value)
+    {
         var before = checked((int)node.Start.Index);
         var after = checked((int)node.End.Index);
-        return original[..before] + targetVersion + original[after..];
+        // Keep quoted flow values quoted, including compact mappings with no spaces.
+        if (original[before] == '"') value = $"\"{value}\"";
+        if (original[after - 1] == '\n') value += original.Contains("\r\n") ? "\r\n" : "\n";
+        return original[..before] + value + original[after..];
+    }
+
+    private static string ChangePlayMode(string original, string playMode)
+    {
+        var yaml = new YamlStream();
+        yaml.Load(new StringReader(original));
+        var mapping = (YamlMappingNode)yaml.Documents.Single().RootNode;
+        var keys = mapping.Children.Keys.ToList();
+        var index = keys.IndexOf(new YamlScalarNode("playMode"));
+        if (index < 0)
+        {
+            if (playMode.Length == 0) return original;
+            var first = checked((int)keys[0].Start.Index);
+            if (mapping.Style == MappingStyle.Flow)
+                return original.Insert(first, $"playMode: {playMode}, ");
+            var indent = original[(original.LastIndexOf('\n', first) + 1)..first];
+            var newline = original.Contains("\r\n") ? "\r\n" : "\n";
+            return original.Insert(first, $"playMode: {playMode}{newline}{indent}");
+        }
+
+        var key = keys[index];
+        var value = mapping.Children[key];
+        if (playMode.Length > 0) return ReplaceValue(original, value, playMode);
+
+        var start = checked((int)key.Start.Index);
+        var end = checked((int)value.End.Index);
+        // Remove only the entry and one delimiter so comments on other keys survive.
+        if (mapping.Style == MappingStyle.Flow)
+        {
+            var following = index + 1 < keys.Count;
+            var left = following ? end : checked((int)mapping.Children[keys[index - 1]].End.Index);
+            var right = following ? checked((int)keys[index + 1].Start.Index) : start;
+            var separator = original.IndexOf(',', left, right - left);
+            if (separator < 0) throw new InvalidOperationException("Trennzeichen im Weltmanifest fehlt.");
+            return following
+                ? original.Remove(separator, 1).Remove(start, end - start)
+                : original.Remove(start, end - start).Remove(separator, 1);
+        }
+        return original.Remove(start, end - start);
     }
 
     private static void RequireValid(ValidationResult result)

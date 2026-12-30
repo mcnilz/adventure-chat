@@ -314,9 +314,14 @@ export interface JoinRoomRequestDto {
   readonly displayName: string;
   readonly worldId?: string | null;
   readonly characterId?: string | null;
+  readonly playMode?: 'solo' | 'shared' | null;
+  readonly runId?: string | null;
+  readonly resumeToken?: string | null;
 }
 
 export interface JoinRoomResultDto {
+  readonly runId?: string | null;
+  readonly resumeToken?: string | null;
   readonly success: boolean;
   readonly error: string | null;
   readonly snapshot: RoomSnapshotDto | null;

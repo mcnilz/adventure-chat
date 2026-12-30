@@ -1,5 +1,5 @@
 # Umsetzungsplan
-Stand vom 30.12.2026. Tickets 01–39 sind abgenommen. Epic 40 und die Tickets 41–61 stehen auf draft. Aufteilung und Testgrenzen sind bestätigt. Eine Umsetzungsfreigabe steht aus.
+Stand vom 30.12.2026. Tickets 01–39 sind abgenommen. Ticket 41 wartet auf menschliche Abnahme. Epic 40 und die Tickets 42–61 bleiben auf draft. Aufteilung und Testgrenzen der Adventure-Planung sind bestätigt.
 
 | Ticket | Vorführbares Ergebnis | Blocked by |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Stand vom 30.12.2026. Tickets 01–39 sind abgenommen. Epic 40 und die Tickets 4
 | [38 (done)](.scratch/adventure-chat/issues/38-reference-walkable-areas.md) | Erreichbare Gehflächen und Randausgänge | keine |
 | [39 (done)](.scratch/adventure-chat/issues/39-chipcadence.md) | Adaptive Musik und Geräusche | keine |
 | [40 (draft)](.scratch/adventure-chat/issues/40-adventure-epic.md) | Epic für eigenständige Adventures in Weltpaketen | Abschluss nach 41–61 |
-| [41 (draft)](.scratch/adventure-chat/issues/41-solo.md) | Eigenen Solodurchgang starten | keine |
+| [41 (ready-for-human)](.scratch/adventure-chat/issues/41-solo.md) | Eigenen Solodurchgang starten | keine |
 | [42 (draft)](.scratch/adventure-chat/issues/42-groups.md) | Eine neue gemeinsame Partie beginnen | 41 |
 | [43 (draft)](.scratch/adventure-chat/issues/43-discoveries.md) | Entdeckungen beim Untersuchen festhalten | keine |
 | [44 (draft)](.scratch/adventure-chat/issues/44-conditions.md) | Aktionen mit mehreren Voraussetzungen ausführen | 43 |
@@ -86,7 +86,11 @@ Beispiele möglichst in vorhandene Räume und Stationen integrieren. Ein zusätz
 
 [Ticket 40](.scratch/adventure-chat/issues/40-adventure-epic.md) bündelt die User Stories, die gemeinsamen Abnahmekriterien und die direkten Abhängigkeiten. Die [Testgrenzen](TESTING.md#epic-40-und-tickets-4161) sind für die Planung bestätigt. Alle Funktionspakete schließen ihre Vorführung und die jeweils betroffenen Autorenfunktionen ein.
 
-Ohne offene Blocker sind 41, 43, 45, 47, 54 und 56. Zuerst [41 – eigener Solodurchgang](.scratch/adventure-chat/issues/41-solo.md) zur Umsetzung vorschlagen. Vor Beginn die offene Zuordnung bei Wiedereinstieg, Lebensdauer und mehreren Tabs klären. Der Abschluss des Epics erfordert die separate Abnahme aller Pakete einschließlich des unabhängigen Beispielabenteuers.
+Ticket 41 eröffnet die Umsetzung. Die Tickets 43, 45, 47, 54 und 56 haben keine offenen Blocker und erfordern jeweils eine eigene Paketfreigabe. Der Abschluss des Epics erfordert die separate Abnahme aller Pakete einschließlich des unabhängigen Beispielabenteuers.
+
+## Kleine Optimierung zum Abschluss
+
+[41b – Referenzwelt für die Türschwellenprüfungen einmal laden](.scratch/adventure-chat/issues/41b-reference-threshold-tests.md) steht auf draft. Das separate Paket bleibt außerhalb der Abhängigkeiten von Epic 40. Alle fünf Koordinatenfälle sollen einzeln erhalten bleiben.
 
 ## Meilensteine
 M1 nach 02: Bewegung und Geometrie funktionieren an einem Beispiel.

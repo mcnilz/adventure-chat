@@ -95,6 +95,12 @@ dotnet run --project src\AdventureChat.Server -- --World:Root C:\AdventureWorld 
 
 `world.yaml` bestimmt Welt-ID, Namen, Format- und Inhaltsversion sowie Start-Raum und Start-Spawn. `rooms/*.yaml` enthält das ausdrücklich zugeordnete Legacy-Raumformat `version: 1`; Bilder liegen unter `assets/images`. Der Server prüft alle Dateien beim Start und bricht bei Fehlern ab. Im Spiel erfolgt der Eintritt stets am festgelegten Startpunkt, auch nach Neustart oder Reconnect. Der Editor ist nur im lokalen Autorenmodus verfügbar und speichert im Weltordner. Laufender Spielzustand bleibt flüchtig.
 
+**Solospiel ab Weltformat 1.18.0.** Im lokalen Editor das Weltformat 1.18.0 auswählen, unter **Spieleinstieg** die Vorgabe **Solo vorauswählen** oder **Gemeinsam vorauswählen** setzen und den Raum speichern. Anschließend die Weltwahl neu laden. **Nur gemeinsam (Standard)** lässt die Spielartenauswahl entfallen.
+
+Im Solospiel gehört der Fortschritt zum jeweiligen Durchgang. Im selben Tab nach dem Neuladen die Welt, **Solo** und **Spiel fortsetzen** wählen. Bei automatischer Wiederverbindung erfolgt diese Zuordnung direkt. Beide Wege führen am Start-Spawn mit dem bisherigen Fortschritt weiter. Ein duplizierter Tab kann eine aktive Partie nicht übernehmen. Dort **Neues Spiel** wählen. Ein neuer Solostart ersetzt die bisherige Wiederaufnahmemöglichkeit des Tabs für diese Welt.
+
+Der Server hält eine getrennte Partie höchstens 30 Minuten ab Verbindungsende. Der Tab benötigt seinen lokalen Wiederaufnahmenachweis. Ein Serverneustart oder erfolgreiches Speichern eines Raums der betroffenen Welt beendet die flüchtige Partie. Die Editorvorschau bleibt getrennt.
+
 Alternativ lassen sich mehrere Pfade als `--World:Roots:0 <Pfad> --World:Roots:1 <Pfad>` konfigurieren. Alle werden geprüft, doppelte Welt-IDs abgewiesen. `World:Root` steht, falls zusätzlich angegeben, an erster Stelle. Ohne Weltkonfiguration startet die Referenzwelt; mit ausdrücklich gesetztem `Content:Root` bleibt der bisherige lokale Betrieb mit URL-Raumwahl erhalten.
 
 ### In der Taverne starten

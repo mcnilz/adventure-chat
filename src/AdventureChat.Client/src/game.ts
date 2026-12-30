@@ -1,3 +1,4 @@
+import { forgetRun, rememberRun, type RunCredentials } from './state/solo-run.js';
 import { npcActorId } from './state/npc-cast.js';
 import { DEFAULT_ROOM } from './constants.js';
 import type { InputHandler } from './input/input-handler.js';
@@ -65,7 +66,9 @@ export class AdventureGame implements InteractionEvents {
     private readonly worldId?: string,
     private readonly characterId?: string,
     characterCatalog?: CharacterCatalog,
-    legacyActionFallback = true
+    legacyActionFallback = true,
+    private readonly playMode?: 'solo' | 'shared',
+    private runCredentials?: RunCredentials
   ) {
     this.state = new RoomState(initialRoom, playerName, characterCatalog);
     this.renderer = new RoomRenderer(canvas, this.state.room);
@@ -102,7 +105,10 @@ export class AdventureGame implements InteractionEvents {
         if (this.room.id !== roomId) return;
         this.interactions.objectFeedback(message);
       },
-      onWorldReset: () => this.onWorldUnavailable?.('Die Welt wurde geändert und neu gestartet. Bitte erneut beitreten.'),
+      onWorldReset: () => {
+        if (this.worldId) forgetRun(this.worldId);
+        this.onWorldUnavailable?.('Die Welt wurde geändert und neu gestartet. Bitte erneut beitreten.');
+      },
       onConnectionStatusChanged: (status) => {
         if (status !== 'connected') {
           if (this.tour.changingRoom) this.pendingEvents.length = 0;
@@ -216,9 +222,20 @@ export class AdventureGame implements InteractionEvents {
       if (!response.ok) throw new Error('Weltstart konnte nicht geladen werden.');
       const start = await response.json() as { roomId: string; external: boolean };
       const roomId = this.worldId || start.external ? start.roomId : this.state.room.id;
-      const result = await this.networkClient.joinRoom(roomId, this.state.playerName, this.worldId, this.characterId);
+      const request = {
+        roomId, displayName: this.state.playerName,
+        worldId: this.worldId ?? null, characterId: this.characterId ?? null,
+        playMode: this.playMode ?? null, ...this.runCredentials
+      };
+      let result = await this.networkClient.joinRoom(request);
+      // A reload can briefly overlap the old connection's disconnect processing.
+      if (!result.success && this.runCredentials) {
+        await new Promise(resolve => setTimeout(resolve, 750));
+        result = await this.networkClient.joinRoom(request);
+      }
       if (!result.success) throw new Error(result.error ?? 'Weltbeitritt fehlgeschlagen.');
-      if (result.success && result.snapshot) {
+      if (this.playMode === 'solo' && this.worldId) this.runCredentials = rememberRun(this.worldId, result);
+      if (result.snapshot) {
         this.applyRoomSnapshot(result.snapshot);
         this.state.chatMessages.length = 0;
         if (result.snapshot.recentMessages) {

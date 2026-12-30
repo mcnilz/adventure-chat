@@ -102,6 +102,12 @@ public sealed class RoomService : IRoomService
     private readonly Dictionary<string, RoomDefinition> _rooms = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _lock = new();
 
+    // Editor saves replace whole definitions. Keep each run on a consistent set until reset.
+    internal RoomService(IReadOnlyList<RoomDefinition> definitions)
+    {
+        foreach (var room in definitions) _rooms.Add(room.Id, room);
+    }
+
     public RoomService(IContentPathProvider? pathProvider = null, IRoomYamlSerializer? yamlSerializer = null, IRoomValidator? validator = null, WorldPackage? world = null)
     {
         _pathProvider = pathProvider;
