@@ -8,6 +8,7 @@
 
 ## Acceptance criteria
 
+- [ ] Beschriftete Bereiche sind per Klick, Touch, Tab und Eingabetaste sowie über eine gleichwertige Bildbeschreibung erreichbar. Nach einer falschen Auswahl bleibt das Bild offen. Zurück und erneutes Öffnen funktionieren auch nach einem Fehlversuch.
 - [ ] Auf einem Wandteppich können drei große Regionen untersucht werden. Nur die übereinstimmende Webmarke führt zur vorgesehenen Entdeckung.
 - [ ] Ein Fehlversuch gibt einen passenden Kommentar. Zoom und Größenänderungen verschieben die Trefferflächen nicht. Andere dürfen unabhängig weiterlesen.
 - [ ] Eine zweite Welt kann die Funktion mit eigenen Inhalten ohne Änderung am Anwendungscode nutzen. Autoren können das Beispiel im Editor prüfen, speichern, erneut öffnen und getrennt vom laufenden Spiel ausprobieren.

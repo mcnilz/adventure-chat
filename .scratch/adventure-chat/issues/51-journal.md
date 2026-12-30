@@ -8,6 +8,7 @@
 
 ## Acceptance criteria
 
+- [ ] Der Beleg einer abgegebenen Urkunde bleibt lesbar. Einträge unterscheiden den gemeinsamen Fund von der späteren Vorlage bei einer Figur. Bei eingebauten oder abgelegten Gegenständen stimmt der angezeigte Ort mit dem Inventar überein, sofern [49](49-devices.md) verfügbar ist. Gemeinsame Prüfung in [61](61-sample.md).
 - [ ] Zwei unabhängig begonnene Aufgaben zeigen den jeweiligen nächsten Hinweis. Eine früh gelöste Aufgabe wird beim späteren Finden des Einstiegs nicht erneut geöffnet.
 - [ ] Spätere Teilnehmer sehen den gesamten gemeinsamen Fundstand ohne fremde Leseposition. Ein Beleg kann beim Bedienen eines Geräts als Referenz sichtbar bleiben, sofern eine Geräteansicht verfügbar ist.
 - [ ] Eine zweite Welt kann die Funktion mit eigenen Inhalten ohne Änderung am Anwendungscode nutzen. Autoren können das Beispiel im Editor prüfen, speichern, erneut öffnen und getrennt vom laufenden Spiel ausprobieren.

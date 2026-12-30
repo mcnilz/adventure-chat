@@ -99,6 +99,8 @@ Bei jedem Formatpaket unveränderte ältere Schemas/Teilschemas und Referenzfixt
 
 ## Epic 40 und Tickets 41–61
 
+Für die ergänzenden Entwürfe [62](.scratch/adventure-chat/issues/62-timed-actions.md) und [63](.scratch/adventure-chat/issues/63-frame-playback.md) sind dieselben öffentlichen Prüfwege vorgesehen. Die neuen Fälle stehen zur Abstimmung in den Tickets. [61](.scratch/adventure-chat/issues/61-sample.md) verbindet beide mit dem Fortsetzen und dem Abschluss in einer Gruppe.
+
 Am 30.12.2026 hat der Benutzer die öffentlichen Testgrenzen der [Adventure-Planung](.scratch/adventure-chat/issues/40-adventure-epic.md) bestätigt. Die konkreten Fälle stehen in jedem Ticket. Die Bestätigung gilt für die Testplanung. Ausführung und Abnahme folgen je Paket.
 
 | Grenze | Zu beobachtendes Verhalten |

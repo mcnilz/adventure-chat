@@ -1,5 +1,5 @@
 # Umsetzungsplan
-Stand vom 30.12.2026. Tickets 01–39, 41 und 41b sind abgenommen. Epic 40 und die Tickets 42–61 bleiben auf draft. Aufteilung und Testgrenzen der Adventure-Planung sind bestätigt.
+Stand vom 30.12.2026. Maßgeblich für laufende Arbeiten ist der Status im jeweiligen Ticket. Die ursprüngliche Aufteilung und die Testgrenzen für 41–61 sind bestätigt. Die Ergänzungen und die neuen Tickets 62 und 63 sind Planungsentwürfe.
 
 | Ticket | Vorführbares Ergebnis | Blocked by |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Stand vom 30.12.2026. Tickets 01–39, 41 und 41b sind abgenommen. Epic 40 und d
 | [37 (done)](.scratch/adventure-chat/issues/37-typescript-7-1.md) | TypeScript 7.1.2 für den Client | keine |
 | [38 (done)](.scratch/adventure-chat/issues/38-reference-walkable-areas.md) | Erreichbare Gehflächen und Randausgänge | keine |
 | [39 (done)](.scratch/adventure-chat/issues/39-chipcadence.md) | Adaptive Musik und Geräusche | keine |
-| [40 (draft)](.scratch/adventure-chat/issues/40-adventure-epic.md) | Epic für eigenständige Adventures in Weltpaketen | Abschluss nach 41–61 |
+| [40 (draft)](.scratch/adventure-chat/issues/40-adventure-epic.md) | Epic für eigenständige Adventures in Weltpaketen | Abschluss nach 41–63 |
 | [41 (done)](.scratch/adventure-chat/issues/41-solo.md) | Eigenen Solodurchgang starten | keine |
 | [42 (ready-for-human)](.scratch/adventure-chat/issues/42-groups.md) | Eine neue gemeinsame Partie beginnen | 41 |
 | [43 (done)](.scratch/adventure-chat/issues/43-discoveries.md) | Entdeckungen beim Untersuchen festhalten | keine |
@@ -50,7 +50,7 @@ Stand vom 30.12.2026. Tickets 01–39, 41 und 41b sind abgenommen. Epic 40 und d
 | [45 (ready-for-human)](.scratch/adventure-chat/issues/45-documents.md) | Dokumente lesen und wieder öffnen | keine |
 | [46 (draft)](.scratch/adventure-chat/issues/46-image-details.md) | Bildbereiche vergleichen und untersuchen | 45, 43 |
 | [47 (draft)](.scratch/adventure-chat/issues/47-dialogue.md) | Mehrstufige Gespräche führen | keine |
-| [48 (draft)](.scratch/adventure-chat/issues/48-dialogue-actions.md) | Mit einer Gesprächsentscheidung die Welt verändern | 44, 47 |
+| [48 (draft)](.scratch/adventure-chat/issues/48-dialogue-actions.md) | Mit einer Gesprächsentscheidung die Welt verändern | 44, 46, 47 |
 | [49 (draft)](.scratch/adventure-chat/issues/49-devices.md) | Geräte in einer Nahansicht bedienen | 45 |
 | [50 (draft)](.scratch/adventure-chat/issues/50-controls.md) | Schalter kombinieren und Anzeigen ablesen | 44, 49 |
 | [51 (draft)](.scratch/adventure-chat/issues/51-journal.md) | Spuren und Belege im Journal nachlesen | 43, 45 |
@@ -60,10 +60,12 @@ Stand vom 30.12.2026. Tickets 01–39, 41 und 41b sind abgenommen. Epic 40 und d
 | [55 (draft)](.scratch/adventure-chat/issues/55-scenes.md) | Eine Szene am Einstieg und nach einem Fund ansehen | 43, 54 |
 | [56 (draft)](.scratch/adventure-chat/issues/56-audio.md) | Eigene Musik und Geräusche im Weltpaket verwenden | keine |
 | [57 (draft)](.scratch/adventure-chat/issues/57-scene-audio.md) | Ton mit Szenen und Phasen wechseln | 53, 55, 56 |
-| [58 (draft)](.scratch/adventure-chat/issues/58-finish.md) | Ein Abenteuer beenden und die Welt weiter besuchen | 41, 44, 55 |
+| [58 (draft)](.scratch/adventure-chat/issues/58-finish.md) | Ein Abenteuer beenden und die Welt weiter besuchen | 41, 44, 53, 55 |
 | [59 (draft)](.scratch/adventure-chat/issues/59-continue.md) | Ein Solospiel speichern und fortsetzen | 41 |
-| [60 (draft)](.scratch/adventure-chat/issues/60-resume-story.md) | Eine Geschichte nach einer Pause korrekt fortsetzen | 52, 53, 58, 59 |
-| [61 (draft)](.scratch/adventure-chat/issues/61-sample.md) | Ein kurzes eigenständiges Beispielabenteuer durchspielen | 42, 46, 48, 50, 57, 60 |
+| [60 (draft)](.scratch/adventure-chat/issues/60-resume-story.md) | Eine Geschichte nach einer Pause korrekt fortsetzen | 48, 52, 53, 58, 59, 62, 63 |
+| [61 (draft)](.scratch/adventure-chat/issues/61-sample.md) | Ein kurzes eigenständiges Beispielabenteuer durchspielen | 42, 46, 48, 50, 57, 60, 62, 63 |
+| [62 (draft)](.scratch/adventure-chat/issues/62-timed-actions.md) | Geräteaktionen für das nächste Zeitfenster vormerken | 50 |
+| [63 (draft)](.scratch/adventure-chat/issues/63-frame-playback.md) | Aufnahmen abspielen und Einzelbilder untersuchen | 46, 49, 51 |
 
 Tickets 14–16 wurden am 04.11.2026 auf Benutzerauftrag als draft angelegt. Nur Planung beauftragt; andere Agenten übernehmen die spätere Umsetzung nach Bestätigung von Umfang und Testgrenzen. Verbindliche Reihenfolge laut anschließendem Benutzerauftrag: 14 → 15 → 16 → 13. Keine automatische Parallelbeauftragung. Formatversionen fortlaufend anhand des tatsächlichen Stands wählen; Ticket 13 ergänzt seine Demo-Anforderungen erst nach der neuen Referenzwelt.
 

@@ -1,5 +1,5 @@
 # Aktueller Stand
-Revision 119 · 30.12.2026.
+Revision 120 · 30.12.2026.
 
 ## Vorhanden
 - [x] Gespräch in Spezifikation, Architektur, Autorenformat und Tickets überführt.
@@ -32,6 +32,8 @@ Revision 119 · 30.12.2026.
 - [ ] Git-Repository und endgültiger Projektname festgelegt.
 
 ## Aktive Tickets
+
+- **[Epic 40](.scratch/adventure-chat/issues/40-adventure-epic.md) · Planung ergänzt.** [62 Zeitfenster](.scratch/adventure-chat/issues/62-timed-actions.md) und [63 Einzelbilder](.scratch/adventure-chat/issues/63-frame-playback.md) sind draft. Die gemeinsame Probe in [61](.scratch/adventure-chat/issues/61-sample.md) umfasst Bildbeweise, Figurenwissen, Geräte, Wiederaufnahme und das Gruppenfinale. Keine neue Implementierungsfreigabe.
 
 - **[Ticket 42](.scratch/adventure-chat/issues/42-groups.md) ready-for-human.** Gruppenpartien per Einladung ab Format 1.22.0 mit Sol und Terra. [Knuts Hafencrew](http://127.0.0.1:54242/) und [Editor](http://127.0.0.1:54242/editor.html?worldId=crew) aus `.scratch/adventure-chat/evidence/42/abnahme/`, Start-PID 44416, separate Kopie von `worlds/crew`. Typprüfung, Build und vollständiger Release-Lauf mit 345 Serverfällen und 227 Browser- und SignalR-Fällen bestanden.
 

@@ -2,7 +2,7 @@
 
 **What to build:** Autoren gestalten ein vollständiges Adventure aus eigenen Inhalten. Spieler können es allein starten, unterbrechen, lösen und danach weiter erkunden. Gemeinsames Spielen bleibt freiwillig.
 
-**Blocked by:** Keine für den Spezifikationsentwurf. Abschluss nach Abnahme der Pakete 41–61.
+**Blocked by:** Keine für den Spezifikationsentwurf. Abschluss nach Abnahme der Pakete 41–63.
 
 **Status:** draft
 
@@ -37,6 +37,9 @@ Ein dafür eingerichtetes Paket bietet als ersten Weg ein eigenes Solospiel an. 
 19. Als Spieler möchte ich nach einem Serverneustart fortsetzen, damit ich keine gelösten Aufgaben wiederholen muss. ([59](59-continue.md))
 20. Als Spielerin möchte ich nach einer Pause die richtige Fassung der Geschichte vorfinden, damit meine Entscheidungen erhalten bleiben. ([60](60-resume-story.md))
 21. Als Autor möchte ich ein vollständiges Beispiel ausprobieren, damit ich die Mechaniken in einer eigenen Geschichte einsetzen kann. ([61](61-sample.md))
+
+22. Als Spieler möchte ich eine Einstellung vormerken, damit das Gerät selbst den passenden Zeitpunkt trifft. ([62](62-timed-actions.md))
+23. Als Spielerin möchte ich eine Aufnahme bildweise prüfen und meine Beobachtung für die Gruppe sichern. ([63](63-frame-playback.md))
 
 ## Implementation Decisions
 
@@ -79,7 +82,7 @@ Am 30.12.2026 hat der Benutzer Aufteilung, Abhängigkeiten und öffentliche Test
 | [45](45-documents.md) | Dokumente lesen und wieder öffnen | keine |
 | [46](46-image-details.md) | Bildbereiche vergleichen und untersuchen | 45, 43 |
 | [47](47-dialogue.md) | Mehrstufige Gespräche führen | keine |
-| [48](48-dialogue-actions.md) | Mit einer Gesprächsentscheidung die Welt verändern | 44, 47 |
+| [48](48-dialogue-actions.md) | Mit einer Gesprächsentscheidung die Welt verändern | 44, 46, 47 |
 | [49](49-devices.md) | Geräte in einer Nahansicht bedienen | 45 |
 | [50](50-controls.md) | Schalter kombinieren und Anzeigen ablesen | 44, 49 |
 | [51](51-journal.md) | Spuren und Belege im Journal nachlesen | 43, 45 |
@@ -89,10 +92,12 @@ Am 30.12.2026 hat der Benutzer Aufteilung, Abhängigkeiten und öffentliche Test
 | [55](55-scenes.md) | Eine Szene am Einstieg und nach einem Fund ansehen | 43, 54 |
 | [56](56-audio.md) | Eigene Musik und Geräusche im Weltpaket verwenden | keine |
 | [57](57-scene-audio.md) | Ton mit Szenen und Phasen wechseln | 53, 55, 56 |
-| [58](58-finish.md) | Ein Abenteuer beenden und die Welt weiter besuchen | 41, 44, 55 |
+| [58](58-finish.md) | Ein Abenteuer beenden und die Welt weiter besuchen | 41, 44, 53, 55 |
 | [59](59-continue.md) | Ein Solospiel speichern und fortsetzen | 41 |
-| [60](60-resume-story.md) | Eine Geschichte nach einer Pause korrekt fortsetzen | 52, 53, 58, 59 |
-| [61](61-sample.md) | Ein kurzes eigenständiges Beispielabenteuer durchspielen | 42, 46, 48, 50, 57, 60 |
+| [60](60-resume-story.md) | Eine Geschichte nach einer Pause korrekt fortsetzen | 48, 52, 53, 58, 59, 62, 63 |
+| [61](61-sample.md) | Ein kurzes eigenständiges Beispielabenteuer durchspielen | 42, 46, 48, 50, 57, 60, 62, 63 |
+| [62](62-timed-actions.md) | Geräteaktionen für das nächste Zeitfenster vormerken | 50 |
+| [63](63-frame-playback.md) | Aufnahmen abspielen und Einzelbilder untersuchen | 46, 49, 51 |
 
 Zum Einstieg sind 41, 43, 45, 47, 54 und 56 unabhängig planbar. Empfehlung ist 41, weil der eigene Durchgang die wichtigste Erwartung beim Einstieg ist. Die Nummerierung gibt keine parallele Umsetzung vor. Das Beispielabenteuer dient als abschließende gemeinsame Probe, keine Einzelfunktion muss bis dahin auf eine Vorführung warten.
 

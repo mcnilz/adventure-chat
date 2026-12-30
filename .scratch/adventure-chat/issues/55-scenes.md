@@ -8,6 +8,7 @@
 
 ## Acceptance criteria
 
+- [ ] Wer beim Auslösen ein Dokument liest, kann es in Ruhe schließen und die Szene dann von Anfang an sehen. Die Gruppe wartet nicht. Im Register lässt sich die Szene ohne erneute Wirkung nachlesen. Die gemeinsame Prüfung mit dem Journal erfolgt in [61](61-sample.md).
 - [ ] Ein auslösender Fund wird genau einmal bestätigt. Überspringen und vollständiges Ansehen führen zum gleichen fachlichen Ergebnis. Spielaktionen unter der Szene werden unterbunden.
 - [ ] Überspringen wirkt lokal. Eine beschäftigte Person kann die Folge später ansehen. Wiederholung, späterer Einstieg oder Verbindungsabbruch lösen keine doppelte Wirkung aus.
 - [ ] Eine zweite Welt kann die Funktion mit eigenen Inhalten ohne Änderung am Anwendungscode nutzen. Autoren können das Beispiel im Editor prüfen, speichern, erneut öffnen und getrennt vom laufenden Spiel ausprobieren.

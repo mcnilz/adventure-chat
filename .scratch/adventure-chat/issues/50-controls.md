@@ -8,6 +8,7 @@
 
 ## Acceptance criteria
 
+- [ ] Direktes Bestätigen bleibt unabhängig von der optionalen Vormerkung aus [62](62-timed-actions.md) möglich. Auch eine vor dem Öffnen eingestellte Kombination bleibt erhalten. Die Freigabe allein ersetzt die abschließende Bestätigung nicht.
 - [ ] Eine Lastgrenze weist den dritten Verbraucher zurück, ohne die ersten zwei abzuschalten. Eine andere Tafel zeigt die Summe markierter Gewichte und erlaubt gefahrlose Korrekturen.
 - [ ] Eine Stellung bleibt bei Raumwechsel bestehen. Ändert jemand die Summe vor Bestätigung, sieht der Bediener den neuen Wert und muss erneut bestätigen. Die richtige Einstellung funktioniert ohne zuvor gelesene Lösung.
 - [ ] Eine zweite Welt kann die Funktion mit eigenen Inhalten ohne Änderung am Anwendungscode nutzen. Autoren können das Beispiel im Editor prüfen, speichern, erneut öffnen und getrennt vom laufenden Spiel ausprobieren.

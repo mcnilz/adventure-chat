@@ -120,13 +120,14 @@ Mit **Schau an** lassen sich auch ausgewählte Hintergrunddetails untersuchen. F
 
 Die Referenzwelt erzählt die Nachtregatta ohne auswendig zu lernende Verbenfolgen. Ein verloren gegangener Schlüssel und ein undichtes Nebelhorn sind die Hindernisse. Die Szene mit dem Vogel und dem Futterkasten entfällt nach Sichtfeedback. Zwei nachvollziehbare Zugänge verbinden den Hafen mit der Taverne. Der Außenweg führt vom Talblick über die Küstentreppe auf den Holzsteg. Die Werkstatt liegt direkt über der beleuchteten Treppe im Hafenhaus. Offene Wege haben ihren Ausgang am Bildrand, auch auf beiden Seiten des Talblicks. Türen sind an ihrer sichtbaren Öffnung anklickbar. Ausgänge und Rückwege bleiben unabhängig vom Rätselstand.
 
-## Eigenständige Adventures in Weltpaketen · Planung 40–61
+## Eigenständige Adventures in Weltpaketen · Planung 40–63
 
-[Der lokale Epic 40](.scratch/adventure-chat/issues/40-adventure-epic.md) enthält die vollständige Planung. Am 30.12.2026 wurden Aufteilung und Testgrenzen bestätigt. Ticket 41 wurde anschließend separat zur Umsetzung freigegeben. Die übrigen Erweiterungen bleiben geplant. Die bisherigen Verträge gelten bis zur ausdrücklichen Freigabe und Umsetzung des jeweiligen Pakets.
+[Der lokale Epic 40](.scratch/adventure-chat/issues/40-adventure-epic.md) enthält die vollständige Planung. Am 30.12.2026 wurden Aufteilung und Testgrenzen für 41–61 bestätigt. Die zusätzlichen Kriterien und die Entwürfe 62 und 63 erweitern die Planung. Die bisherigen Verträge gelten bis zur ausdrücklichen Freigabe und Umsetzung des jeweiligen Pakets.
 
 - Dafür eingerichtete Welten bieten den eigenen Solodurchgang als primären Einstieg an. Jede Aufgabe ist allein lösbar. Getrennte Gruppenpartien bleiben freiwillig. Bestehende Chatwelten behalten ihr bisheriges Verhalten.
 - Autoren können künftig Entdeckungen, raumübergreifende Bedingungen, verzweigte Gespräche, lesbare Dokumente und bedienbare Geräte in eigenen Inhalten beschreiben. Journal und persönliche Hilfen unterstützen die freie Reihenfolge.
 - Handlungsphasen, Animationen, Szenen und weltbezogener Ton begleiten den Fortschritt. Solospieler können speichern, fortsetzen und nach dem Abschluss weiter erkunden.
+- Geräte können bestätigte Eingaben einmalig im nächsten passenden Zeitfenster ausführen. Aufnahmen lassen sich gemeinsam sichern und einzeln bildweise betrachten. Beide Funktionen bleiben deklarativ und an den jeweiligen Durchgang gebunden.
 - Ein eigenständiges Beispiel prüft das Zusammenspiel ohne externe Geschichte oder fest eingebaute Rätsellösung. Details, Editorumfang und offene Entscheidungen stehen bei den [Einzelpaketen](PLAN.md). Keine allgemeine Skriptsprache oder automatische Aktionsverkettung.
 
 ### Freigegebener Umfang von Ticket 41
