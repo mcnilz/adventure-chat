@@ -133,6 +133,12 @@ Für **Schau an** mit `discovery` ruft der Client `ExamineDetail` mit Raum und E
 
 Spiel und Editorvorschau lösen mit [targetsAt](src/AdventureChat.Client/src/input/interaction-hit.ts) aus einem sichtbaren Objektpixel, der Figurentiefe, den aktuellen Ausgängen und den Bilddetails die Ziele für ein Verb auf. Die Vorschau gibt ihre eigenen offenen Ausgänge mit. Das Spiel prüft Haupt- und Rechtsklick mit demselben Treffer je Mausposition. Das erhält bei beweglichen Objekten die Reihenfolge im Bild. Die Gesprächsfigur mit dem vordersten Fußpunkt lässt sich in einem Durchlauf bestimmen.
 
+## Voraussetzungen ab Weltformat 1.20.0
+
+Der Sitzungsmanager serialisiert Untersuchungen und Objektaktionen je Durchgang. Die bekannten Erkenntnisse liegen zusammen mit den Objektzuständen in `ObjectInteractionRuntime`. Die erste unerfüllte Gruppe beendet die Prüfung. Objektverweise lesen den aktuellen Zustand im Zielraum, Funde den daraus abgeleiteten Bestand. Bei zeitlich begrenzten Gesten prüft der Server die Voraussetzungen vor Beginn und beim Abschluss erneut. Damit berücksichtigt er auch Änderungen in einem anderen Raum, die keine neue Revision im eigenen Raum erfordern.
+
+Erst nach Prüfung der direkten Wirkungen und der Navigation übernimmt die Laufzeit die neuen Zustände und die optionale Erkenntnis. Die Vorschau stellt ihre eigenen Erkenntnisse beim Aktionsaufruf in einem kurzlebigen Sitzungsmanager wieder her und ergänzt ihre Menge um das Ergebnis. Im Spiel akzeptiert der Server keine vom Client vorgegebene Liste bekannter Erkenntnisse.
+
 ## Solodurchgänge ab Weltformat 1.18.0
 
 Jeder Solodurchgang erhält eine eigene Sitzungsverwaltung und einen festen Satz der zu Beginn gültigen Raumdefinitionen. Beim Speichern ersetzt der Editor Definitionen, ohne sie im laufenden Durchgang auszutauschen. Aktionen dürfen im Solospiel den Start-Spawn auch aus einem anderen Raum heraus nicht überdecken. Die SignalR-Zuordnung für direkte Nachrichten, Raumwechsel und zeitversetzte NPC- und Objektmeldungen bezieht den Durchgang ein. Der gemeinsame Einstieg nutzt unverändert die gemeinsame Laufzeit der Welt.

@@ -52,7 +52,7 @@ export class EditorApp {
   ) {
     this.state = new EditorState();
     this.format = new EditorFormat(() => {
-      this.objectPanel.update(this.format.supportsInventory());
+      this.objectPanel.update(this.format.supportsInventory(), this.format.supportsRequirements());
       this.details.update(this.format.supportsDiscoveries());
       this.form.setUnsaved(this.hasUnsavedChanges());
     });
@@ -389,7 +389,7 @@ export class EditorApp {
     if (this.mode === 'preview') return;
     this.camera.configure(this.state.toRoomDefinition(), false);
 
-    this.objectPanel.update(this.format.supportsInventory());
+    this.objectPanel.update(this.format.supportsInventory(), this.format.supportsRequirements());
     const room = this.state.getRoom();
     const selection = this.state.getSelection();
     const state = this.objectPanel.interactions.activeAppearance();

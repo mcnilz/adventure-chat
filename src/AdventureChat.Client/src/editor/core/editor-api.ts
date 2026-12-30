@@ -39,6 +39,7 @@ export interface PreviewDialogueResponse {
 }
 
 export interface PreviewResult extends ObjectActionResultDto {
+  readonly discoveries?: readonly string[] | null;
   snapshot: RoomSnapshotDto;
   states: PreviewObjectStates[];
   patrols?: PreviewNpcPatrols | null;
@@ -100,8 +101,10 @@ export class EditorApi {
     return response.json();
   }
 
-  public static previewAction(location: PreviewLocation, objectId: string, actionId: string, completeGesture = false, useItem?: string): Promise<PreviewResult> {
-    return this.previewCommand('action', { ...location, objectId, actionId, completeGesture, useItem });
+  public static previewAction(location: PreviewLocation, objectId: string, actionId: string,
+    discoveries: ReadonlySet<string>, completeGesture = false, useItem?: string): Promise<PreviewResult> {
+    return this.previewCommand('action', { ...location, objectId, actionId, completeGesture, useItem,
+      discoveries: discoveries.size ? [...discoveries] : undefined });
   }
 
   public static previewExit(location: PreviewLocation, exitId: string): Promise<PreviewResult> {

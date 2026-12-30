@@ -1,0 +1,10 @@
+formatVersion: 1.20.0
+id: tide
+name: Die Mondschleuse
+contentVersion: 1.0.0
+startRoom: station
+startSpawn: entry
+roomFormat: legacy-1
+defaultCharacterId: mara
+characters:
+  - { id: mara, name: Mara, image: assets/images/v2-mara.png, frameWidth: 128, frameHeight: 128 }

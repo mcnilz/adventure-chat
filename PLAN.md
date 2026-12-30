@@ -45,8 +45,8 @@ Stand vom 30.12.2026. Tickets 01–39, 41 und 41b sind abgenommen. Epic 40 und d
 | [40 (draft)](.scratch/adventure-chat/issues/40-adventure-epic.md) | Epic für eigenständige Adventures in Weltpaketen | Abschluss nach 41–61 |
 | [41 (done)](.scratch/adventure-chat/issues/41-solo.md) | Eigenen Solodurchgang starten | keine |
 | [42 (draft)](.scratch/adventure-chat/issues/42-groups.md) | Eine neue gemeinsame Partie beginnen | 41 |
-| [43 (draft)](.scratch/adventure-chat/issues/43-discoveries.md) | Entdeckungen beim Untersuchen festhalten | keine |
-| [44 (draft)](.scratch/adventure-chat/issues/44-conditions.md) | Aktionen mit mehreren Voraussetzungen ausführen | 43 |
+| [43 (done)](.scratch/adventure-chat/issues/43-discoveries.md) | Entdeckungen beim Untersuchen festhalten | keine |
+| [44 (ready-for-human)](.scratch/adventure-chat/issues/44-conditions.md) | Aktionen mit mehreren Voraussetzungen ausführen | 43 |
 | [45 (draft)](.scratch/adventure-chat/issues/45-documents.md) | Dokumente lesen und wieder öffnen | keine |
 | [46 (draft)](.scratch/adventure-chat/issues/46-image-details.md) | Bildbereiche vergleichen und untersuchen | 45, 43 |
 | [47 (draft)](.scratch/adventure-chat/issues/47-dialogue.md) | Mehrstufige Gespräche führen | keine |
@@ -86,7 +86,7 @@ Beispiele möglichst in vorhandene Räume und Stationen integrieren. Ein zusätz
 
 [Ticket 40](.scratch/adventure-chat/issues/40-adventure-epic.md) bündelt die User Stories, die gemeinsamen Abnahmekriterien und die direkten Abhängigkeiten. Die [Testgrenzen](TESTING.md#epic-40-und-tickets-4161) sind für die Planung bestätigt. Alle Funktionspakete schließen ihre Vorführung und die jeweils betroffenen Autorenfunktionen ein.
 
-Nach Abnahme von Ticket 41 sind auch 42 und 59 frei. Die Tickets 42, 43, 45, 47, 54, 56 und 59 haben keine offenen Blocker und erfordern jeweils eine eigene Paketfreigabe. Der Abschluss des Epics erfordert die separate Abnahme aller Pakete einschließlich des unabhängigen Beispielabenteuers.
+Nach Abnahme von Ticket 43 wurde Ticket 44 beauftragt. Die Tickets 42, 45, 47, 54, 56 und 59 haben keine offenen Blocker und erfordern jeweils eine eigene Paketfreigabe. Der Abschluss des Epics erfordert die separate Abnahme aller Pakete einschließlich des unabhängigen Beispielabenteuers.
 
 ## Vorgezogene Testoptimierung
 

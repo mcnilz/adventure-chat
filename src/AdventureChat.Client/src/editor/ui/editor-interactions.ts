@@ -1,10 +1,11 @@
 import type { ObjectAction, ObjectAppearance, ObjectInteraction, Point } from '../../types.js';
 import { EditorApi } from '../core/editor-api.js';
-import { hasEffectReference, referencesState } from '../core/editor-interaction-references.js';
+import { hasActionReference, referencesState } from '../core/editor-interaction-references.js';
 import type { EditorState } from '../core/editor-state.js';
 import type { RoomObjectDto, RoomView } from '../core/editor-types.js';
 import { editNpcReaction, editObjectAction } from './editor-action-fields.js';
 import { editActorAnimation } from './editor-actor-animation-fields.js';
+import { editRequirements } from './editor-requirements.js';
 import { editObjectState, unusedId } from './editor-state-fields.js';
 import { editObjectTransitions } from './editor-transition-fields.js';
 import { InteractionFields, updateInteractionForm } from './interaction-fields.js';
@@ -18,6 +19,8 @@ export class EditorInteractions {
   private savedRooms: readonly RoomView[] = [];
   private stateId = '';
   private supportsInventory = false;
+  private supportsRequirements = false;
+  private details: RoomView['details'];
   private actionIndex = 0;
 
   public constructor(parent: HTMLElement, private readonly state: EditorState, private readonly changed: () => void) {
@@ -33,19 +36,22 @@ export class EditorInteractions {
   }
 
   public isReferenced(objectId: string, stateId?: string): boolean {
-    return hasEffectReference(this.rooms(), this.state.getRoom().id, objectId, stateId);
+    return hasActionReference(this.rooms(), this.state.getRoom().id, objectId, stateId);
   }
 
   public activeAppearance(): ObjectAppearance | undefined {
     return this.object?.interaction?.states.find(state => state.id === this.stateId);
   }
 
-  public update(object: RoomObjectDto | undefined, supportsInventory: boolean): void {
+  public update(object: RoomObjectDto | undefined, supportsInventory: boolean, supportsRequirements: boolean): void {
     const room = this.state.getRoom();
     const exits = JSON.stringify(room.exits ?? []);
     if (this.object === object && this.roomId === room.id && this.exitIds === exits
-      && this.supportsInventory === supportsInventory) return;
+      && this.supportsInventory === supportsInventory && this.supportsRequirements === supportsRequirements
+      && this.details === room.details) return;
     this.supportsInventory = supportsInventory;
+    this.supportsRequirements = supportsRequirements;
+    this.details = room.details;
     if (this.object?.id !== object?.id || this.roomId !== room.id) {
       this.stateId = object?.interaction?.initialState ?? '';
       this.actionIndex = 0;
@@ -82,8 +88,12 @@ export class EditorInteractions {
       if (roomId && roomId !== this.roomId) return false;
       if (objectId && objectId !== this.object?.id) return false;
       if (objectIndex && this.state.getRoom().objects?.[Number(objectIndex)]?.id !== this.object?.id) return false;
-      return /objects?\b|states?\b|use points|blockedexits|transitions?/i.test(error);
+      return /objects?\b|states?\b|use points|blockedexits|transitions?|requirements?|grantDiscovery/i.test(error);
     });
+    if (relevant.some(error => /requirements?|grantDiscovery/i.test(error))) {
+      this.report(relevant.join(' '), undefined, 'requirements');
+      return;
+    }
     const detail = relevant.find(error => /initial state|initialState|obstacle|blockedexits|use radius|useRadius|use points|target state|duplicate target/i.test(error))
       ?? relevant[0] ?? '';
     if (/transitions?/i.test(detail)) { this.report(relevant.join(' '), undefined, 'object-transitions'); return; }
@@ -154,7 +164,7 @@ export class EditorInteractions {
     this.editStates(fields, object, interaction, update);
     this.editActions(fields, object, interaction, update);
     fields.button('Interaktion entfernen', () => {
-      if (this.isReferenced(object.id)) { this.report('Die Interaktion ist Ziel einer Verknüpfung.'); return; }
+      if (this.isReferenced(object.id)) { this.report('Die Interaktion ist Ziel einer Verknüpfung oder Voraussetzung.'); return; }
       this.save({ ...object, interaction: null });
     });
   }
@@ -246,6 +256,7 @@ export class EditorInteractions {
     const report = (message: string, field: string) => this.report(message, field);
     editObjectAction(group, action, interaction, this.state.getRoom().id, object.id, this.rooms(),
       this.supportsInventory, replace, report);
+    if (this.supportsRequirements) editRequirements(group, action, this.rooms(), replace);
     editNpcReaction(group, this.state.getRoom(), action, replace);
     editActorAnimation(group, action.actorAnimation, object.usePoints ?? (interaction.usePoint ? [interaction.usePoint] : []),
       actorAnimation => replace({ ...action, actorAnimation }), report);

@@ -120,7 +120,20 @@ export interface ObjectMovement {
  readonly durationMs: number;
 }
 export interface InventoryItem { readonly id: string; readonly name: string; readonly description: string; readonly image: string }
+export interface ActionAlternative {
+  readonly room?: string | null;
+  readonly object?: string | null;
+  readonly state?: string | null;
+  readonly item?: string | null;
+  readonly discovery?: string | null;
+}
+export interface ActionRequirement {
+  readonly hint: string;
+  readonly anyOf: readonly ActionAlternative[];
+}
 export interface ObjectAction {
+  readonly requirements?: readonly ActionRequirement[] | null;
+  readonly grantDiscovery?: string | null;
  readonly useItem?: string | null;
   readonly giveToNpc?: string | null;
  readonly id: string;

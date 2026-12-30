@@ -136,3 +136,7 @@ Ein Paket kann Solospiele anbieten und den Einstieg voreinstellen. Die bisherige
 ### Umfang von Ticket 43
 
 Autoren können einem Bilddetail eine benannte Erkenntnis und einen Folgetext zuordnen. Beim ersten ausdrücklichen **Schau an** erscheint die Beschreibung. Jede spätere Untersuchung derselben Erkenntnis im Durchgang liefert den jeweiligen Folgetext, auch nach einem Raumwechsel und für andere Teilnehmer. Nur die untersuchende Person sieht die Antwort. Vorbeilaufen, Zeigen und andere Verben lassen den Fortschritt unverändert. Bilddetails ohne Zuordnung behalten ihr Verhalten. Autoren können ihre Angaben im Editor prüfen, speichern, wieder öffnen und in einer getrennten Vorschau ausprobieren.
+
+### Umfang von Ticket 44
+
+Eine Objektaktion kann mehrere Voraussetzungen haben. Alle Gruppen müssen erfüllt sein. Innerhalb einer Gruppe genügt ein passender Objektzustand, Fund oder eine Erkenntnis aus den angebotenen Alternativen. Die Reihenfolge der Lösung ist frei. Bei Ablehnung erscheint der Hinweis der ersten unerfüllten Gruppe. Der Server prüft unmittelbar bei Ausführung und übernimmt direkte Zustandsänderungen, Verbrauch und eine optionale Erkenntnis gemeinsam. Es gibt keine automatische Verkettung. Der Editor unterstützt Bearbeitung, Prüfung, Speichern, erneutes Öffnen und eine getrennte Vorschau.

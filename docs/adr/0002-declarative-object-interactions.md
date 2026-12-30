@@ -42,3 +42,9 @@ Mit `giveToNpc` erhält eine Gegenstandsaktion einen festen Empfänger im selben
 ## Nachtrag vom 30.12.2026 zu Ticket 43
 
 Eine Erkenntnis kann sich auf mehrere Bilddetails in verschiedenen Räumen beziehen. Sie gehört deshalb zum Durchgang. Ab [Format 1.19.0](../../CONTENT-FORMAT.md#erkenntnisse-an-bilddetails-ab-1190) kann ein Detail mit `discovery` eine solche Zuordnung erhalten. Beim Untersuchen entscheidet der Server einmalig über die Aufnahme der ID. Die private Antwort richtet sich nach dem untersuchten Detail und dem bisherigen Wissen. So bleiben Inventar, Objektzustände und Raumrevisionen unabhängig von der Untersuchung. Einfache Bilddetails behalten ihre lokale Antwort.
+
+## Nachtrag vom 30.12.2026 zu Ticket 44
+
+Ab [Format 1.20.0](../../CONTENT-FORMAT.md#voraussetzungen-für-objektaktionen-ab-1200) geben Autoren bis zu acht erforderliche Gruppen mit je bis zu acht Alternativen an. Die zweistufige Form lässt sich mit festen Eingabefeldern bearbeiten. Jeder Gruppe ist genau ein Hinweis zugeordnet. Die erste unerfüllte Gruppe bestimmt die Rückmeldung, auch wenn mehrere Gründe zugleich vorliegen. Die Prüfung umfasst nur positive Aussagen über den Durchgang. Der Weltlader prüft Verweise, eine allgemeine Lösbarkeitsprüfung findet nicht statt.
+
+Der Fund als Voraussetzung verlangt nur seinen Besitz im Durchgang. Die gezielte Benutzung bleibt über `useItem` geregelt. Zum Verbrauch ändert eine direkte Wirkung den bereitstellenden Objektzustand. Die optionale Erkenntnis wird erst bei erfolgreicher Anwendung vergeben. Jede Wirkung weist allein einen Wert zu und kann keine andere Aktion anstoßen.

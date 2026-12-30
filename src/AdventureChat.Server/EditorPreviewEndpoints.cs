@@ -21,7 +21,7 @@ internal static class EditorPreviewEndpoints
         group.MapPost("/preview-action", (PreviewActionRequest request, IEditorService editor, IPathfindingService paths) =>
         {
             var command = new PreviewCommand(request.Room, request.Position, request.States, request.RoomId, request.TargetFormat,
-                request.CharacterId, request.Patrols);
+                request.CharacterId, request.Patrols, request.Discoveries);
             return Run(editor, paths, command, (manager, activeRoom) =>
             {
                 var action = new ObjectActionRequestDto(activeRoom, request.ObjectId, request.ActionId, 0, UseItem: request.UseItem);
@@ -60,7 +60,7 @@ internal static class EditorPreviewEndpoints
             var states = definitions.Select(room => new PreviewObjectStates(room.Id, manager.PreviewStates(room))).ToList();
             var snapshot = manager.GetSnapshot("preview")!;
             return Results.Ok(new { success = result.Success, error = result.Error, errorCode = result.ErrorCode,
-                snapshot, states, patrols = manager.PreviewPatrols(snapshot.RoomId) });
+                snapshot, states, discoveries = manager.PreviewDiscoveries, patrols = manager.PreviewPatrols(snapshot.RoomId) });
         });
 
     private static IResult WithPreviewSession(IEditorService editor, IPathfindingService paths, PreviewCommand command,
@@ -79,7 +79,7 @@ internal static class EditorPreviewEndpoints
             new PreviewClock(TimeProvider.System.GetUtcNow()));
         try
         {
-            manager.RestorePreview(command.States ?? []);
+            manager.RestorePreview(command.States ?? [], command.Discoveries);
             manager.RestorePreviewPatrols(activeRoom, command.Patrols);
         }
         catch (ArgumentException ex) { return Results.BadRequest(new { errors = new[] { ex.Message } }); }
@@ -96,7 +96,8 @@ internal static class EditorPreviewEndpoints
         IReadOnlyList<ObjectStateDto>? States = null, string? TargetFormat = null);
     internal sealed record PreviewActionRequest(RoomYamlDto Room, PointDto Position, string ObjectId, string ActionId,
         IReadOnlyList<PreviewObjectStates>? States = null, string? RoomId = null, string? TargetFormat = null,
-        string? CharacterId = null, bool CompleteGesture = false, PreviewNpcPatrols? Patrols = null, string? UseItem = null);
+        string? CharacterId = null, bool CompleteGesture = false, PreviewNpcPatrols? Patrols = null, string? UseItem = null,
+        IReadOnlyList<string>? Discoveries = null);
     internal sealed record PreviewExitRequest(RoomYamlDto Room, PointDto Position, string ExitId,
         IReadOnlyList<PreviewObjectStates>? States = null, string? RoomId = null, string? TargetFormat = null,
         string? CharacterId = null, PreviewNpcPatrols? Patrols = null);
@@ -104,7 +105,7 @@ internal static class EditorPreviewEndpoints
         AvailableDialogueOption? Choice = null, bool Prepare = false);
     private sealed record PreviewCommand(RoomYamlDto Room, PointDto Position,
         IReadOnlyList<PreviewObjectStates>? States, string? RoomId, string? TargetFormat, string? CharacterId = null,
-        PreviewNpcPatrols? Patrols = null);
+        PreviewNpcPatrols? Patrols = null, IReadOnlyList<string>? Discoveries = null);
 
     private sealed class PreviewClock(DateTimeOffset timestamp) : TimeProvider
     {

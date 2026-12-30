@@ -140,6 +140,7 @@ internal static class ObjectInteractionValidation
                 errors.Add($"Room '{room.Id}', object '{obj.Id}', state '{state.Id}': duplicate inventory item '{item.Id}'.");
         }
 
+        ActionRequirementValidation.ValidateReferences(rooms, itemIds, errors);
         foreach (var room in rooms)
         foreach (var obj in room.Objects ?? [])
         foreach (var action in obj.Interaction?.Actions ?? [])

@@ -77,6 +77,9 @@ public sealed class TestServerFixture : IAsyncDisposable
         _host = null;
     }
 
+    public void CopySampleWorld(string name) =>
+        CopyDirectory(Path.Combine(FindSolutionDirectory(), "worlds", name), Path.Combine(TempRoot, "world"));
+
     public string CopyFixtureWorld(string name)
     {
         var target = Path.Combine(TempRoot, "world");

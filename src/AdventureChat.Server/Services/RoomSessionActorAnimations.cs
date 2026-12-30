@@ -70,6 +70,8 @@ public partial class RoomSessionManager
 
         if (animation.DurationMs is null) return ExecuteObjectAction(actor, request, () => SetAnimation(action.To), point);
 
+        // Check before starting the gesture and again in Execute when it finishes.
+        if (_interactions.FirstMissingRequirement(action) is { } hint) return new(false, hint, []);
         SetAnimation(action.From);
         return new(true, null, [PublishAnimationView(room.Id)], Pending: true);
     }

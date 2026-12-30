@@ -60,7 +60,7 @@ Geplant sind optionale Raumangaben für Draufsicht und feste Figurengröße, hor
 | Weltformat | Raumformat | Unterstützung |
 | --- | --- | --- |
 | `1.0.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben |
-| `1.1.0`–`1.19.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
+| `1.1.0`–`1.20.0` | `legacy-1`, Raum-`version: 1` | Lesen und Schreiben für jede ausdrücklich veröffentlichte Minor-Version |
 | andere | beliebig | ausdrücklich abgelehnt |
 
 Das Manifest verwendet `formatVersion`, `id`, `name`, `contentVersion`, `startRoom`, `startSpawn` und `roomFormat`. `rooms` und `assets/images` sind paketrelative Verzeichnisse. Dateiname und Raum-ID stimmen überein; Hintergründe sind vollständige PNG-Dateien mit passenden Abmessungen; PNG-Dateien sind auf 64 MiB, ihre dekodierten Bilddaten auf 128 MiB und einzelne YAML-Dateien auf 1 MiB begrenzt. Absolute Pfade, `..` und symbolische Links/Junctions werden abgewiesen. Der Editor schreibt ausschließlich `version: 1`, prüft vorhandene Dateien vor Überschreiben und behält beim normalen Speichern die Manifestversion bei. Schema-Bündel und ihre lokalen Referenzen bleiben nach Veröffentlichung unverändert. Die ursprünglichen Legacy-Dateien und das ursprüngliche Schema bleiben als Referenz erhalten. `1.0.0` ist die erstmalige Veröffentlichung des Weltvertrags, keine Umdeutung des ganzzahligen Raumversionsfeldes; daher ist kein früheres Weltformat umzuversionieren. Weitere Formatänderungen folgen den Regeln im Kompatibilitätsvertrag.
@@ -167,7 +167,7 @@ Nach Erfolg bleiben weiterhin gültige Wege bestehen. Ungültige Wege werden ab 
 
 Die Editorvorschau prüft Wege, Objektaktionen und Ausgänge mit denselben Serverregeln wie das Spiel. Bei einem interaktiven Objekt verwendet „Automatisch“ die Auswahlregel für „Benutzen“. Über die Verbauswahl lässt sich eine konkrete Aktion testen. Die Vorschau verwendet den Raumdraft beim Start und isolierte Objektzustände, die nach einem Raumwechsel erhalten bleiben. Ein Neustart der Vorschau setzt sie auf die Anfangszustände zurück. Synthetisches Beispiel: `tests/Fixtures/navigation`.
 
-Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.19.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
+Ältere Weltpakete behalten beim Speichern ihr Format. Für eine Aktualisierung auf 1.8.0 bis 1.20.0 wird das höhere unterstützte Zielformat ausdrücklich im Editor gewählt. Vor dem Schreiben prüft der Server Manifest, vorhandene Räume und den Entwurf mit dem Zielvertrag. Speichern aktualisiert das Manifest und den bearbeiteten Raum. Übrige Raumdateien bleiben unverändert.
 
 ### Sichtbare Objektübergänge ab 1.9.0
 
@@ -373,5 +373,32 @@ details:
 Beim ersten **Schau an** erscheint `description`. Der Server merkt sich die Erkenntnis für den aktuellen Durchgang. Bei jeder weiteren Untersuchung sehen dessen Teilnehmer den jeweiligen Folgetext `knownDescription`. Jede Antwort sieht nur die untersuchende Person. Vorbeigehen, Zeigen und andere Verben lassen den Fortschritt unverändert. Die Editorvorschau hat einen eigenen Fortschritt.
 
 Für `id` sind 1–64 ASCII-Buchstaben, Ziffern, Bindestriche und Unterstriche zulässig. Groß- und Kleinschreibung zählen. Jede ID darf im Raum nur einmal vorkommen. Dieselbe ID in einem anderen Raum bezeichnet dieselbe Erkenntnis und kann dort einen anderen Folgetext haben. Der Folgetext braucht 1–200 Zeichen und muss sich nach Entfernen äußerer Leerzeichen von `description` unterscheiden. Werte, die YAML als Zahl oder Wahrheitswert lesen könnte, in Anführungszeichen setzen.
+
+### Voraussetzungen für Objektaktionen ab 1.20.0
+
+Im [Raumschema 1.20.0](schemas/world/1.20.0/room.schema.json) können Aktionen zwei unabhängige optionale Felder erhalten. `requirements` prüft den aktuellen Durchgang. `grantDiscovery` merkt bei Erfolg eine Erkenntnis vor, die auch nach weiteren Zustandswechseln erhalten bleibt. Die folgende Aktion stammt aus der [Schleusenstation](worlds/tide/rooms/station.yaml). Beide Ventile müssen offen sein. Für den Nachweis des Hochwassers genügt eine der beiden Beobachtungen.
+
+```yaml
+requirements:
+  - hint: Ist schon Hochwasser? Schau auf die Gezeitenuhr oder auf den Mond am Kai.
+    anyOf: [{ discovery: tide-clock }, { discovery: full-moon }]
+  - hint: Öffne das Innenventil links vom Tor.
+    anyOf: [{ room: station, object: valve, state: open }]
+  - hint: Das Außenventil ist noch zu. Die linke Tür führt zum Kai.
+    anyOf: [{ room: quay, object: valve, state: open }]
+grantDiscovery: clear-passage
+```
+
+`requirements` enthält 1–8 Gruppen. Alle Gruppen müssen erfüllt sein, pro Gruppe genügt eine von 1–8 Alternativen in `anyOf`. Bei einer sonst zulässigen Aktion erklärt der `hint` der ersten unerfüllten Gruppe in Listenreihenfolge die Ablehnung. Jeder Hinweis enthält 1–200 Zeichen und darf nicht nur aus Leerraum bestehen. Die Reihenfolge, in der die Spieler die Voraussetzungen erfüllen, ist frei.
+
+Jede Alternative hat genau eine der folgenden Formen.
+
+- `{ room: quay, object: valve, state: open }` prüft den aktuellen Zustand eines interaktiven Objekts im angegebenen Raum.
+- `{ item: key }` prüft, ob der Fund im gemeinsamen Inventar liegt. Die Wahl des Gegenstands ist dabei egal. `useItem` verlangt weiterhin eine gezielte Benutzung. Ein Verbrauch erfolgt durch einen Zustandswechsel des bereitstellenden Objekts.
+- `{ discovery: clear-passage }` prüft eine Erkenntnis aus einem Bilddetail oder einer erfolgreichen Aktion. Mehrere Aktionen und Bilddetails dürfen dieselbe Erkenntnis vermitteln. Erneutes Vergeben bleibt ohne weitere Wirkung.
+
+Alle IDs verwenden 1–64 ASCII-Buchstaben, Ziffern, Unterstriche oder Bindestriche. Groß- und Kleinschreibung zählen. Der Weltlader prüft jeden Verweis im gesamten Paket, auch in weiteren Alternativen. Freie Ausdrücke sind unzulässig. Der Server prüft unmittelbar bei Ausführung und übernimmt Zustandswechsel, Verbrauch und Erkenntnis gemeinsam. Bei Ablehnung bleibt alles unverändert. Eine Wirkung startet keine weitere Aktion.
+
+1.20.0 ist eine additive Minor-Version. Aktionen ohne die beiden Felder behalten ihre Bedeutung. Die früheren Schemabündel bleiben unverändert und lehnen beide Felder ab. Im [Manifest](schemas/world/1.20.0/world.schema.json) ändert sich nur die Formatversion. Für ältere Welten ist ein ausdrückliches Upgrade erforderlich, bevor Autoren die neuen Felder speichern können.
 
 Im Solodurchgang muss der Start-Spawn auch nach einer Objektaktion begehbar bleiben. Eine Wirkung, die ihn überdecken würde, wird einschließlich aller zugehörigen Zustandsänderungen abgelehnt. Die Prüfung umfasst auch Wirkungen aus einem anderen Raum. Sie garantiert keine globale Rätsellösbarkeit.

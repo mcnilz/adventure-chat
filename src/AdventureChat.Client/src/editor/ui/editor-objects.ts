@@ -68,9 +68,9 @@ export class EditorObjects {
     return sel.type==='object' ? this.state.getRoom().objects?.find(o=>o.id===sel.objectId) : undefined;
   }
 
-  public update(supportsInventory: boolean): void {
+  public update(supportsInventory: boolean, supportsRequirements: boolean): void {
     const object=this.selected();
-    this.interactions.update(object, supportsInventory);
+    this.interactions.update(object, supportsInventory, supportsRequirements);
     this.list.replaceChildren(new Option('Objekt auswählen…',''));
     for(const item of this.state.getRoom().objects ?? []) this.list.append(new Option(item.id,item.id));
     this.list.value=object?.id ?? ''; this.form.hidden=!object;
@@ -86,7 +86,7 @@ export class EditorObjects {
   public canDeleteSelected(): boolean {
     const object = this.selected();
     if (!object || !this.interactions.isReferenced(object.id)) return true;
-    this.interactions.report('Das Objekt ist Ziel einer Verknüpfung.');
+    this.interactions.report('Das Objekt ist Ziel einer Verknüpfung oder Voraussetzung.');
     return false;
   }
 
@@ -101,7 +101,7 @@ export class EditorObjects {
       depthY: Number(value('depthY'))
     };
     if (edited.id !== object.id && this.interactions.isReferenced(object.id)) {
-      this.interactions.report('Die Objekt-ID wird in einer Verknüpfung verwendet.');
+      this.interactions.report('Die Objekt-ID wird in einer Verknüpfung oder Voraussetzung verwendet.');
       return;
     }
     if (!this.state.updateObject(object.id, edited)) {

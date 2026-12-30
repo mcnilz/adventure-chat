@@ -239,6 +239,7 @@ public sealed class RoomService : IRoomService
         {
             Id = action.Id, Name = action.Name, From = action.From, To = action.To, Effects = action.Effects,
             NpcReaction = action.NpcReaction, UseItem = action.UseItem, GiveToNpc = action.GiveToNpc,
+            Requirements = action.Requirements, GrantDiscovery = action.GrantDiscovery,
             ActorAnimation = action.ActorAnimation is not { } animation ? null : new()
             {
                 Point = animation.Point, Direction = animation.Direction, DurationMs = animation.DurationMs,

@@ -1,5 +1,5 @@
 # Aktueller Stand
-Revision 116 · 30.12.2026.
+Revision 117 · 30.12.2026.
 
 ## Vorhanden
 - [x] Gespräch in Spezifikation, Architektur, Autorenformat und Tickets überführt.
@@ -33,8 +33,9 @@ Revision 116 · 30.12.2026.
 
 ## Aktive Tickets
 
-- **[Ticket 43](.scratch/adventure-chat/issues/43-discoveries.md) ready-for-human.** Erkenntnisse an Bilddetails mit Sol und Terra umgesetzt. Weltformat 1.19.0, Referenzinhalt 7.1.0 mit Pendeluhr in der Lounge. Nach Korrektur der Tonzuordnung bestanden Typcheck, Clientbuild, 31 Node-Audiotests und der vollständige Release-Lauf mit 311 Server- und 210 Browser-/SignalR-Fällen. [Spielkopie](http://127.0.0.1:54243/) mit [Editor](http://127.0.0.1:54243/editor.html?worldId=reference) aus `.scratch/adventure-chat/evidence/43/abnahme/`, Start-PID 38832. Fortschritt ist flüchtig.
-- **[Ticket 41](.scratch/adventure-chat/issues/41-solo.md) done.** Solodurchgänge am 30.12.2026 ausdrücklich abgenommen (`74a6bc3`). [Epic 40](.scratch/adventure-chat/issues/40-adventure-epic.md), 42 und 44–61 bleiben draft. Aufteilung und Testgrenzen der Adventure-Planung sind bestätigt.
+- **[Ticket 44](.scratch/adventure-chat/issues/44-conditions.md) ready-for-human.** Voraussetzungen für Objektaktionen mit Sol und Terra umgesetzt. Format 1.20.0. [Die Mondschleuse](http://127.0.0.1:54244/) mit [Editor](http://127.0.0.1:54244/editor.html?worldId=tide) aus `.scratch/adventure-chat/evidence/44/abnahme/`, Start-PID 24024. Zwei Räume, eigene Kopie der Welt `worlds/tide`, flüchtiger gemeinsamer Fortschritt. Typprüfung, Build, 330 Server- und 214 von 215 Browser-/SignalR-Fällen bestanden. Die zeitabhängige Gestenprobe bestand unverändert im Nachtest mit den fünf neuen Fällen.
+- **[Ticket 43](.scratch/adventure-chat/issues/43-discoveries.md) done.** Erkenntnisse an Bilddetails am 30.12.2026 ausdrücklich abgenommen (`6c80d3b`). Weltformat 1.19.0, Referenzinhalt 7.1.0 mit Pendeluhr in der Lounge. [Spielkopie](http://127.0.0.1:54243/) mit [Editor](http://127.0.0.1:54243/editor.html?worldId=reference).
+- **[Ticket 41](.scratch/adventure-chat/issues/41-solo.md) done.** Solodurchgänge am 30.12.2026 ausdrücklich abgenommen (`74a6bc3`). [Epic 40](.scratch/adventure-chat/issues/40-adventure-epic.md), 42 und 45–61 bleiben draft. Aufteilung und Testgrenzen der Adventure-Planung sind bestätigt.
 - **[Ticket 41b](.scratch/adventure-chat/issues/41b-reference-threshold-tests.md) done.** Am 30.12.2026 ausdrücklich abgenommen (`b2706e6`). Fünf Prüfungen der Türschwelle mit einmalig geladener Referenzgeometrie. Kein Blocker für das Epic.
 - **Sammelabnahme 34–39.** Am 30.12.2026 bestätigte der Benutzer nach seinem Spieltest die Abnahme aller umgesetzten Tickets mit „Alles umgesetzte“.
 - **[Ticket 39 – Adaptive Musik und Geräusche](.scratch/adventure-chat/issues/39-chipcadence.md) ist done.** ChipCadence auf 0.3.1 aktualisiert (`b3677e4`). Alle 33 WAV-Proben sind bytegleich mit 0.3.0. Restore mit leerem Cache, Typcheck, Clientbuild, 31 Node-Audiotests, 273 Serverfälle und 24 gezielte Chromium-Audiofälle bestanden. Referenzinhalt 6.1.0 und Weltformat 1.16.0 unverändert.
@@ -66,7 +67,7 @@ Revision 116 · 30.12.2026.
 - **Ticket 16: done.** Menschlich am 09.11.2026 ausdrücklich abgenommen („Ticket 16 neues design wurde umgesetzt, ist abgenommen“). Native128-Lieferung am 05.11.2026 eingebunden: gelieferte Mara-/Bruno-Sheets bytegleich, Raster 128 x 128 bei Raumhoehe 128, sichtbarer Koerper 125 Pixel; keine Vergroesserung mehr im Renderer. Inhalt 2.0.2, Format 1.4.0 unveraendert. Typcheck/Clientbuild und Vollsuite 234 Tests (0 Warnungen) bestanden; drei gezielte Browserfaelle und pixelgenauer Vergleich aller 40 Richtungs-/Phasenansichten gruen. Beide separaten Subagent-Reviewachsen gegen 382a83f ohne offene Befunde. Lieferquellen und Originale erhalten; Python-Lieferwerkzeug bleibt lokal/unversioniert und wird nicht benoetigt. Die bisher offene menschliche Sichtabnahme ist damit abgeschlossen. Aktuelle Screenshots und Details im Ticket 16; lokaler Commit Integrate native128 reference characters.
 - **Ticket 15: done.** Menschlich am 04.11.2026 nach Start der Testwelt foreground abgenommen („funktioniert“). Implementierungscommit e485525. Am 04.11.2026 mit „ok“ für Umfang, Datenvertrag und Testgrenzen bestätigt und umgesetzt: Vordergrundobjekte mit PNG-Alpha/Tiefenlinie, gemeinsamer Spiel-/Editorrenderer, Objektverwaltung/Upload/Alt-Klick. Format 1.4.0 additive Minor-Erweiterung; alte Schemas/Fixtures und Benutzerbilder unverändert. Typcheck/Build, Vollsuite 230 Tests (0 Warnungen), 14 gezielte Inhaltsfälle und drei Objekt-Browsertests einschließlich Reviewnachträgen erfolgreich. Beide Reviewachsen nach Korrekturen ohne offene Funktions-/Standardsbefunde. Abnahme und Details im Ticket 15.
 - **Ticket 14: `done`.** Menschlich am 04.11.2026 abgenommen („funktioniert“). Name/Figur vor Eintritt, Katalog 1.3.0, gemeinsamer Renderer und Editor umgesetzt. Typcheck/Build, 213 Tests (0 Warnungen), beide Reviewachsen ohne offene Befunde. Implementierungscommit `8761c42`. Details im Ticket 14. Ticket 15 ist done; Ticket 16 ist done.
-- **Reihenfolge:** Tickets 01–39, 41 und 41b sind done. 43 wartet auf Abnahme. Ohne offene Blocker folgen 42, 45, 47, 54, 56 und 59.
+- **Reihenfolge:** Tickets 01–39, 41, 41b und 43 sind done. Ohne offene Blocker folgen 42, 45, 47, 54, 56 und 59.
 - **Benutzerdateien:** gelieferte Lounge-/Garten- und Figurenoriginale unverändert erhalten; Design-Guide-Integrationshinweise aktualisiert. Spielkopien und Tischmasken gesondert in Ticket 16 erzeugt. Alte Referenzwelt aus b3d0b83 unter `tests/Fixtures/reference-v1` bytegetreu erhalten. Benutzer-Arbeitskopie `.scratch/foreground-demo` unangetastet und nicht mitcommittiert.
 - **Ticket 12: `done`.** Benutzer hat am 04.11.2026 ausdrücklich klargestellt: „ticket 12 (scrolling) hatte ich schon abgenommen.“ Abnahme einschließlich dokumentiertem Randsprechblasen-Nachtrag nachgetragen. Implementierungscommits `6dd96c7` und `a046edb`. Horizontale Kamera, Format 1.2.0, Editor und Scrollwelt implementiert; abschließende Nachtrags-Vollsuite 192 Tests, 0 Warnungen; Typcheck/Build, beide Reviewachsen und Diffprüfung bestanden. Details im Ticket 12.
 
@@ -74,7 +75,7 @@ Revision 116 · 30.12.2026.
 - Ticket 10 ist `done`, ausdrücklich am 04.11.2026 abgenommen („abegnommen“), Implementierungscommit `28e3b7f`. Tickets 01–09 bleiben `done`.
 
 ## Nächste Aktion
-[Ticket 43 manuell prüfen](.scratch/adventure-chat/issues/43-discoveries.md#manuelle-abnahme) und ausdrückliche Abnahme abwarten. Erst danach entfällt der Blocker für 44 und 51. Kein Folgepaket ist freigegeben.
+[Ticket 44 manuell prüfen](.scratch/adventure-chat/issues/44-conditions.md#manuelle-abnahme) und ausdrückliche Abnahme abwarten. Erst danach entfällt der direkte Blocker für Ticket 53. Kein Folgepaket ist freigegeben.
 
 Die [lokale Testkopie](http://127.0.0.1:54241/) für 41 startete mit PID 19088 aus `.scratch/adventure-chat/evidence/41/abnahme/`. Solodurchgänge bleiben nach Trennung bis zu 30 Minuten erhalten.
 

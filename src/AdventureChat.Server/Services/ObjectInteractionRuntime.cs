@@ -18,6 +18,7 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
     private readonly Dictionary<(string Room, string Object), ActiveTransition> _transitions = new();
     private readonly Dictionary<string, long> _revisions = new(StringComparer.OrdinalIgnoreCase);
     private long _revision;
+    internal HashSet<string> Discoveries { get; } = new(StringComparer.Ordinal);
 
     public long Revision(string roomId) => _revisions.GetValueOrDefault(roomId);
     public void SetRevision(string roomId, long revision) => _revisions[roomId] = revision;
@@ -36,6 +37,21 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
     public bool CanUseItem(ObjectAction action, string? requested) =>
         string.Equals(action.UseItem, requested, StringComparison.Ordinal) &&
         (requested is null || ActiveItems().Any(item => item.Id == requested));
+
+    public string? FirstMissingRequirement(ObjectAction action)
+    {
+        if (action.Requirements is null) return null;
+        return action.Requirements.Find(group => !group.AnyOf.Exists(Matches))?.Hint;
+
+        bool Matches(ActionAlternative option)
+        {
+            if (option.Discovery is { } id) return Discoveries.Contains(id);
+            if (option.Item is { } item) return ActiveItems().Any(active => active.Id == item);
+            if (option.Room is null || rooms.GetRoom(option.Room) is not { } room) return false;
+            var obj = room.Objects?.FirstOrDefault(candidate => candidate.Id == option.Object);
+            return obj?.Interaction is not null && State(room.Id, obj) == option.State;
+        }
+    }
 
     private IEnumerable<InventoryItem> ActiveItems()
     {
@@ -92,6 +108,7 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
 
     public void Reset()
     {
+        Discoveries.Clear();
         _states.Clear();
         _transitions.Clear();
         var revision = ++_revision;
@@ -131,6 +148,7 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
             return Reject("Zu weit entfernt. Bitte näher herangehen.", "too_far");
         if (action is null) return Reject("Diese Aktion ist derzeit nicht möglich.");
         if (!CanUseItem(action, request.UseItem)) return Reject("Dieser Gegenstand ist für die Aktion nicht verfügbar.");
+        if (FirstMissingRequirement(action) is { } hint) return Reject(hint);
         var assignments = new List<Assignment> { new(room.Id, obj.Id, interaction, action.To) };
         foreach (var effect in action.Effects ?? [])
         {
@@ -165,6 +183,7 @@ internal sealed class ObjectInteractionRuntime(IRoomService rooms, TimeProvider 
             if (Duration(assignment.Interaction, previous, assignment.State) is int duration)
                 _transitions[key] = new(previous, startedAt, duration);
         }
+        if (action.GrantDiscovery is { } discovery) Discoveries.Add(discovery);
         if (inventoryChanged) affectedIds = rooms.GetAllRooms().Select(affected => affected.Id).ToList();
         var revision = ++_revision;
         foreach (var roomId in affectedIds) SetRevision(roomId, revision);

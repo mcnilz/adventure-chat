@@ -4,7 +4,13 @@ namespace AdventureChat.Server.Services;
 
 public partial class RoomSessionManager
 {
-    internal void RestorePreview(IReadOnlyList<PreviewObjectStates> states) => _interactions.RestorePreview(states);
+    internal void RestorePreview(IReadOnlyList<PreviewObjectStates> states, IReadOnlyList<string>? discoveries)
+    {
+        _interactions.RestorePreview(states);
+        if (discoveries is not null) _interactions.Discoveries.UnionWith(discoveries);
+    }
+
+    internal IReadOnlySet<string> PreviewDiscoveries => _interactions.Discoveries;
     internal IReadOnlyList<ObjectStateDto> PreviewStates(RoomDefinition room) => _interactions.States(room);
 
     private ObjectActionResult ExecuteObjectAction(PlayerSession actor, ObjectActionRequestDto request,

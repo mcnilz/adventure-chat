@@ -75,7 +75,9 @@
 
 **Spieldurchgang** bezeichnet den Fortschritt einer einzelnen Person oder Gruppe innerhalb einer Welt. Mehrere Durchgänge derselben Welt sind voneinander getrennt. Der Durchgang kann über eine einzelne Teilnahme hinaus bestehen.
 
-**Erkenntnis** ist eine benannte Entdeckung im Durchgang. Beim ersten Untersuchen eines zugeordneten Bilddetails lernen alle Teilnehmer sie kennen. Sie bleibt unabhängig vom Inventar und vom aktuellen Raum erhalten.
+**Erkenntnis** ist eine benannte Entdeckung im Durchgang. Alle Teilnehmer lernen sie durch Untersuchung eines zugeordneten Bilddetails oder durch eine erfolgreiche Objektaktion kennen. Sie bleibt unabhängig vom Inventar und vom aktuellen Raum erhalten.
+
+**Voraussetzung** ist eine Gruppe von Möglichkeiten, von denen mindestens eine zutreffen muss. Eine Möglichkeit prüft einen Objektzustand, einen Fund im gemeinsamen Inventar oder eine Erkenntnis. Die erste unerfüllte Gruppe einer Aktion liefert den Hinweis.
 
 ### Geplante Erweiterungen
 

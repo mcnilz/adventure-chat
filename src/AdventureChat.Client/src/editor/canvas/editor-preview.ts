@@ -269,7 +269,7 @@ export class EditorPreview {
     }
     const revision = this.requestRevision;
     try {
-      const result = await EditorApi.previewAction(this.location(), objectId, actionId, false, useItem);
+      const result = await EditorApi.previewAction(this.location(), objectId, actionId, this.discoveries, false, useItem);
       if (revision !== this.requestRevision) return result;
       this.renderSnapshot(result);
       if (result.success && this.previewCharacter?.actorAnimation) {
@@ -288,7 +288,7 @@ export class EditorPreview {
     await new Promise(resolve => setTimeout(resolve, Math.max(0, wait)));
     if (this.activeAnimation !== command) return;
     try {
-      const result = await EditorApi.previewAction(this.location(), command.objectId, command.actionId, true, command.useItem);
+      const result = await EditorApi.previewAction(this.location(), command.objectId, command.actionId, this.discoveries, true, command.useItem);
       if (this.activeAnimation !== command) return;
       this.clearAnimation();
       this.renderSnapshot(result);
@@ -323,6 +323,7 @@ export class EditorPreview {
   }
 
   private renderSnapshot(result: PreviewResult, crossedExit = false): void {
+    for (const id of result.discoveries ?? []) this.discoveries.add(id);
     this.objectStates = result.states;
     this.controls.inventory(result.snapshot.inventory ?? []);
     const definition = result.snapshot.room;

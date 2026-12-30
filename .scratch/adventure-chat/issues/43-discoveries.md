@@ -4,7 +4,7 @@
 
 **Blocked by:** Keine.
 
-**Status:** ready-for-human
+**Status:** done
 
 ## Acceptance criteria
 
@@ -28,7 +28,7 @@ Die Erkenntnis-ID ist im Raum eindeutig. In anderen Räumen kann dieselbe ID mit
 
 ## Prüfbelege · 30.12.2026
 
-Die Markierungen bezeichnen die technische Prüfung. Die menschliche Abnahme steht aus.
+Am 30.12.2026 ausdrücklich abgenommen („Ticket 43 abgenommen.“). Lokaler Umsetzungscommit `6c80d3b`.
 
 - Typprüfung, Clientbuild und 31 Node-Audiotests bestanden. Im ersten Release-Gesamtlauf scheiterten 22 Browserfälle an der fehlenden Tonzuordnung für 7.1.0. Nach Ergänzung der Versionsliste bestanden im erneuten vollständigen Release-Lauf alle 311 Server- und 210 Browser-/SignalR-Fälle ohne Warnungen.
 - Weltlader und Editor prüfen ungültige Zuordnungen, Versionsgrenzen und den YAML-Rundlauf. Ältere Referenzfixtures und Schemabündel blieben unverändert. Drei automatisch erzeugte Bildänderungen an Belegen von Ticket 21 wurden nach den Läufen zurückgenommen.

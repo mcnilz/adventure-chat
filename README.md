@@ -83,6 +83,18 @@ Editor im Browser aufrufen: `http://localhost:5000/editor.html`
 Planungsannahmen: private Tests statt öffentlichem Dienst, ungefähr zehn gleichzeitige Besucher, Desktopbrowser mit Maus, Punktfigur für Wegfindung ohne Spielerkollision, flüchtige Sitzungen und Nachrichten. Diese Annahmen werden vor dem jeweiligen betroffenen Paket bestätigt. GitHub-Veröffentlichung ist eine spätere Option.
 
 
+## Die Mondschleuse (Ticket 44)
+
+Die [Beispielwelt](worlds/tide/world.yaml) zeigt Voraussetzungen für Aktionen ab Weltformat 1.20.0. Aus dem Projektverzeichnis lässt sie sich mit dem lokalen Editor starten.
+
+```powershell
+dotnet run --project src/AdventureChat.Server -- --World:Root "$PWD/worlds/tide" --authoring
+```
+
+Versuche im Schleusenhaus, das Gitter zu öffnen. Die erste fehlende Voraussetzung liefert einen Hinweis. Die Gezeitenuhr über dem Kraken oder der Mond am Kai verrät den Wasserstand. Die beiden Ventilhebel lassen sich in beliebiger Reihenfolge öffnen. Durch die linke Tür geht es zum Kai. Öffne das Gitter, gehe hindurch und benutze den Leuchtturm.
+
+Im Editor im Schleusenhaus die **Mondschleuse** auswählen und bei **Öffnen** die Voraussetzungen bearbeiten. Die Position der Gruppen legt die Reihenfolge der Hinweise fest. In jeder Gruppe genügt eine Möglichkeit. Die Aktion vermittelt bei Erfolg die Erkenntnis `clear-passage`, die der Leuchtturm prüft. [Aufbau und Grenzen der Bedingungen](CONTENT-FORMAT.md#voraussetzungen-für-objektaktionen-ab-1200)
+
 ## Externes Weltpaket (Ticket 09)
 
 Die Referenzwelt kann unabhängig vom Anwendungsverzeichnis kopiert werden:

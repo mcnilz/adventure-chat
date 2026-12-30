@@ -1,3 +1,6 @@
+using YamlDotNet.Core;
+using YamlDotNet.Serialization;
+
 namespace AdventureChat.Server.Models;
 
 public sealed class ObjectInteraction
@@ -48,6 +51,30 @@ public sealed class ObjectAction
     public ObjectNpcReaction? NpcReaction { get; set; }
     public string? UseItem { get; set; }
     public string? GiveToNpc { get; set; }
+    public List<ActionRequirement>? Requirements { get; set; }
+    [YamlMember(ScalarStyle = ScalarStyle.DoubleQuoted)]
+    public string? GrantDiscovery { get; set; }
+}
+
+public sealed class ActionRequirement
+{
+    [YamlMember(ScalarStyle = ScalarStyle.DoubleQuoted)]
+    public string Hint { get; set; } = "";
+    public List<ActionAlternative> AnyOf { get; set; } = [];
+}
+
+public sealed class ActionAlternative
+{
+    [YamlMember(ScalarStyle = ScalarStyle.DoubleQuoted)]
+    public string? Room { get; set; }
+    [YamlMember(ScalarStyle = ScalarStyle.DoubleQuoted)]
+    public string? Object { get; set; }
+    [YamlMember(ScalarStyle = ScalarStyle.DoubleQuoted)]
+    public string? State { get; set; }
+    [YamlMember(ScalarStyle = ScalarStyle.DoubleQuoted)]
+    public string? Item { get; set; }
+    [YamlMember(ScalarStyle = ScalarStyle.DoubleQuoted)]
+    public string? Discovery { get; set; }
 }
 
 public sealed record ObjectNpcReaction(string Npc, Point2D Position)

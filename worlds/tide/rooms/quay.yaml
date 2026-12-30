@@ -1,0 +1,73 @@
+version: 1
+id: quay
+name: Kai
+background: assets/images/harbour.png
+size: { width: 640, height: 360 }
+actorHeight: 96
+details:
+  - name: Vollmond
+    x: 465
+    y: 4
+    width: 62
+    height: 60
+    description: Der Mond steht genau über dem Leuchtturm. Jetzt ist Hochwasser!
+    discovery: { id: full-moon, knownDescription: Das Mondlicht markiert die Stunde der Durchfahrt. }
+  - name: Segelschiff
+    x: 280
+    y: 85
+    width: 75
+    height: 90
+    description: Für die Durchfahrt braucht der Kapitän das Licht des Leuchtturms.
+spawns:
+  - { id: entry, position: { x: 100, y: 300 } }
+  - { id: passage, position: { x: 336, y: 300 } }
+walkable:
+  - id: pier
+    points: [{ x: 0, y: 269 }, { x: 615, y: 269 }, { x: 615, y: 349 }, { x: 0, y: 349 }]
+exits:
+  - id: stairs
+    position: { x: 66, y: 284 }
+    radius: 18
+    bounds: { x: 38, y: 132, width: 58, height: 135 }
+    label: Schleusenhaus
+    target: { room: station, spawn: stairs }
+objects:
+  - id: valve
+    image: assets/images/v2-workshop-switch-off.png
+    position: { x: 98, y: 202 }
+    size: { width: 35, height: 35 }
+    depthY: 237
+    interaction:
+      name: Außenventil
+      initialState: closed
+      usePoint: { x: 120, y: 284 }
+      useRadius: 24
+      states:
+        - { id: closed, name: Das Außenventil ist zu. Der Hebel öffnet es., image: assets/images/v2-workshop-switch-off.png, position: { x: 98, y: 202 }, size: { width: 35, height: 35 }, depthY: 237 }
+        - { id: open, name: Wasser rauscht durch das Außenventil., image: assets/images/v2-workshop-switch-on.png, position: { x: 98, y: 202 }, size: { width: 35, height: 35 }, depthY: 237 }
+      actions:
+        - { id: open, name: Öffnen, from: closed, to: open }
+        - { id: close, name: Schließen, from: open, to: closed }
+  - id: beacon
+    image: assets/images/beacon-dark.png
+    position: { x: 445, y: 95 }
+    size: { width: 46, height: 64 }
+    depthY: 159
+    interaction:
+      name: Leuchtturm
+      initialState: dark
+      usePoint: { x: 354, y: 299 }
+      useRadius: 24
+      states:
+        - { id: dark, name: Die Wärterin wartet auf mein Zeichen., image: assets/images/beacon-dark.png, position: { x: 445, y: 95 }, size: { width: 46, height: 64 }, depthY: 159 }
+        - { id: lit, name: Die Mannschaft grüßt mit drei Laternen. Gute Fahrt!, image: assets/images/beacon-lit.png, position: { x: 451, y: 117 }, size: { width: 189, height: 105 }, depthY: 222 }
+      actions:
+        - id: signal
+          name: Benutzen
+          from: dark
+          to: lit
+          requirements:
+            - hint: Erst muss ich die Schleuse öffnen und das Signal lernen.
+              anyOf: [{ discovery: clear-passage }]
+            - hint: Das Tor ist wieder zu. Öffne es zuerst.
+              anyOf: [{ room: station, object: gate, state: open }]
